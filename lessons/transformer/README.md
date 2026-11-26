@@ -694,3 +694,4 @@ CVAE 를 Transformer encoder-decoder 에 붙입니다. 두 모델 모두 이 강
   그림으로 한 단계씩 따라가는 글
 - Andrej Karpathy, [Let's build GPT: from scratch, in code, spelled out.](https://www.youtube.com/watch?v=kCc8FmEb1nY) — 과거 평균에서
   self-attention 까지 가장 단순한 버전부터 쌓아 가며 multi-head·residual·LayerNorm 을 만들어 보이는 영상
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=3ssRTdtPejs) — 이 강의의 논문을 영상으로 풀어 줍니다

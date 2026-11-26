@@ -677,3 +677,4 @@ action 출력을 붙인 VLA 는 [RT-2 → OpenVLA](../vla-tokens/README.md) 와 
   시험할 때 쓰는 MuJoCo 모델
 - [Binomial proportion confidence interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval) — 어림 구간과 Wilson score interval
   의 식
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=_epOiQ_dHyg) — 이 강의의 논문을 영상으로 풀어 줍니다

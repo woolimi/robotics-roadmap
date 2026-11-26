@@ -544,3 +544,4 @@ action 을 내며, 한 번에 한 step 의 action 만 냅니다.
   (2025) — parallel decoding 과 action chunking 으로 OpenVLA 를 빠르게 만든 OpenVLA-OFT. Table II 가 1 초에 내는 action 수의 비교입니다
 - Senyu Fei et al., [LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models](https://arxiv.org/abs/2510.13626) (2025) — 지시문을
   비우거나 목표 물체를 바꿨을 때 VLA 가 지시를 무시하는 실험(4.1 ~ 4.2 절)
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=AcnUCUkcPiQ) — 이 강의의 논문을 영상으로 풀어 줍니다

@@ -567,3 +567,4 @@ action 을 만드는 network 의 반복만 줄이고, 카메라 이미지와 지
   팔에서 SmolVLA 와 비교한 계산 시간(그림 4)과 성공률(표 V), 학습 설정에 따른 성공률(표 I·표 II)
 - Wuyang Luan 등, [SnapFlow](https://arxiv.org/abs/2604.05656) (2026) — π0.5·π0 의 self-distillation, LIBERO 성공률과 계산 시간(표 1),
   1 step 에서도 남는 VLM 계산 시간(부록 G)
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Go8qfm1tyDY) — 이 강의의 논문을 영상으로 풀어 줍니다

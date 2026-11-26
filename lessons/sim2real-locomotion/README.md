@@ -666,3 +666,4 @@ reinforcement learning 은 [DQN → SAC](../off-policy/README.md) 에서 다룹�
   randomization 으로 simulation 에서만 학습한 로봇 팔의 물체 밀기 policy 를 실물로 옮긴 논문
 - Josh Tobin 외, [Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World](https://arxiv.org/abs/1703.06907)
   (2017) — simulation 그림의 질감과 렌더링을 무작위로 바꿔 실제 영상에서 쓰는 물체 검출기를 학습한 논문
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Jd3dUmpq2Bk) — 이 강의의 논문을 영상으로 풀어 줍니다

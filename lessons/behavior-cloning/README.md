@@ -619,3 +619,4 @@ action 을 256 개 구간의 분류로 바꾸고 지시 문장까지 받는 poli
   학습해 실행하는 안내서. 시연 50 개와 카메라 고정 같은 수집 요령이 나옵니다
 - [lerobot/svla_so101_pickplace](https://huggingface.co/datasets/lerobot/svla_so101_pickplace) — 이 강의에서 숫자를 가져온 SO-101 시연
   dataset. [visualize_dataset](https://huggingface.co/spaces/lerobot/visualize_dataset) Space 에서 영상과 관절 곡선을 함께 볼 수 있습니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=4eeRQRvNJw8) — 이 강의의 논문을 영상으로 풀어 줍니다

@@ -722,3 +722,4 @@ ResNet 은 convolution 으로 가까운 칸끼리만 계산하므로, 사진에�
 - PyTorch, [nn.BatchNorm2d](https://docs.pytorch.org/docs/stable/generated/torch.nn.BatchNorm2d.html) — `momentum`·`eps` 와 running 통계의 갱신 식
 - LeRobot, [`modeling_act.py`](https://github.com/huggingface/lerobot/blob/main/src/lerobot/policies/act/modeling_act.py)·[`modeling_diffusion.py`](https://github.com/huggingface/lerobot/blob/main/src/lerobot/policies/diffusion/modeling_diffusion.py)
   — ACT 의 FrozenBatchNorm·1×1 conv token 과 Diffusion Policy 의 `DiffusionRgbEncoder` 구현
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=36bXlgeAu48) — 이 강의의 논문을 영상으로 풀어 줍니다

@@ -667,3 +667,4 @@ world model 은 아직 정해진 표준 구현이 없어서, pixel 을 그릴지
   비교가 있습니다
 - Gymnasium, [Pendulum 환경 소스](https://github.com/Farama-Foundation/Gymnasium/blob/main/gymnasium/envs/classic_control/pendulum.py) —
   `Pendulum-v1` 의 운동 식, reward, 시작 상태
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=nJHn_GdY7po) — 이 강의의 논문을 영상으로 풀어 줍니다

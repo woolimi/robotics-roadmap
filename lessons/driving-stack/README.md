@@ -467,3 +467,4 @@ UniAD 는 사람이 운전한 기록을 정답으로 삼아 network 를 학습�
   실행 속도입니다
 - Li et al., [Is Ego Status All You Need for Open-Loop End-to-End Autonomous Driving?](https://arxiv.org/abs/2312.03031) (2024) — nuScenes
   open-loop planning 평가의 한계 분석
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=LEnR8GL6sf4) — 이 강의의 논문을 영상으로 풀어 줍니다

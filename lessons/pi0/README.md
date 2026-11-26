@@ -615,3 +615,4 @@ action expert 를 빼고 action 을 FAST token 으로 내게 해서 학습에 �
 - M. Shukor 외, [SmolVLA](https://arxiv.org/abs/2506.01844) (2025) — π0 의 구조를 4 억 5 천만 parameter 로 줄인 모델과 비동기 추론
 - NVIDIA, [GR00T N1](https://arxiv.org/abs/2503.14734) (2025), Figure, [Helix](https://www.figure.ai/news/helix) (2025), Gemini Robotics Team,
   [Gemini Robotics](https://arxiv.org/abs/2503.20020) (2025) — 느린 큰 부분과 빠른 작은 부분의 크기와 주기. Gemini Robotics 는 3.1 절을 봅니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=UTycKSu3a7Q) — 이 강의의 논문을 영상으로 풀어 줍니다

@@ -703,3 +703,4 @@ off-policy 학습과 사람의 개입을 함께 씁니다.
 - C. Xu 외, [RLDG](https://arxiv.org/abs/2412.09858) (2024) — 작업 전용 RL policy 가 모은 데이터로 범용 VLA 를 fine-tuning 해 사람 시연과
   비교한 연구
 - J. Schulman 외, [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (2017) — clipped objective 의 원 논문
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=YxQaiVl256g) — 이 강의의 논문을 영상으로 풀어 줍니다

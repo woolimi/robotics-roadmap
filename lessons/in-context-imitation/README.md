@@ -546,3 +546,4 @@ Instant Policy 는 시연을 보고 action 을 만들고, [π0](../pi0/README.md
 - Machenta, [Introducing Instant Robot Learning](https://machenta.com/blog/instant-robot-learning) (2026) — VLA 와 VDA 의 비교, simulation 만으로
   학습한 이유와 sim-to-real 에 대한 설명, 로봇 6 종·시연 방식 4 가지, 1 시간 연속 실행 결과
 - [vv19/instant_policy](https://github.com/vv19/instant_policy) — 공개한 학습된 모델과 실행 예시(`deploy.py` 의 시연 2 개, diffusion 4 단계)
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=x716fFwOM3E) — 이 강의의 논문을 영상으로 풀어 줍니다

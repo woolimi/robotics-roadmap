@@ -698,3 +698,4 @@ ACT 는 과제마다 시연 수십 개로 처음부터 학습합니다. 글로 �
 - LeRobot [ACT 문서](https://huggingface.co/docs/lerobot/act) — ACT 를 학습하고 실물 팔로 평가하는 명령과 시작 설정
 - [lerobot/act_aloha_sim_transfer_cube_human](https://huggingface.co/lerobot/act_aloha_sim_transfer_cube_human) model card —
   transfer-cube 시연 50 개로 학습한 ACT 의 학습 설정과 500 번 시도의 성공률
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=0x0uI3W_bXk) — 이 강의의 논문을 영상으로 풀어 줍니다

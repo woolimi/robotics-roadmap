@@ -709,3 +709,4 @@ DAgger 는 데이터를 모으는 방법을 바꿔 compounding error 를 줄였�
   절차와 DAgger·HG-DAgger·RaC 와의 관계를 정리한 문서
 - LeRobot, [`rollout/strategies/dagger.py`](https://github.com/huggingface/lerobot/blob/main/src/lerobot/rollout/strategies/dagger.py) —
   세 상태와 `record_autonomous`, `intervention` 표시를 구현한 소스. 파일 첫 docstring 에 동작이 정리돼 있습니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=8bc9_iqZtyg) — 이 강의의 논문을 영상으로 풀어 줍니다

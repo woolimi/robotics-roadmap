@@ -728,3 +728,4 @@ VLA 를 더 학습하는 방법은 [VLA + RL](../vla-rl/README.md) 에서 다룹
   [n1-release](https://github.com/NVIDIA/Isaac-GR00T/tree/n1-release) 의 `flow_matching_action_head.py` 에서 로봇별 weight 와 정답 속도 계산을 봅니다
 - Hugging Face, [LeRobot GR00T 문서](https://github.com/huggingface/lerobot/blob/main/docs/source/groot.mdx) — GR00T N1.7 을 `groot` policy
   로 불러 SO-101 데이터로 fine-tuning 하는 명령
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Vg3Vtl-9yO8) — 이 강의의 논문을 영상으로 풀어 줍니다

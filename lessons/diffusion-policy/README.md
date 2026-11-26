@@ -660,3 +660,4 @@ policy 는 [π0](../pi0/README.md) 에서 다루고, 실물 로봇 팔에서 시
   [PR #3202](https://github.com/huggingface/lerobot/pull/3202) — 지금의 기본값과 2026 년 5 월에
   바꾼 이유
 - [lerobot/diffusion_pusht](https://huggingface.co/lerobot/diffusion_pusht) model card — 바뀌기 전 기본값의 PushT checkpoint 와 500 episode 평가
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=4If_PeUrwQk) — 이 강의의 논문을 영상으로 풀어 줍니다

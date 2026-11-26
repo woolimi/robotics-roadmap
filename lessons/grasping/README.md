@@ -375,3 +375,4 @@ camera frame 에서 고른 grasp 를 로봇이 실행하려면 카메라가 로�
 - Schmalz, [Theoretical holding force of a suction cup](https://www.schmalz.com/en/vacuum-knowledge/the-vacuum-system-and-its-components/system-design-calculation-example/theoretical-holding-force-of-a-suction-cup) — suction 컵의 방향별 필요 힘과 안전율
 - MoveIt Task Constructor, [pick_place_task.cpp](https://github.com/moveit/moveit_task_constructor/blob/ros2/demo/src/pick_place_task.cpp) — grasp 후보, IK, 접근·닫기·들기를 이은 예제
 - Russ Tedrake, [Robotic Manipulation — Ch. 5 Bin Picking](https://manipulation.csail.mit.edu/clutter.html) — friction cone 과 antipodal grasp sampling 을 코드로 설명하는 MIT 교재
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=QWxxS5GYCr0) — 이 강의의 논문을 영상으로 풀어 줍니다

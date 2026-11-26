@@ -602,3 +602,4 @@ policy 는 frame 수로 무게를 매긴 평균을 배우기 때문입니다. �
   시연자 숙련도에 따른 성공률이 나옵니다
 - Open X-Embodiment Collaboration, [Open X-Embodiment](https://arxiv.org/abs/2310.08864) (2023) — 여러 연구실의 dataset 을 한 형식으로 모은 과정을 봅니다
 - Cadene et al., [LeRobot](https://arxiv.org/abs/2602.22818) (2026) — 3.2 절에 LeRobotDataset 의 설계와 Hub 에 공개된 dataset 의 규모가 나옵니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=57L3o4DuB3k) — 이 강의의 논문을 영상으로 풀어 줍니다

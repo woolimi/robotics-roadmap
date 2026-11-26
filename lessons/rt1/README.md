@@ -786,3 +786,4 @@ RT-1 은 사진·지시와 action 의 짝을 로봇 시연에서만 배워서, �
   RT-1 의 image encoder. 층의 깊이·channel 수·사진 크기를 함께 키우는 규칙이 나옵니다
 - Nur Muhammad Mahi Shafiullah et al., [Behavior Transformers: Cloning k modes with one stone](https://arxiv.org/abs/2206.11251) (2022) —
   action 을 k-means 로 묶어 분류하고 offset 을 regression 하는 방식. 그림 2 가 multimodal 시연에서 MSE 가 0 을 내는 예를 보입니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=C5kJmtMlzYw) — 이 강의의 논문을 영상으로 풀어 줍니다
