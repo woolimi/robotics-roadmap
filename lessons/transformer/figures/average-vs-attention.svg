@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
+  <title>집어 [1, −1] 을 평균으로 고치면 [0.667, 0] 이 되어 컵의 정보가 사라지고, 관련도로 섞으면 비율에 따라 다른 vector 가 된다</title>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+  <rect x="1" y="1" width="638" height="358" rx="12" fill="#0b1220" stroke="#1e293b"/>
+
+  <text x="24" y="34" fill="#e2e8f0" font-size="15">"집어" 의 새 vector 만들기</text>
+  <text x="24" y="54" fill="#94a3b8" font-size="12">세 token 의 vector 를 비율대로 섞는다. 비율 × vector 를 모두 더한 값이 결과다</text>
+
+  <!-- left: average -->
+  <text x="40" y="92" fill="#d6aa62" font-size="14">모두 같은 비율 (평균)</text>
+  <g font-size="13" fill="#e2e8f0">
+    <text x="40" y="122">빨간 [1, 0]</text>
+    <text x="40" y="152">컵 [0, 1]</text>
+    <text x="40" y="182">집어 [1, −1]</text>
+  </g>
+  <g>
+    <rect x="150" y="110" width="60" height="14" rx="3" fill="#d6aa62" opacity="0.8"/>
+    <rect x="150" y="140" width="60" height="14" rx="3" fill="#d6aa62" opacity="0.8"/>
+    <rect x="150" y="170" width="60" height="14" rx="3" fill="#d6aa62" opacity="0.8"/>
+  </g>
+  <g font-size="12" fill="#94a3b8">
+    <text x="218" y="122">0.333</text>
+    <text x="218" y="152">0.333</text>
+    <text x="218" y="182">0.333</text>
+  </g>
+  <line x1="130" y1="200" x2="130" y2="226" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="40" y="230" width="230" height="36" rx="8" fill="#111a2e" stroke="#d6aa62" stroke-width="1.5"/>
+  <text x="155" y="253" fill="#d6aa62" font-size="14" text-anchor="middle">[0.667, 0]</text>
+  <text x="40" y="292" fill="#94a3b8" font-size="12">세 token 모두 같은 결과가 나오고,</text>
+  <text x="40" y="310" fill="#94a3b8" font-size="12">컵의 둘째 칸 1 은 집어의 −1 과 상쇄되어 0 이 된다</text>
+
+  <line x1="320" y1="80" x2="320" y2="330" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- right: attention -->
+  <text x="350" y="92" fill="#7cb4d8" font-size="14">관련도에 따른 비율 (attention)</text>
+  <g font-size="13" fill="#e2e8f0">
+    <text x="350" y="122">빨간 [1, 0]</text>
+    <text x="350" y="152">컵 [0, 1]</text>
+    <text x="350" y="182">집어 [1, −1]</text>
+  </g>
+  <g>
+    <rect x="460" y="110" width="47" height="14" rx="3" fill="#7cb4d8" opacity="0.8"/>
+    <rect x="460" y="140" width="6" height="14" rx="3" fill="#7cb4d8" opacity="0.8"/>
+    <rect x="460" y="170" width="127" height="14" rx="3" fill="#7cb4d8" opacity="0.8"/>
+  </g>
+  <g font-size="12" fill="#94a3b8">
+    <text x="513" y="122">0.259</text>
+    <text x="472" y="152">0.035</text>
+    <text x="593" y="182">0.705</text>
+  </g>
+  <line x1="440" y1="200" x2="440" y2="226" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="350" y="230" width="230" height="36" rx="8" fill="#111a2e" stroke="#7cb4d8" stroke-width="1.5"/>
+  <text x="465" y="253" fill="#7cb4d8" font-size="14" text-anchor="middle">[0.965, −0.670]</text>
+  <text x="350" y="292" fill="#94a3b8" font-size="12">관련 있는 token 을 더 많이 섞지만, 이 비율은</text>
+  <text x="350" y="310" fill="#94a3b8" font-size="12">"집어" 가 자기 자신에게 70.5% 를 준 결과다</text>
+</svg>

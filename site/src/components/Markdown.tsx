@@ -6,6 +6,8 @@ import { Fragment, jsx, jsxs } from 'react/jsx-runtime'
 import { CONFIG } from '../config'
 import { boldLead } from '../curriculum/hast'
 import { assetUrl } from '../curriculum/load'
+import { groupSections } from './reading'
+import { Animation } from './Animation'
 
 const LESSON_LINK = /^\.\.\/([a-z0-9-]+)\/(README\.md)?$/
 
@@ -49,13 +51,15 @@ interface Props {
   tree: Root
   /** render inside phrasing content (a quiz choice label): paragraphs become spans */
   inline?: boolean
+  /** extra classes on the wrapper, e.g. the reading aids of LessonPanel */
+  className?: string
 }
 
 /**
  * Draw a rendered lesson body or quiz text. The `# Title` is not drawn because the panel header shows it, but it stays
  * in the source so the headings after it get the same slugs as on GitHub (a `## X` under `# X` is `x-1` there).
  */
-export function Markdown({ lessonId, tree, inline = false }: Props) {
+export function Markdown({ lessonId, tree, inline = false, className = '' }: Props) {
   const blob = `${CONFIG.repoUrl}/blob/${CONFIG.repoBranch}/lessons/${lessonId}/`
 
   const components: Components = {
@@ -94,6 +98,14 @@ export function Markdown({ lessonId, tree, inline = false }: Props) {
       return <img src={/^[a-z]+:/i.test(src) ? src : assetUrl(lessonId, src)} alt={alt} loading="lazy" />
     },
     h1: () => null,
+    // a fenced block whose language is `animation` names a composition in src/animations; GitHub shows the id as code
+    pre({ node, children }) {
+      const code = (node as Element).children.find((c): c is Element => c.type === 'element' && c.tagName === 'code')
+      const classes = (code?.properties.className as string[] | undefined) ?? []
+      if (!code || !classes.includes('language-animation')) return <pre>{children}</pre>
+      const id = code.children.map((c) => (c.type === 'text' ? c.value : '')).join('').trim()
+      return <Animation id={id} />
+    },
     ...(inline && { p: ({ children }: { children?: ReactNode }) => <span>{children}</span> }),
     // `> **오해** ...` then `> **사실** ...` is a misconception box: one line for the belief, one for the fact
     blockquote({ node, children }) {
@@ -105,8 +117,13 @@ export function Markdown({ lessonId, tree, inline = false }: Props) {
         </aside>
       )
     },
-    section({ className, children }) {
-      if (className !== 'check') return <section className={className}>{children}</section>
+    section({ className, children, node: _node, ...rest }) {
+      if (className !== 'check')
+        return (
+          <section className={className} {...rest}>
+            {children}
+          </section>
+        )
       return (
         <section className="check">
           <span className="aside-label">확인 문제</span>
@@ -134,10 +151,18 @@ export function Markdown({ lessonId, tree, inline = false }: Props) {
 
   // a lesson body is a large tree; build its elements once per tree, not on every panel render
   const content = useMemo(
-    () => toJsxRuntime(tree, { Fragment, jsx, jsxs, components, passNode: true, ignoreInvalidStyle: true }),
+    () =>
+      toJsxRuntime(inline ? tree : groupSections(tree), {
+        Fragment,
+        jsx,
+        jsxs,
+        components,
+        passNode: true,
+        ignoreInvalidStyle: true,
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tree, lessonId, inline],
   )
   const Wrapper = inline ? 'span' : 'div'
-  return <Wrapper className={inline ? 'markdown-inline' : 'markdown'}>{content}</Wrapper>
+  return <Wrapper className={`${inline ? 'markdown-inline' : 'markdown'} ${className}`.trim()}>{content}</Wrapper>
 }

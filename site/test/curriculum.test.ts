@@ -9,8 +9,9 @@ import { buildCurriculum } from '../src/curriculum/graph'
 import { parseBranches, parseLesson } from '../src/curriculum/parse'
 
 const ROOT = join(__dirname, '..', '..', 'lessons')
-// a lecture opens with its goals and closes with a summary and references; the sections between are free
-const REQUIRED_SECTIONS = ['## 학습 목표', '## 정리', '## 참고 자료']
+// a lecture closes with its questions and answers ('## 정리' in lessons not yet rewritten) and references; the
+// sections before are free
+const REQUIRED_SECTIONS = [['## 핵심 질문', '## 정리'], ['## 참고 자료']]
 // a lesson is a lecture, its figures and its quiz; anything else (code, environments) does not belong
 const LESSON_FILES = new Set(['README.md', 'quiz.yaml', 'figures'])
 
@@ -30,7 +31,7 @@ describe('curriculum', () => {
 
   it('every lecture has the standard sections in order', () => {
     for (const p of c.lessons) {
-      const positions = REQUIRED_SECTIONS.map((h) => p.body.indexOf(`\n${h}\n`))
+      const positions = REQUIRED_SECTIONS.map((names) => Math.max(...names.map((h) => p.body.indexOf(`\n${h}\n`))))
       expect(positions.filter((i) => i < 0).length, `${p.path} missing sections`).toBe(0)
       expect([...positions].sort((a, b) => a - b), `${p.path} section order`).toEqual(positions)
     }
@@ -47,12 +48,6 @@ describe('curriculum', () => {
       const years = p.papers.map((q) => q.year)
       expect(years, p.id).toEqual([...years].sort((a, b) => a - b))
     }
-  })
-
-  it('gives each explainer video to one lesson only', () => {
-    const videos = c.lessons.flatMap((p) => (p.video ? [p.video] : []))
-    expect(videos.length).toBeGreaterThan(0)
-    expect(new Set(videos).size, 'a video is attached to two lessons').toBe(videos.length)
   })
 
   it('every lesson ends with a quiz', () => {

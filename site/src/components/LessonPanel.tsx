@@ -1,8 +1,9 @@
 import type { Root } from 'hast'
 import 'katex/dist/katex.min.css'
-import { BookOpen, ClipboardCheck, Clock, ExternalLink, ListChecks, X } from './icons'
+import { BookOpen, ClipboardCheck, Clock, ExternalLink, Focus, ListChecks, X } from './icons'
 import { memo, useEffect, useRef, useState } from 'react'
 import { CONFIG } from '../config'
+import { useActiveSection, useReadingPrefs, type ActiveSection, type ReadingPrefs } from './reading'
 import { loadBody } from '../curriculum/load'
 import { hasQuiz } from '../curriculum/load'
 import { attemptsOf, nodeState, passedOn, statusOf, type ProgressFile } from '../curriculum/progress'
@@ -81,6 +82,39 @@ function StatusCard({ progressFile, lessonId, onTake }: { progressFile: Progress
 }
 
 // memo: hovering the graph re-renders the app, and the lesson body is costly to render again
+/** sticks to the panel's top while the body scrolls: the focus toggle and where the reader is */
+function ReadingBar({
+  prefs,
+  onToggle,
+  active,
+}: {
+  prefs: ReadingPrefs
+  onToggle(key: keyof ReadingPrefs): void
+  active: ActiveSection | null
+}) {
+  const place = active && active.count > 1 ? `${active.index + 1} / ${active.count}` : ''
+  return (
+    <div className="reading-bar" role="toolbar" aria-label="읽기 도구">
+      <button
+        type="button"
+        className="reading-toggle"
+        aria-pressed={prefs.focus}
+        onClick={() => onToggle('focus')}
+        title="읽고 있는 절만 밝게 둡니다"
+      >
+        <Focus size={16} aria-hidden="true" />
+        집중
+      </button>
+      {place && (
+        <span className="reading-place" aria-live="polite">
+          <span className="reading-count">{place}</span>
+          {active!.title && <span className="reading-title">{active!.title}</span>}
+        </span>
+      )}
+    </div>
+  )
+}
+
 export const LessonPanel = memo(function LessonPanel({ curriculum: c, progressFile, lessonId, onClose, onSelect }: Props) {
   const lesson = c.byId.get(lessonId)!
   const branch = c.branches.find((b) => b.id === lesson.branch)!
@@ -93,6 +127,8 @@ export const LessonPanel = memo(function LessonPanel({ curriculum: c, progressFi
   const headingRef = useRef<HTMLHeadingElement>(null)
   const quiz = useQuizNav(lessonId)
   const attempts = attemptsOf(progressFile, lessonId)
+  const [reading, toggleReading] = useReadingPrefs()
+  const active = useActiveSection(scrollRef, body)
 
   // editing a lesson in dev re-runs curriculum/load.ts through HMR, which hands down a new curriculum; the body is
   // fetched again then, so the open panel shows the edit without a reload
@@ -134,18 +170,6 @@ export const LessonPanel = memo(function LessonPanel({ curriculum: c, progressFi
             {formatHours(lesson.hours)}
           </p>
 
-          {lesson.video && (
-            <div className="lesson-video">
-              <iframe
-                src={CONFIG.lesson.videoEmbed + lesson.video}
-                title={`${lesson.title} 논문 해설 영상`}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-          )}
 
           <StatusCard
             progressFile={progressFile}
@@ -207,8 +231,14 @@ export const LessonPanel = memo(function LessonPanel({ curriculum: c, progressFi
           )}
         </header>
 
+        {body !== null && <ReadingBar prefs={reading} onToggle={toggleReading} active={active} />}
+
         {body !== null ? (
-          <Markdown lessonId={lessonId} tree={body} />
+          <Markdown
+            lessonId={lessonId}
+            tree={body}
+            className={reading.focus ? 'is-focus' : ''}
+          />
         ) : failed ? (
           <p className="soft-note" role="alert">
             강의를 불러오지 못했습니다. 새로고침하거나 아래 GitHub 링크에서 읽을 수 있습니다.

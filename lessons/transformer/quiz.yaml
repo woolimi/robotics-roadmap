@@ -1,47 +1,87 @@
 # 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
 # answer 는 choices 의 0부터 센 번호다.
 
-- topic: embedding
-  title: token id 와 embedding
-  section: embedding
+- topic: rnn-vs-attention
+  title: RNN 의 한계와 attention
+  section: transformer-이전의-방법
   variants:
     - question: |
-        Transformer 가 token id 를 그대로 입력 숫자로 쓰지 않고 embedding 표에서 vector 를 꺼내 쓰는 이유는 무엇인가?
+        RNN 이 긴 입력에서 막히는 이유로 맞는 것은 무엇인가?
       choices:
-        - 'token id 는 정수라서 GPU 가 weight 와 곱하고 더할 수 없으므로, 실수 vector 로 바꿔야 하기 때문이다'
-        - 'token id 는 vocabulary 가 크면 너무 큰 숫자가 되어서, float32 에 정확히 담을 수 없기 때문이다'
-        - 'token id 는 넣은 차례일 뿐 크기에 뜻이 없어서, 그대로 곱하면 의미 없는 크기 차이가 섞이기 때문이다'
-        - 'embedding vector 를 쓰면 token id 를 쓸 때보다 넣을 숫자가 줄어서, 계산량이 작아지기 때문이다'
-      answer: 2
-      explanation: |
-        id 가 2 와 3 인 두 token 은 번호가 가까워도 뜻이 가까운 것이 아니고, 3 이 2 의 1.5 배라는 것도 아무 의미가 없다. 이런 숫자에 weight
-        를 곱하면 엉뚱한 크기 차이가 계산에 섞이므로, token 마다 학습되는 vector 를 따로 둔다. 정수도 GPU 에서 곱하고 더할 수 있으니 첫째 보기는
-        틀리다. vocabulary 가 수만 개여도 id 는 float32 에 충분히 담기므로 둘째 보기도 틀리다. vector 는 숫자 하나인 id 보다 오히려 길어서 넷째
-        보기도 틀리다.
-    - question: |
-        embedding 표의 숫자는 어떻게 정해지는가?
-      choices:
-        - '무작위 값에서 시작해 loss 가 줄어드는 쪽으로 학습하면서 고쳐 나가는 parameter 다'
-        - '사람이 단어의 뜻을 보고, 비슷한 단어끼리 가깝도록 칸마다 값을 정해 넣는다'
-        - 'tokenizer 가 BPE 학습을 할 때 vocabulary 와 함께 정해 두고, 모델은 그대로 쓴다'
-        - 'token id 를 이진수로 바꾼 0 과 1 을 그대로 칸에 적어 쓴다'
+        - '크기가 정해진 기억 하나를 고쳐 쓰며 읽어서, 입력이 길수록 앞쪽 token 의 정보가 뒤에 덮인다'
+        - 'token 수만큼 기억 vector 를 따로 두어서, 입력이 길수록 메모리가 모자라 뒤쪽 token 을 버린다'
+        - '모든 token 쌍의 점수를 매겨서, 입력이 길수록 점수 표가 token 수의 제곱으로 커진다'
+        - '입력을 뒤에서부터 읽어서, 입력이 길수록 문장의 첫 token 을 가장 늦게 보게 된다'
       answer: 0
       explanation: |
-        embedding 표는 다른 weight 처럼 학습되는 parameter 다. 비슷한 자리에 나오는 token 은 loss 를 줄이는 방향도 비슷해서 행이 비슷하게
-        고쳐지고, 학습이 끝나면 두 vector 가 가까워진다. 사람이 값을 정해 넣지 않으므로 둘째 보기는 틀리다. tokenizer 는 text 와 id 를 오갈
-        뿐 vector 를 만들지 않으므로 셋째 보기도 틀리다. id 를 이진수로 바꾸면 id 의 의미 없는 크기 정보가 그대로 남으므로 넷째 보기도 틀리다.
+        RNN 은 token 을 하나씩 읽으며 크기가 정해진 기억 vector 하나를 고쳐 쓰므로, 문장이 길수록 앞의 정보가 뒤의 정보에 덮인다. 기억은
+        token 마다 따로 두지 않고 하나이므로 둘째 보기는 틀리다. 모든 쌍의 점수를 매기는 것은 attention 이므로 셋째 보기도 틀리다. RNN 은
+        앞에서부터 읽으므로 넷째 보기도 틀리다.
     - question: |
-        '배를 먹었다' 와 '배를 탔다' 에서 token '배' 가 embedding 표에서 꺼내는 vector 는 같은가, 다른가?
+        token 100 개를 RNN 으로 읽을 때와 self-attention 으로 읽을 때, 계산을 기다리는 방식은 어떻게 다른가?
       choices:
-        - '다르다. embedding 표가 뒤에 오는 동사를 보고, 과일 뜻과 탈것 뜻 가운데 맞는 행을 꺼낸다'
-        - '다르다. 두 문장의 길이가 달라서, 문장 길이마다 따로 둔 embedding 표에서 행을 꺼낸다'
-        - '다르다. 과일 배와 탈것 배가 vocabulary 에 서로 다른 token 으로 따로 들어 있어서 행도 다르다'
-        - '같다. embedding 은 id 로 행을 꺼낼 뿐이고, 문맥에 맞게 고치는 일은 attention 이 한다'
-      answer: 3
+        - 'RNN 은 100 개를 한꺼번에 계산하고, attention 은 token 마다 앞의 출력을 기다려 100 번 차례로 계산한다'
+        - 'RNN 은 앞 token 의 기억이 있어야 다음을 계산해 100 번 차례로 하고, attention 은 모든 token 의 계산을 동시에 한다'
+        - '둘 다 100 번 차례로 계산하지만, attention 은 한 번의 계산이 RNN 보다 가벼워서 더 빠르다'
+        - '둘 다 한꺼번에 계산하지만, RNN 은 기억 vector 가 하나라 GPU 메모리를 덜 쓴다'
+      answer: 1
       explanation: |
-        두 문장의 "배" 는 token id 가 같으므로 표에서 같은 행을 꺼낸다. 과일인지 탈것인지는 attention 이 "먹었다" 나 "탔다" 의 정보를 섞어
-        vector 를 고치면서 정해진다. embedding 은 주변 token 을 보지 않으므로 첫째 보기는 틀리다. 표는 문장 길이와 상관없이 하나이므로 둘째
-        보기도 틀리다. 같은 글자의 token 은 vocabulary 에 하나만 있으므로 셋째 보기도 틀리다.
+        RNN 의 셋째 token 계산은 둘째까지 읽은 기억이 있어야 시작되므로 token 수만큼 차례로 기다린다. attention 은 token 마다 다른 모든 token
+        과의 점수를 독립적으로 매기므로 GPU 에서 한꺼번에 계산한다. 첫째 보기는 둘을 뒤바꿔 틀리다. attention 은 차례로 기다리지 않으므로
+        셋째 보기는 틀리다. RNN 은 한꺼번에 계산할 수 없으므로 넷째 보기도 틀리다.
+    - question: |
+        사진 구역 1,200 개를 받는 로봇 policy 에 RNN 대신 attention 을 쓰면 무엇이 달라지는가?
+      choices:
+        - '구역마다 다른 모든 구역을 한 번에 보므로, 첫 구역의 정보가 마지막 구역을 읽을 때까지 흐려지지 않는다'
+        - '구역 1,200 개를 기억 vector 하나로 압축하므로, 사진 전체를 훨씬 더 작은 메모리로 다룰 수 있다'
+        - '구역을 읽는 순서가 정해져 있어서, 큐브가 사진의 어느 쪽에 있는지 저절로 알 수 있다'
+        - '구역 사이의 관련도를 사람이 정해 넣으므로, 학습 없이도 필요한 구역을 고를 수 있다'
+      answer: 0
+      explanation: |
+        attention 은 모든 token 이 서로를 한 번에 보고 관련도로 정보를 가져오므로 앞부분이 흐려지지 않는다. 기억 하나로 압축하는 쪽은 RNN
+        이므로 둘째 보기는 틀리다. attention 은 순서를 모르고 positional encoding 으로 넣어 줘야 하므로 셋째 보기도 틀리다. 관련도는 학습된
+        query·key 로 모델이 매기므로 넷째 보기도 틀리다.
+
+- topic: attention-steps
+  title: 점수 → 비율 → 섞기
+  section: 평균에서-attention-까지
+  variants:
+    - question: |
+        token 의 vector 들을 모두 같은 비율로 평균해서 새 vector 로 쓰면 어떤 문제가 생기는가?
+      choices:
+        - '평균은 vector 의 크기를 줄여서, 층을 지날수록 모든 값이 0 에 가까워진다'
+        - '모든 token 이 같은 vector 가 되어 서로 가를 수 없고, 부호가 반대인 칸은 상쇄되어 정보가 사라진다'
+        - '평균은 token 수에 따라 값이 달라져서, 문장 길이가 바뀌면 같은 token 의 vector 도 바뀐다'
+        - '평균에는 softmax 가 들어가지 않아서, 결과 vector 의 합이 1 이 되지 않는다'
+      answer: 1
+      explanation: |
+        같은 비율로 섞으면 문장의 모든 token 이 똑같은 vector 를 얻어 "집어" 와 "빨간" 을 가를 수 없고, 한 token 의 1 과 다른 token 의 −1 이
+        상쇄된다. 평균은 크기를 꼭 줄이지 않으므로 첫째 보기는 틀리다. 문제는 길이가 아니라 token 마다 비율이 같다는 것이므로 셋째 보기도
+        틀리다. vector 의 합이 1 이어야 할 이유는 없으므로 넷째 보기도 틀리다.
+    - question: |
+        attention 에서 dot product 로 구한 점수를 그대로 섞는 비율로 쓰지 않고 softmax 를 거치는 이유는 무엇인가?
+      choices:
+        - '점수에 음수가 있고 합도 1 이 아니라서, 모두 양수이고 합이 1 인 비율로 바꾸기 위해서다'
+        - '점수를 정수로 반올림해서, 가장 큰 token 하나만 고르기 위해서다'
+        - 'dot product 는 두 vector 의 길이에만 의존해서, 방향을 반영하려면 softmax 가 필요하기 때문이다'
+        - 'softmax 가 점수에 위치 정보를 더해 주어서, 순서가 다른 문장을 구분하기 위해서다'
+      answer: 0
+      explanation: |
+        점수마다 $e^{\text{점수}}$ 를 구해 양수로 만들고 합으로 나누면 비율이 된다. softmax 는 가장 큰 점수에 가장 큰 비율을 줄 뿐 하나만
+        고르지 않으므로 둘째 보기는 틀리다. dot product 는 같은 칸에서 함께 큰지를 보는 값이라 방향도 반영하므로 셋째 보기도 틀리다. 위치
+        정보는 positional encoding 이 더하므로 넷째 보기도 틀리다.
+    - question: |
+        token 의 embedding 을 그대로 써서 자기와 다른 token 의 dot product 로 점수를 매기면 어떤 쏠림이 생기는가?
+      choices:
+        - '문장의 첫 token 이 언제나 가장 큰 점수를 받아서, 모든 token 이 첫 token 만 본다'
+        - '점수가 모두 같아져서, softmax 를 거쳐도 모든 token 에 같은 비율이 간다'
+        - '자기 자신과의 dot product 는 칸마다 제곱의 합이라 크게 나오기 쉬워서, token 이 자기 자신을 가장 많이 본다'
+        - '가장 긴 vector 를 가진 token 의 점수가 언제나 0 이 되어서, 그 token 의 정보가 빠진다'
+      answer: 2
+      explanation: |
+        $[1, -1] \cdot [1, -1] = 2$ 처럼 자기 자신과의 dot product 는 칸마다 제곱을 더한 값이라 다른 token 과의 점수보다 크기 쉽고, 그래서
+        "집어" 는 "컵" 대신 자기 자신에게 70.5% 를 준다. 이것이 query·key·value 로 역할을 나누는 이유다. 첫 token 이 특별하지 않으므로 첫째
+        보기는 틀리다. 점수는 token 마다 다르므로 둘째 보기도 틀리다. 긴 vector 는 오히려 점수가 크므로 넷째 보기도 틀리다.
 
 - topic: query-key-value
   title: query·key·value 와 self-attention
@@ -85,46 +125,47 @@
         다른 모든 token 과 점수를 매기므로 token 마다 하나라는 둘째 보기는 틀리다. head 수와 상관없이 칸 수가 token 수로 정해지므로 셋째 보기도
         틀리다. weight 가 작아져도 계산해야 할 칸 수는 줄지 않으므로 넷째 보기도 틀리다.
 
-- topic: scaling
-  title: √d_k 로 나누는 scaling
-  section: d-로-나누는-scaling
+- topic: positional-encoding
+  title: positional encoding
+  section: positional-encoding
   variants:
     - question: |
-        scaled dot-product attention 에서 점수를 $\sqrt{d_k}$ 로 나누는 이유는 무엇인가?
+        위치 정보를 더하지 않은 self-attention 에 '빨간 컵 집어' 와 '집어 컵 빨간' 을 넣으면 '집어' 의 출력은 어떻게 되는가?
       choices:
-        - '점수에 음수가 섞이면 softmax 의 지수 계산이 안 되므로, 나눠서 점수를 모두 양수로 만들기 위해서다'
-        - '$d_k$ 가 크면 점수가 커져 softmax 가 한 token 에 쏠리고, gradient 가 0 에 가까워지는 것을 막기 위해서다'
-        - '나누지 않으면 weight 를 모두 더한 값이 1 을 넘으므로, softmax 뒤에 weight 의 합을 1 로 맞추기 위해서다'
-        - '$\sqrt{d_k}$ 로 나누면 query·key 의 차원이 그만큼 줄어들어서, 점수를 계산하는 양이 줄어들기 때문이다'
-      answer: 1
-      explanation: |
-        칸이 평균 0, 분산 1 인 query·key 의 dot product 는 분산이 $d_k$ 라서 크기가 $\sqrt{d_k}$ 정도로 자란다. 점수가 크면 softmax 가 거의 한
-        token 에만 weight 를 주고, 점수를 조금 바꿔도 weight 가 거의 움직이지 않아 학습이 멈춘다. 같은 양수로 나누는 것은 부호를 바꾸지 않으므로
-        첫째 보기는 틀리다. 합을 1 로 맞추는 것은 softmax 의 일이므로 셋째 보기도 틀리다. 나눗셈 한 번은 계산량을 줄이지 않으므로 넷째 보기도 틀리다.
-    - question: |
-        attention 점수를 $\sqrt{d_k}$ 로 나누면, 원래 가장 큰 점수를 받던 token 은 어떻게 되는가?
-      choices:
-        - '나눈 뒤에는 큰 점수일수록 더 많이 줄어들어서, 오히려 가장 작은 weight 를 받게 된다'
-        - '점수 차이가 모두 사라져서, 다른 모든 token 과 같은 weight 를 받게 된다'
-        - '나눈 점수가 1 보다 작아지면 softmax 를 거쳐 weight 가 0 이 된다'
-        - '여전히 가장 큰 weight 를 받지만, 다른 token 과의 차이가 줄어 쏠림이 덜해진다'
+        - '다르다. 첫 token 이 빨간 과 집어 로 달라서, 첫 token 을 기준으로 점수가 다르게 매겨진다'
+        - '다르다. 집어 가 앞에 오는 문장에서는 집어 의 value 가 먼저 더해져서 출력이 더 커진다'
+        - '다르다. 위치 정보가 없으면 weight 가 마지막 token 쪽으로 쏠려서, 마지막 단어에 따라 출력이 달라진다'
+        - '같다. 점수는 vector 끼리의 dot product 이고, 가중 평균은 더하는 순서와 상관없기 때문이다'
       answer: 3
       explanation: |
-        모든 점수를 같은 양수로 나누므로 점수의 순서는 그대로이고, 가장 큰 점수의 token 이 여전히 가장 큰 weight 를 받는다. 바뀌는 것은 점수
-        사이의 차이라서 weight 가 덜 쏠린다. 순서가 뒤집히지 않으므로 첫째 보기는 틀리다. 점수 차이가 줄어들 뿐 0 이 되지는 않으므로 둘째 보기도
-        틀리다. softmax 의 weight 는 0 이 되지 않으므로 셋째 보기도 틀리다.
+        점수는 token 의 vector 로만 정해지고, 가중 평균은 더하는 순서를 바꿔도 결과가 같다. 그래서 세 token 이 같으면 순서가 달라도 집어 는
+        같은 출력을 얻고, positional encoding 으로 위치 vector 를 더해야 구분된다. attention 은 첫 token 이 무엇인지 따로 보지 않으므로 첫째
+        보기는 틀리다. 순서가 출력에 영향을 주지 않으므로 둘째 보기도 틀리다. 위치 정보 없이는 마지막 token 이라는 것도 알 수 없으므로 셋째
+        보기도 틀리다.
     - question: |
-        softmax weight 가 한 token 에 0.999 넘게 몰려 있다. 학습에 어떤 문제가 생기는가?
+        순서를 알려 주려고 위치 번호 0, 1, 2, … 를 그대로 embedding 에 더하지 않는 이유는 무엇인가?
       choices:
-        - '점수를 조금 바꿔도 weight 가 거의 안 변해 gradient 가 0 에 가깝고, 다른 token 을 보는 법을 배우기 어렵다'
-        - 'weight 가 한쪽으로 몰리면 합이 1 을 넘어서, 출력 vector 가 층을 지날 때마다 커지다가 발산한다'
-        - 'weight 가 몰린 token 의 value 가 0 으로 바뀌어서, attention 출력에 아무 정보도 담기지 않게 된다'
-        - '문제가 없다. weight 가 한 token 에 쏠릴수록 보는 곳이 분명해져서 학습이 오히려 빨라진다'
+        - '위치 번호는 정수라서, 실수로 된 embedding vector 의 칸에 그대로 더할 수 없기 때문이다'
+        - '위치 번호는 sequence 가 길수록 한없이 커져서 1 근처인 embedding 의 숫자를 덮어 버리기 때문이다'
+        - '위치 번호를 그대로 더하면 모든 token 쌍의 점수가 같아져서, attention 이 순서를 전혀 모르게 되기 때문이다'
+        - '위치 번호는 모든 token 에 같은 값으로 더해져서, token 끼리 구분이 안 되기 때문이다'
+      answer: 1
+      explanation: |
+        1,000 번째 token 에 1,000 을 더하면 위치가 token 의 뜻을 덮는다. 그래서 원래 Transformer 는 값이 $-1$ 과 1 사이에 머무는 sin·cos 으로
+        위치 vector 를 만든다. 정수도 실수 vector 에 더할 수 있으므로 첫째 보기는 틀리다. 번호를 더하면 오히려 순서 정보가 들어가므로 셋째
+        보기도 틀리다. 위치 번호는 token 마다 다르므로 넷째 보기도 틀리다.
+    - question: |
+        positional encoding 을 더한 뒤 같은 token 이 서로 다른 자리에 나오면 attention 에 들어가는 vector 는 어떻게 되는가?
+      choices:
+        - '자리마다 다른 위치 vector 가 더해져서, 같은 token 이라도 자리가 다르면 다른 vector 로 들어간다'
+        - 'embedding 은 token 마다 하나이므로, 자리가 달라도 완전히 같은 vector 로 들어간다'
+        - '위치 vector 는 첫 token 에만 더해지므로, 첫 자리의 token 만 다른 vector 가 된다'
+        - '위치 vector 가 embedding 을 대체해서, token 의 뜻은 사라지고 위치만 남은 vector 로 들어간다'
       answer: 0
       explanation: |
-        softmax 가 거의 0 또는 1 만 내는 영역에서는 점수를 바꿔도 weight 가 거의 움직이지 않으므로 gradient 가 작아져, 처음 쏠린 곳에서
-        벗어나기 어렵다. 이것이 점수를 $\sqrt{d_k}$ 로 나누는 이유다. softmax 의 weight 합은 언제나 1 이므로 둘째 보기는 틀리다. value 는 weight
-        와 따로 만들어지는 vector 라 0 이 되지 않으므로 셋째 보기도 틀리다. gradient 가 사라지면 학습은 느려지므로 넷째 보기도 틀리다.
+        위치 vector 는 embedding 에 더해지므로 token 의 뜻과 자리가 함께 담긴 vector 가 되고, 같은 token 이라도 자리가 다르면 더해지는 값이 달라
+        서로 다른 vector 가 된다. 위치 vector 를 더하기 때문에 완전히 같을 수 없으므로 둘째 보기는 틀리다. 위치 vector 는 모든 자리에 더하므로
+        셋째 보기도 틀리다. 더하는 것이지 바꿔치는 것이 아니므로 넷째 보기도 틀리다.
 
 - topic: multi-head
   title: multi-head attention
@@ -168,49 +209,6 @@
         보기는 틀리다. head 가 늘면 head 하나의 차원은 줄어들므로 셋째 보기도 틀리다. head 수 × head 차원이 같으니 계산량이 절반이 되지 않아
         넷째 보기도 틀리다.
 
-- topic: positional-encoding
-  title: positional encoding
-  section: positional-encoding
-  variants:
-    - question: |
-        위치 정보를 더하지 않은 self-attention 에 'dog bites man' 과 'man bites dog' 를 넣으면 bites 의 출력은 어떻게 되는가?
-      choices:
-        - '다르다. 첫 token 이 dog 와 man 으로 달라서, 첫 token 을 기준으로 점수가 다르게 매겨진다'
-        - '다르다. man 이 앞에 오는 문장에서는 man 의 value 가 먼저 더해져서 출력이 더 커진다'
-        - '다르다. 위치 정보가 없으면 weight 가 마지막 token 쪽으로 쏠려서, 마지막 단어에 따라 출력이 달라진다'
-        - '같다. 점수는 vector 끼리의 dot product 이고, 가중 평균은 더하는 순서와 상관없기 때문이다'
-      answer: 3
-      explanation: |
-        점수는 token 의 vector 로만 정해지고, 가중 평균은 더하는 순서를 바꿔도 결과가 같다. 그래서 세 token 이 같으면 순서가 달라도 bites 는
-        같은 출력을 얻고, positional encoding 으로 위치 vector 를 더해야 구분된다. attention 은 첫 token 이 무엇인지 따로 보지 않으므로 첫째 보기는
-        틀리다. 순서가 출력에 영향을 주지 않으므로 둘째 보기도 틀리다. 위치 정보 없이는 마지막 token 이라는 것도 알 수 없으므로 셋째 보기도
-        틀리다.
-    - question: |
-        순서를 알려 주려고 위치 번호 0, 1, 2, … 를 그대로 embedding 에 더하지 않는 이유는 무엇인가?
-      choices:
-        - '위치 번호는 정수라서, 실수로 된 embedding vector 의 칸에 그대로 더할 수 없기 때문이다'
-        - '위치 번호는 sequence 가 길수록 한없이 커져서 1 근처인 embedding 의 숫자를 덮어 버리기 때문이다'
-        - '위치 번호를 그대로 더하면 모든 token 쌍의 점수가 같아져서, attention 이 순서를 전혀 모르게 되기 때문이다'
-        - '위치 번호는 모든 token 에 같은 값으로 더해져서, token 끼리 구분이 안 되기 때문이다'
-      answer: 1
-      explanation: |
-        1,000 번째 token 에 1,000 을 더하면 위치가 token 의 뜻을 덮는다. 그래서 원래 Transformer 는 값이 $-1$ 과 1 사이에 머무는 sin·cos 으로
-        위치 vector 를 만든다. 정수도 실수 vector 에 더할 수 있으므로 첫째 보기는 틀리다. 번호를 더하면 오히려 순서 정보가 들어가므로 셋째
-        보기도 틀리다. 위치 번호는 token 마다 다르므로 넷째 보기도 틀리다.
-    - question: |
-        GPT-2 처럼 위치마다 학습되는 position embedding 표를 쓰는 모델이, 학습 때 정한 최대 길이보다 긴 입력을 받으면 어떤 문제가 생기는가?
-      choices:
-        - '문제가 없다. 입력이 길어지면 position embedding 표에 새 행이 자동으로 늘어난다'
-        - '최대 길이를 넘는 위치부터는 sin·cos 식으로 자동으로 바뀌어 위치 vector 를 계산한다'
-        - '그 위치에 해당하는 행이 표에 없어서 더할 position vector 가 없다'
-        - '최대 길이를 넘는 위치는 causal mask 가 막아서, 그 token 은 attention 에서 빠진다'
-      answer: 2
-      explanation: |
-        학습되는 position embedding 은 위치마다 한 행인 표라서 학습 때 정한 개수(GPT-2 는 1,024)까지만 행이 있다. 그보다 뒤의 위치에는 쓸
-        vector 가 없다. 표는 학습 때 크기가 정해진 parameter 라 저절로 늘지 않으므로 첫째 보기는 틀리다. 학습되는 표와 sin·cos 식은 서로 다른
-        방식이라 자동으로 바뀌지 않으므로 둘째 보기도 틀리다. causal mask 는 뒤쪽 token 을 막을 뿐 위치 vector 의 개수와 관계없으므로 넷째
-        보기도 틀리다.
-
 - topic: residual-layernorm
   title: residual connection 과 LayerNorm
   section: residual-connection-과-layernorm
@@ -240,65 +238,61 @@
         조절한다. 그래서 batch 크기나 다른 token 과 상관없이 계산된다. batch 의 같은 칸으로 정규화하는 것은 BatchNorm 이므로 둘째 보기는 틀리다.
         dataset 통계를 쓰는 것은 입력 normalization 이므로 셋째 보기도 틀리다. LayerNorm 은 다른 token 의 값을 섞지 않으므로 넷째 보기도 틀리다.
     - question: |
-        Post-LN 과 Pre-LN Transformer 의 차이는 무엇인가?
+        attention block 을 여러 층 쌓을 때 생기는 문제가 아닌 것은 무엇인가?
       choices:
-        - 'Post-LN 은 LayerNorm 을 쓰지 않고, Pre-LN 만 sub-layer 앞에 LayerNorm 을 넣어 값을 정규화한다'
-        - 'Pre-LN 은 LayerNorm 을 앞에 두는 대신 residual connection 을 빼서, 입력을 더하지 않고 넘긴다'
-        - 'Post-LN 은 decoder 에만 쓰고 Pre-LN 은 encoder 에만 쓰는 배치라서, 한 모델에 둘이 함께 들어간다'
-        - 'Post-LN 은 더한 뒤 정규화해 warm-up 이 필요하고, Pre-LN 은 sub-layer 에 넣기 전에 정규화해 warm-up 없이도 안정적이다'
+        - '어느 층이 0 에 가까운 값을 내면, 입력을 대신하는 출력이 앞 층의 정보를 모두 지운다'
+        - '덧셈이 되풀이되면 vector 의 숫자가 층을 지날수록 커지거나 token 마다 크기가 제각각이 된다'
+        - 'gradient 가 층마다 곱해져 앞 층에 닿을 때는 0 에 가까워진다'
+        - '층마다 token 수가 절반으로 줄어서, 깊이 쌓을수록 남는 token 이 없어진다'
       answer: 3
       explanation: |
-        Post-LN 은 $\mathrm{LayerNorm}(\mathbf{x} + \mathrm{Sublayer}(\mathbf{x}))$ 이고, Pre-LN 은 $\mathbf{x} + \mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf{x}))$
-        다. Xiong 등은 Post-LN 에서 학습 초기에 출력 쪽 gradient 가 커서 warm-up 이 필요하고, Pre-LN 은 warm-up 없이 학습된다는 것을 보였다.
-        두 배치 모두 LayerNorm 을 쓰므로 첫째 보기는 틀리다. 두 배치 모두 residual connection 을 쓰므로 둘째 보기도 틀리다. LayerNorm 을 놓는
-        자리는 encoder·decoder 구분과 상관없으므로 셋째 보기도 틀리다.
+        block 은 token 수와 차원을 바꾸지 않으므로 넷째 보기는 생기지 않는 문제다. 앞 정보가 지워지는 것과 gradient 가 사라지는 것은 residual
+        connection 이 막고, 크기가 제각각이 되는 것은 LayerNorm 이 막는다.
 
-- topic: causal-mask
-  title: causal mask 와 teacher forcing
-  section: causal-mask
+- topic: transformer-block
+  title: FFN 과 Transformer block
+  section: transformer-block
   variants:
     - question: |
-        decoder 를 teacher forcing 으로 학습할 때 causal mask 를 쓰는 이유는 무엇인가?
+        Transformer block 에서 attention 뒤에 FFN 을 두는 이유는 무엇인가?
       choices:
-        - '학습 속도를 높이려고, 매 step 일부 token 을 무작위로 골라 attention 에서 지우기 위해서다'
-        - '정답을 한꺼번에 넣어도 위치마다 뒤의 정답을 베끼지 못하게 해서, 한 token 씩 생성할 때와 같은 조건으로 학습하기 위해서다'
-        - 'decoder 가 encoder 출력에 기대지 않도록, cross-attention 에서 encoder 출력을 보지 못하게 막기 위해서다'
-        - '길이를 맞추려고 채운 `<pad>` token 이 점수에 섞이지 않게, 그 자리를 막기 위해서다'
-      answer: 1
-      explanation: |
-        teacher forcing 은 정답을 한꺼번에 넣어 모든 위치를 동시에 학습하므로, mask 가 없으면 위치마다 바로 다음 정답을 보고 맞힐 수 있다. 생성할
-        때는 뒤쪽 token 이 아직 없으므로 causal mask 로 앞의 token 만 보게 해야 학습과 생성의 조건이 같아진다. mask 는 무작위가 아니라 정해진
-        계단 모양이므로 첫째 보기는 틀리다. encoder 출력은 cross-attention 으로 그대로 보므로 셋째 보기도 틀리다. `<pad>` 를 막는 것은 padding
-        mask 이므로 넷째 보기도 틀리다.
-    - question: |
-        causal mask 는 attention 계산의 어느 단계에서 어떻게 적용하는가?
-      choices:
-        - 'softmax 를 계산한 뒤에, 뒤쪽 token 칸의 weight 만 0 으로 지우고 나머지는 그대로 쓴다'
-        - 'value 를 만들 때 뒤쪽 token 의 value 를 모두 0 으로 바꿔서, 점수와 상관없이 그 token 의 정보가 넘어오지 않게 한다'
-        - 'attention 출력이 나온 뒤에, 뒤쪽 token 자리의 출력 vector 를 지워 다음 층에 넘기지 않는다'
-        - 'softmax 전에 막을 칸의 점수를 $-\infty$ 로 바꿔서, 그 칸의 weight 를 0 으로 만들고 남은 칸끼리 합 1 을 나눈다'
-      answer: 3
-      explanation: |
-        점수를 $-\infty$ 로 바꾸면 $e^{-\infty} = 0$ 이라 그 칸의 weight 가 0 이 되고, softmax 가 남은 칸만으로 합 1 을 다시 나눈다. softmax 뒤에
-        weight 를 0 으로 지우면 남은 weight 의 합이 1 보다 작아지므로 첫째 보기는 틀리다. value 를 지워도 그 칸이 weight 를 가져가 다른 token 의
-        몫이 줄어들므로 둘째 보기도 틀리다. 출력 vector 를 지우면 그 위치의 계산 자체가 사라지므로 셋째 보기도 틀리다.
-    - question: |
-        encoder-decoder Transformer 에서 causal mask 는 어느 attention 에 쓰는가?
-      choices:
-        - 'decoder 의 self-attention 에만 쓰고, 입력이 다 주어지는 encoder 와 cross-attention 에는 쓰지 않는다'
-        - 'encoder 의 self-attention 에만 써서, encoder 가 입력 문장을 앞에서부터 차례로 하나씩 읽게 한다'
-        - 'cross-attention 에만 써서, decoder 가 encoder 출력의 뒷부분을 미리 보고 베끼지 못하게 한다'
-        - '세 가지 attention 모두에 써서, 모델 안의 어느 attention 에서도 뒤쪽 token 을 보지 못하게 한다'
+        - 'attention 은 token 사이에서 정보를 옮길 뿐이라, 옮겨 온 정보를 token 안에서 가공할 계산이 필요하기 때문이다'
+        - 'attention 의 출력은 token 수가 줄어들어서, FFN 으로 원래 token 수를 다시 되돌려 놓아야 하기 때문이다'
+        - 'FFN 이 token 사이의 점수를 다시 매겨서, attention 이 놓친 관계를 보충하기 때문이다'
+        - 'attention 은 음수를 낼 수 없어서, FFN 의 ReLU 로 음수를 만들어 주어야 하기 때문이다'
       answer: 0
       explanation: |
-        causal mask 는 생성 순서를 지키려는 장치라서 출력을 한 token 씩 만드는 decoder 의 self-attention 에만 필요하다. encoder 입력과 encoder
-        출력은 처음부터 다 주어지므로 encoder self-attention 과 cross-attention 은 막을 이유가 없다. encoder 를 막으면 입력의 뒷부분을 볼 수 없게
-        되므로 둘째 보기는 틀리다. cross-attention 은 이미 다 계산된 encoder 출력을 볼 뿐이고, 정작 mask 가 필요한 decoder 의 self-attention
-        을 막지 않으므로 셋째 보기도 틀리다. 세 가지 모두에 쓰면 encoder 가 입력의 뒷부분을 보지 못하게 되므로 넷째 보기도 틀리다.
+        FFN 은 token 하나의 vector 를 늘렸다가 ReLU 를 거쳐 되돌리는 계산으로, 다른 token 의 vector 는 들어오지 않는다. attention 은 token
+        수를 바꾸지 않으므로 둘째 보기는 틀리다. token 사이의 관계는 attention 만 보므로 셋째 보기도 틀리다. attention 출력은 음수도 낼 수
+        있고 ReLU 는 오히려 음수를 0 으로 바꾸므로 넷째 보기도 틀리다.
+    - question: |
+        FFN 이 token 하나를 계산할 때 다른 token 의 vector 를 쓰는가?
+      choices:
+        - '쓴다. FFN 의 첫 행렬이 문장의 모든 token vector 를 이어 붙여 입력으로 받는다'
+        - '쓴다. ReLU 가 token 들 사이에서 가장 큰 값만 남기는 계산이기 때문이다'
+        - '쓰지 않는다. FFN 은 token 마다 따로 계산하고, 행렬만 모든 token 이 같은 것을 쓴다'
+        - '쓰지 않는다. FFN 은 문장에서 첫 token 하나만 골라 계산하고 나머지는 건너뛴다'
+      answer: 2
+      explanation: |
+        FFN 은 token 하나의 vector 에 $W_1$, ReLU, $W_2$ 를 차례로 적용하고, 다른 token 의 값은 들어오지 않는다. 행렬은 token 마다 따로 두지
+        않고 공유한다. 첫째 보기처럼 이어 붙이지 않고, ReLU 는 칸마다 음수를 0 으로 바꿀 뿐이므로 둘째 보기도 틀리다. 모든 token 을 각각
+        계산하므로 넷째 보기도 틀리다.
+    - question: |
+        같은 Transformer block 을 여러 번 쌓을 수 있는 이유는 무엇인가?
+      choices:
+        - 'block 마다 token 수를 절반으로 줄여서, 깊이 쌓을수록 한 block 의 계산이 가벼워지기 때문이다'
+        - 'block 의 출력이 입력과 token 수도 차원도 같아서, 출력을 그대로 다음 block 에 넣을 수 있기 때문이다'
+        - '모든 block 이 같은 행렬을 공유해서, 몇 번을 쌓아도 parameter 수가 전혀 늘지 않기 때문이다'
+        - 'block 이 깊어질수록 LayerNorm 이 vector 를 점점 짧게 만들어서, 쌓을수록 값이 안정되기 때문이다'
+      answer: 1
+      explanation: |
+        attention 과 FFN 모두 token 수와 차원을 바꾸지 않고, residual connection 도 같은 모양끼리 더하므로 block 의 입출력 모양이 같다. token
+        수는 줄지 않으므로 첫째 보기는 틀리다. block 마다 행렬이 따로 있어 쌓을수록 parameter 가 늘므로 셋째 보기도 틀리다. LayerNorm 은
+        크기를 맞출 뿐 차원을 줄이지 않으므로 넷째 보기도 틀리다.
 
 - topic: encoder-decoder
   title: cross-attention 과 ACT 의 encoder-decoder
-  section: encoder-와-decoder
+  section: act-의-encoder-와-decoder
   variants:
     - question: |
         encoder-decoder Transformer 의 cross-attention 은 query, key, value 를 각각 어디서 만드는가?
@@ -337,3 +331,4 @@
         사진 token 이 1,200 개에서 600 개로 절반이 되므로 점수 표 칸 수는 $(1/2)^2 = 1/4$ 정도가 된다(관절 등 몇 개의 token 은 그대로라서 정확히는
         조금 더 크다). 점수 표는 token 쌍마다 칸이 하나라 제곱으로 줄기 때문에 첫째 보기는 틀리다. 칸 수는 head 수가 아니라 token 수로 정해지므로
         셋째 보기도 틀리다. token 이 줄었는데 표가 커질 수 없으므로 넷째 보기도 틀리다.
+

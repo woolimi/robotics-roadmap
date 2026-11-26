@@ -21,11 +21,18 @@ export const CONFIG = {
   storage: {
     introSeenKey: 'pafs.intro-seen.v1',
     panelWidthKey: 'pafs.panel-width.v1',
+    readingKey: 'pafs.reading.v1', // the reading toggle (focus) of LessonPanel
+  },
+
+  // reading aids in the lesson panel: "집중" dims every section but the one being read (styles.css .lesson-section); the
+  // wide type and spacing are the body's only style (.markdown), and the line length follows the panel width
+  reading: {
+    focusAnchor: 0.35, // the section under this fraction of the panel's height (from its top) is the one being read
+    animationVisible: 0.6, // an animation plays from its start once this much of it is on screen, and pauses when it leaves
   },
 
   lesson: {
     sectionIdPrefix: 'sec-', // a lesson heading's id is this plus its GitHub slug (lesson-render.ts)
-    videoEmbed: 'https://www.youtube-nocookie.com/embed/', // + the frontmatter video's id; the player sets no cookies until it plays
   },
 
   // lesson panel on wide screens; its left edge drags to resize

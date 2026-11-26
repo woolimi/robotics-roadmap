@@ -196,7 +196,7 @@
   title: Kalman filter 의 한계
   section: 센서-퓨전-설정
   variants:
-    - section: 정리
+    - section: 핵심-질문
       question: |
         똑같이 생긴 복도가 두 개인 건물에서 로봇이 자기 위치를 전혀 모르는 상태로 시작한다. 기본 Kalman filter 가 이 상황에 맞지 않는 이유는?
       choices:

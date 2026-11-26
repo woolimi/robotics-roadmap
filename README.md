@@ -96,7 +96,7 @@ git merge upstream/main
 
 ![Kalman filter 강의. 오른쪽 창에 숫자로 계산하는 표와 그림이 보이고, 왼쪽 지도에서는 이 강의와 선수·후속 강의가 강조됩니다](docs/lesson.png)
 
-강의는 학습 목표, 본문, 정리 순서로 이루어집니다. 본문은 직접 따라 계산하는 표, 그림, 수식, 절마다 답을 접어 둔 확인 문제로 짜여
+강의는 본문과, 읽고 나면 답할 핵심 질문(답은 접어 둠) 순서로 이루어집니다. 본문은 직접 따라 계산하는 표, 그림, 수식, 절마다 답을 접어 둔 확인 문제로 짜여
 있고, 긴 유도는 "심화" 블록에 접어 두어 처음 읽을 때는 건너뛸 수 있습니다.
 
 ![퀴즈 화면. 개념 질문에 4지선다로 답하는 문항이 보입니다](docs/quiz.png)
@@ -131,10 +131,6 @@ robotics-roadmap/
 강의를 고치거나 새로 쓰는 pull request 도 환영합니다. 강의 형식, 문장 규칙, 퀴즈 규칙, 지도 사이트의 구조는
 [CONTRIBUTING.md](CONTRIBUTING.md) 에 있고, 문장을 다듬을 때 고치는 패턴은 [docs/korean-prose.md](docs/korean-prose.md) 에
 있습니다. Claude Code 로 강의를 쓰면 리포의 [CLAUDE.md](CLAUDE.md) 를 자동으로 읽어 같은 작업 순서와 사실 확인 규칙을 따릅니다. PR 을 올리기 전에 `site/` 에서 `npm test` 로 형식 검사를 통과하는지 확인해 주세요.
-
-## Special Thanks
-
-- [Sunbin Kim](https://github.com/SunandBean): [논문 해설 영상](https://www.youtube.com/@paper2videoai) 제공, [paper2video](https://github.com/SunandBean/paper2video) 제작자
 
 ## 라이선스
 
