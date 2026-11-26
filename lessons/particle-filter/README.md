@@ -29,7 +29,7 @@ Kalman filter 로는 이 답을 적을 수 없습니다. 멀리 떨어진 두 �
 
 Particle filter 는 위치의 후보를 점 수백 ~ 수천 개로 뿌려 두고, 로봇이 움직이면 점을 같이 옮기고 센서와 잘 맞는 점만 남기는 방법입니다.
 1999 년 Dellaert, Fox, Burgard, Thrun 은 이 방법을 로봇 위치 추정에 쓰고 Monte Carlo Localization(MCL)이라고 불렀습니다.
-그 실험에서 박물관 안내 로봇 MINERVA 는 Smithsonian 의 National Museum of American History 를 75 분 동안 2200 m 넘게 달리는 내내 위치를 한 번도 잃지 않았습니다.
+그 가운데 박물관 안내 로봇 MINERVA 가 Smithsonian 의 National Museum of American History 를 75 분 동안 2200 m 넘게 달리며 기록한 laser data 로 돌린 tracking 에서는 위치를 한 번도 잃지 않았습니다.
 지금은 ROS 2 의 navigation stack 인 Nav2 가 지도 위에서 위치를 추정할 때, MCL 에 particle 수를 바꾸는 기능을 더한 AMCL 을 기본으로 씁니다.
 
 ## 봉우리가 여럿인 믿음
@@ -183,8 +183,8 @@ $\sqrt{0.2 \times 0.25^2} \approx 0.11$ m 입니다. 방향 noise 의 표준편�
 너무 줄이면 바퀴가 미끄러질 때 particle 이 따라가지 못하고, 너무 키우면 무리가 넓어져 추정이 흔들리고 particle 도 더 많이 필요합니다.
 Kalman filter 에서 $Q$ 를 정할 때와 같은 trade-off 입니다.
 
-AMCL 은 로봇이 `update_min_d` (기본 0.25 m) 이상 움직이거나 `update_min_a` (기본 0.2 rad, 약 11.5°) 이상 돌았을 때만 cycle 을 한 번 수행합니다.
-그래서 로봇을 세워 둔 채 RViz 에서 particle 이 모이기를 기다려도 아무 변화가 없고, 조금 움직여야 particle 이 모이기 시작합니다. 움직이지 않은 채
+AMCL 은 로봇이 x 나 y 한 축으로 `update_min_d` (기본 0.25 m) 넘게 움직이거나 `update_min_a` (기본 0.2 rad, 약 11.5°) 넘게 돌았을 때만 cycle 을 한 번 수행합니다(초기 위치를 준 직후에는 움직임 없이도 한 번 갱신합니다).
+그래서 로봇을 세워 둔 채 RViz 에서 particle 이 모이기를 기다려도 첫 갱신 뒤에는 변화가 없고, 조금 움직여야 particle 이 모이기 시작합니다. 움직이지 않은 채
 한 번 갱신하려면 AMCL 의 `request_nomotion_update` service 를 호출합니다.
 
 ## Likelihood field
@@ -313,7 +313,7 @@ $500 \times 60 = 30{,}000$ 번, 2000 개일 때 $2000 \times 60 = 120{,}000$ 번
 들어온 측정을 버리게 되면서 다시 커진다고 보고했습니다. Fox 의 실험에서도 particle 이 너무 적으면 로봇이 자주 위치를 찾지 못했고, 너무 많으면 한
 번 고치는 데 몇 초가 걸려 센서 데이터를 버려야 했습니다.
 
-필요한 수도 상황마다 달라서, Dellaert 등은 건물 전체에서 위치를 처음 찾을 때 particle 20,000 개를 썼지만 위치를 이미 아는 MINERVA 를 따라갈 때는 5000 개로 충분했습니다.
+필요한 수도 상황마다 달라서, Dellaert 등은 한 학과 건물의 복도·방에서 RHINO 의 위치를 처음 찾을 때 particle 20,000 개를 썼지만, 다른 환경인 박물관에서 위치를 이미 아는 MINERVA 를 따라갈 때는 5000 개로 충분했습니다.
 
 **KLD sampling** 은 particle 수를 cycle 마다 다시 정합니다. 공간을 작은 칸(bin)으로 나누고, resampling 하면서 particle 이 하나라도 들어간 bin 의
 수 $k$ 를 셉니다. particle 이 넓게 퍼져 있으면 $k$ 가 크고 한곳에 모이면 작습니다.
@@ -348,7 +348,7 @@ n = \frac{k - 1}{2\varepsilon} \left( 1 - \frac{2}{9(k-1)} + \sqrt{\frac{2}{9(k-
 $$
 
 $1 - \delta = 0.99$ 이면 $z_{1-\delta}$ 는 2.33 입니다. 괄호 안은 $k$ 가 커질수록 1 에 가까워지므로 $n$ 은 대략 $(k - 1) \div (2\varepsilon)$ 에 비례하고,
-$\varepsilon = 0.05$ 이면 bin 하나에 약 10 개입니다. 괄호 안이 1 보다 조금 커서(위 식에서 $1 - \delta = 0.99$, $k = 100$ 이면 약 1.14) 실제로는 11 ~ 12 개가 됩니다.
+$\varepsilon = 0.05$ 이면 bin 하나에 약 10 개입니다. 괄호 안은 1 보다 조금 큽니다. Nav2 는 기본값 `pf_z` = 0.99 를 $z$ 자리에 그대로 넣는데, 그러면 $k = 100$ 에서 괄호의 세제곱이 약 1.14 라 bin 하나에 11 ~ 12 개가 되고, $z = 2.33$ 을 넣으면 약 1.36 이라 13 ~ 14 개가 됩니다.
 
 Nav2 에서 $\varepsilon$ 은 `pf_err` (기본 0.05), $z$ 는 `pf_z` (기본 0.99)입니다. AMCL 은 `pf_z` 값을 위 식의 $z$ 자리에 그대로
 넣는데, 공식 문서는 `pf_z` 를 설명하며 "2.33 is the 99% percentile" 이라고 적고 있습니다. 기본값 0.99 를 그대로 $z$ 에 넣으면 $k = 100$ 일 때
@@ -379,7 +379,7 @@ AMCL 은 그 Gaussian 에서 particle 을 뽑아 뿌립니다. 클릭한 자리�
 
 초기 위치 없이 지도 전체에서 위치를 찾게 할 수도 있습니다. `reinitialize_global_localization` service 를 호출하면 AMCL 이 지도의 빈 공간 전체에 particle
 을 고르게 뿌립니다. 그런데 10 m × 10 m 빈 공간만 해도 0.5 m × 0.5 m × 10° bin 이 $20 \times 20 \times 36 = 14{,}400$ 개라서, 기본
-`max_particles` 2000 개로는 bin 7 개에 particle 하나꼴입니다. Dellaert 등이 건물 전체의 global localization 에 particle 20,000 개를 썼던 것에
+`max_particles` 2000 개로는 bin 7 개에 particle 하나꼴입니다. Dellaert 등이 한 학과 건물의 global localization 에 particle 20,000 개를 썼던 것에
 비하면 2000 개는 크게 모자라서, 넓은 지도에서는 RViz 로 초기 위치를 주는 것이 기본입니다.
 
 kidnapped robot 처럼 particle 이 모두 틀린 자리에 모여 있으면 resampling 은 틀린 후보끼리 서로 복사할 뿐입니다. AMCL 은 이때를 대비해 particle 점수의

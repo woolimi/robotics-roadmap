@@ -61,7 +61,7 @@ $K$ 에 남은 오차를 곱한 힘으로 책상을 누릅니다.
 
 Franka 에 position 명령을 보내면 로봇 안쪽 controller 가 그 명령을 torque 로 바꿉니다. 이 안쪽 controller 의 stiffness 는 libfranka 의
 `setJointImpedance` 와 `setCartesianImpedance` 로 정하고, 설정 범위의 최댓값은 joint 가 14,250 N·m/rad, 손끝 위치가 3000 N/m 입니다.
-예제의 `setDefaultBehavior` 는 1 ~ 3 번 joint 를 3000 N·m/rad 로, 손끝 위치를 3000 N/m 로 둡니다. 이 설정은 torque 명령에는 적용되지 않습니다.
+예제의 `setDefaultBehavior` 는 1 ~ 3 번 joint 를 3000 N·m/rad 로, 손끝 위치를 3000 N/m 로 둡니다. 이 설정은 내부 controller 의 값이라서, motion generator 없이 torque 만 보내는 모드에서는 내부 controller 가 돌지 않아 쓰이지 않습니다.
 
 | 손끝 stiffness $K$ | 값의 출처 | 1 mm 오차에서 누르는 힘 |
 | --- | --- | --- |
@@ -73,8 +73,8 @@ Franka 에 position 명령을 보내면 로봇 안쪽 controller 가 그 명령�
 오차가 5 mm 면 마지막 줄은 285 N 이 됩니다. 여기에 I 항까지 있으면 막혀서 남은 오차가 I 항에 계속 쌓이므로 힘이 끝없이 커집니다.
 
 힘은 motor 가 만들 수 있는 torque 한계에 이르러서야 더 커지지 않습니다. Franka FR3 의 1 ~ 4 번 joint 한계인 87 N·m 를 0.5 m 팔 끝에서
-힘으로 바꾸면 $87 \div 0.5 = 174$ N 입니다. Raibert 와 Craig 는 1981 년 논문 첫머리에서 적당히 단단한 부품끼리 닿을 때는 상대 위치가 조금만
-달라져도 큰 접촉 힘이 생긴다고 적었습니다.
+힘으로 바꾸면 $87 \div 0.5 = 174$ N 입니다. 적당히 단단한 부품끼리 닿을 때는 상대 위치가 조금만
+달라져도 큰 접촉 힘이 생기고, Raibert 와 Craig 의 1981 년 논문은 이 문제를 다뤘습니다.
 
 <details><summary><b>심화: 직렬로 이은 두 용수철</b></summary>
 

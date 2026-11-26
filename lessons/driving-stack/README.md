@@ -63,7 +63,7 @@ trajectory 가 달라집니다.
 | Localization | point cloud, point cloud 지도, IMU·바퀴 속도 | 지도 좌표계의 pose, 속도, 가속도와 각각의 covariance | 50 Hz (`predict_frequency`) |
 | Perception | point cloud, image, 자기 위치, 지도 | 주변 물체의 종류·위치·크기·속도, 신호등 색 | 센서 frame 마다 |
 | Prediction | 추적한 물체, Lanelet2 지도 | 물체마다 미래 경로 여러 개와 그 확률 (차량은 15 초 앞까지) | 추적 결과가 올 때마다 |
-| Planning | 자기 위치, 물체와 예측, 지도, 목적지 | 10 초 길이의 trajectory (0.1 초 간격) | 10 Hz (`planning_hz`) |
+| Planning | 자기 위치, 물체와 예측, 지도, 목적지 | 처음 10 초는 0.1 초 간격인 trajectory (그 뒤는 1 m 이상 간격, 최대 300 m) | 10 Hz (`planning_hz`) |
 | Control | trajectory, 자기 위치 | steering 각, 목표 속도·가속도 | 0.03 초마다 (`ctrl_period`) |
 | Vehicle Interface | control 의 steering·가속도 명령 | 차량이 받는 형식의 제어 신호, 차의 속도·steering 각 같은 상태 | 차량마다 다름 |
 
@@ -97,7 +97,7 @@ planning 은 $1 \div 10 = 0.1$ 초마다 trajectory 를 만들고 $0.1 \div 0.03
 
 ## NDT scan matching 과 localization
 
-차가 차로 안에서 달리려면 자기 위치의 오차를 수십 cm 이내로 줄여야 합니다. Autoware 의 localization 문서는 GNSS 만 쓰면 오차가 10 m 쯤이고,
+차가 차로 안에서 달리려면 자기 위치의 오차가 차로 폭보다 훨씬 작아야 합니다. Autoware 의 localization 문서는 GNSS 만 쓰면 오차가 10 m 쯤이고,
 기준국 보정을 받는 RTK-GNSS 나 3D LiDAR 와 point cloud 지도를 쓰면 10 cm 쯤이라고 적습니다. 오차가 10 m 면 옆 차로나 인도 위에 있다고
 계산하게 되므로, 건물이 GNSS 신호를 가리는 도심에서는 주로 LiDAR scan 을 지도와 맞춰 봅니다.
 
@@ -237,12 +237,12 @@ planning 에 필요한 것은 물체의 지금 위치가 아니라, 내 차가 �
 
 위 그림에서는 교차로 뒤로 이어지는 lanelet 이 직진과 우회전 둘이라 경로도 둘이고, 두 경로의 확률 0.7 과 0.3 은 설명을 위해 정한 값입니다.
 
-Autoware 는 경로마다 점수를 매긴 뒤 합이 1 이 되도록 나눠 확률로 씁니다. 점수는 차로 유지 1.0, 차로 변경 0.3 처럼 행동에 정해 둔 값에,
+Autoware 는 경로마다 점수를 매긴 뒤 합이 1 이 되도록 나눠 확률로 씁니다. 점수는 차로 유지 1.0, 차로 변경 0.3 처럼 행동에 정해 둔 값(차로 변경 중이라고 감지되지 않았을 때의 값)에,
 물체가 올라 있는 lanelet 에 얼마나 잘 맞는지를 곱해 구합니다. 차로 변경 0.3 은 옆 차로로 옮겨 가는 경로에 붙는 값으로, 그림의 두 경로에는 나오지 않습니다.
 
 맞는 정도는 차로 중앙에서 옆으로 벗어난 거리를 0.5 m(`sigma_lateral_offset`)로 나눈 값과 차로 방향에서 틀어진 각도를 5 도(`sigma_yaw_angle_deg`)로
 나눈 값을 각각 제곱해 더한 뒤, 1 을 그 합으로 나눈 값입니다. 중앙에서 0.5 m 벗어나 5 도 틀어진 차는 $1 \div (1^2 + 1^2) = 0.5$ 이고, 0.25 m 벗어나
-똑바로 놓인 차는 $1 \div (0.5^2 + 0) = 4$ 입니다. 정확히 중앙에 차로 방향으로 놓이면 나누는 수가 0 이 되어 점수가 한없이 커지고, 합이 1 이 되도록 나누면
+똑바로 놓인 차는 $1 \div (0.5^2 + 0) = 4$ 입니다. 정확히 중앙에 차로 방향으로 놓이면 나누는 수가 0 에 가까워져 점수가 아주 커지고(소스는 나누는 수가 $10^{-6}$ 아래로 내려가지 않게 막습니다), 합이 1 이 되도록 나누면
 그 lanelet 의 경로가 확률을 거의 다 가져갑니다. 같은 lanelet 에서 갈라지는 직진과 우회전 경로는 이 점수가 같아서 확률도 같습니다.
 
 기본값은 차량의 경로를 15 초 앞까지 0.5 초 간격으로 만들어서, 경로 하나에 점이 $15 \div 0.5 = 30$ 개 찍히고 10 m/s 면
@@ -269,7 +269,7 @@ Autoware 의 planning 은 세 층으로 나뉩니다. mission planning 은 지�
 무엇을 할지 정합니다. 결과는 1 m 쯤 간격의 점으로 된 path 와 멈출 곳입니다.
 
 **motion planning** 은 이 path 를 따라 시간마다 위치와 속도를 정한 trajectory 를 만듭니다. 승차감을 위해 가속도와 jerk(가속도가 변하는 정도)를
-제한하고 앞 장애물과 거리를 두며, 결과는 10 초 길이에 0.1 초 간격의 점으로 control 에 넘깁니다.
+제한하고 앞 장애물과 거리를 두며, 결과는 처음 10 초(`post_resample_time`)를 0.1 초 간격으로, 그 뒤는 1 m 이상 간격으로 최대 300 m 까지 점을 찍어 control 에 넘깁니다.
 
 ![planning 의 세 층과 motion planning 이 만든 속도. mission planning 이 lanelet route 를, behavior planning 이 path 와 멈출 곳을, motion planning 이 시간에 따른 속도를 정한다. 30 m 앞 장애물에 5 m 여유를 두고 25 m 에 서려면, 4.17 m/s 에서 1.0 m/s² 로 감속하는 데 8.7 m 가 필요해 16.3 m 에서 감속을 시작한다](figures/planning-layers.svg)
 
@@ -447,7 +447,7 @@ UniAD 는 camera 영상만으로 위에서 내려다본 feature(BEV, bird's-eye 
 > **오해** nuScenes 의 L2 가 작으면 운전을 잘하는 것입니다.
 >
 > **사실** 이 평가는 기록된 주행 장면에서 계획 경로를 사람의 경로와 비교할 뿐, 계획대로 차를 움직였을 때 장면이 어떻게 바뀌는지는 보지 않습니다(open-loop 평가). Li 등은 2024 년, nuScenes 데이터의 73.9% 가 직진
-> 장면이라서 주변을 거의 보지 않고 내 차의 속도만으로 경로를 이어 붙여도 L2 가 작게 나온다는 것을 보였습니다. 실제 운전 능력은 계획대로 움직인 결과가 다음 입력으로 돌아오는 closed-loop simulation 이나 실차 시험으로 확인해야 합니다.
+> 장면이라서 주변을 거의 보지 않고 내 차의 속도·가속도·방향 같은 ego status 만으로 경로를 이어 붙여도 L2 가 작게 나온다는 것을 보였습니다. 실제 운전 능력은 계획대로 움직인 결과가 다음 입력으로 돌아오는 closed-loop simulation 이나 실차 시험으로 확인해야 합니다.
 
 두 방식의 경계는 뚜렷하지 않습니다. Autoware 의 detection 도 학습한 network 이고, UniAD 도 network 안에 tracking·mapping·예측 부분을 따로 두고
 각각의 정답으로 함께 학습합니다. 어디까지를 학습으로 잇고 어디에 사람이 읽을 수 있는 interface 와 규칙을 남길지는 설계에서 고를 문제입니다.

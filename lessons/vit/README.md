@@ -138,7 +138,7 @@ $$
 ![patch 1 을 펼친 [0, 1, 0, 1] 에 행렬 E 를 곱하면 첫째 행으로 계산한 값 2 와 둘째 행으로 계산한 값 −2 가 나와 [2, −2] 가 된다. 네 patch 에 같은 E 를 곱하면 [2, −2], [2, 2], [0, 0], [4, 0] 이다](figures/patch-embed.svg)
 
 실제 $E$ 는 사람이 정하지 않고, 무작위 값으로 채워 둔 뒤 학습하면서 loss 가 줄어드는 쪽으로 고쳐 가는 parameter 입니다. ViT-B/16(Base 크기에
-patch 16 인 ViT)의 $E$ 는 숫자 768 개짜리 patch 를 숫자 768 개짜리 token 으로 바꾸는 768×768 행렬이고, bias 768 개를 더해 parameter 가 590,592 개입니다.
+patch 16 인 ViT)의 $E$ 는 숫자 768 개짜리 patch 를 숫자 768 개짜리 token 으로 바꾸는 768×768 행렬이고, torchvision 구현은 bias 768 개를 더해 parameter 가 590,592 개입니다(논문의 식에는 bias 가 없습니다).
 입력의 768 은 $3 \times 16 \times 16$ 이고 출력의 768 은 token 의 길이 $D$ 라서, 두 값은 우연히 같을 뿐 서로 다른 값입니다.
 
 네 patch 가 모두 같은 $E$ 를 썼으므로 patch 가 4 개든 196 개든 $E$ 의 크기는 그대로입니다. 같은 숫자 한 벌을 모든 자리에 쓰는 이 방식은
@@ -197,7 +197,7 @@ attention 을 거치며 patch token 들에서 정보를 모아 사진마다 다�
 달라지므로, [CLS] 의 값을 학습하면 모델은 분류에 쓸모 있는 patch 에서 정보를 더 많이 모으게 됩니다.
 
 마지막 층의 [CLS] 출력은 LayerNorm 을 거친 뒤 Linear layer 하나에 들어가 class 마다 점수를 하나씩 계산합니다. 이 마지막 Linear layer 를
-**classification head**(분류 head)라고 합니다. ImageNet(사진을 1,000 종류로 나눈 데이터)으로 학습한 ViT-B/16 의 classification head 는 768 개를
+**classification head**(분류 head)라고 합니다. ImageNet(사진을 1,000 종류로 나눈 데이터)으로 학습한 ViT-B/16 의 classification head 는 torchvision 구현과 논문의 fine-tuning 때 Linear 하나로, 768 개를
 1,000 개로 바꾸므로 parameter 가 $768 \times 1{,}000 + 1{,}000 = 769{,}000$ 개입니다. 다른 일에 쓸 때는 classification head 만 떼어 내고 새로 붙입니다.
 
 > **오해** [CLS] 가 있어야 사진 전체를 요약할 수 있습니다.
@@ -498,14 +498,14 @@ position embedding 을 interpolation 하는 단계에만 들어 있습니다. po
 | ImageNet-21k | 1,400만 장 | 83.97% | 85.15% |
 | JFT-300M | 3억 300만 장 | 84.15% | 87.12% |
 
-정확도는 각 데이터로 미리 학습한 모델을 ImageNet 으로 fine-tuning 한 뒤 잰 값입니다(논문 부록 표 5). fine-tuning 은 미리 학습한 weight 에서 출발해
+정확도는 각 데이터로 미리 학습한 모델을 ImageNet 으로 384×384 해상도에서 fine-tuning 한 뒤 잰 값입니다(논문 부록 표 5). fine-tuning 은 미리 학습한 weight 에서 출발해
 새 데이터로 조금 더 학습하는 일입니다. JFT-300M 은 Google 이 내부에서 모은 사진 dataset 입니다.
 
 ![ViT 논문 표 5 의 ImageNet 정확도. ImageNet(약 130만 장)으로만 미리 학습하면 큰 ViT-L/16 이 76.53% 로 ViT-B/16 의 77.91% 보다 낮지만, ImageNet-21k(약 1,400만 장)에서는 85.15% 대 83.97% 로 뒤집히고 JFT-300M(약 3억 장)에서는 87.12% 대 84.15% 로 차이가 더 벌어진다](figures/data-scale.svg)
 
 130만 장에서는 parameter 가 3.6 배 많은 ViT-L/16 이 오히려 1.38%p 낮고, 3억 장에서는 2.97%p 높습니다. CNN 과의 비교도 같은 방향입니다. 큰
 ResNet 인 BiT 는 ImageNet 으로만 미리 학습하면 ViT 보다 높았고 데이터가 커지자 ViT 가 앞섰습니다. JFT-300M 에서 떼어 낸 부분으로 학습한
-실험에서도 계산량이 비슷한 ViT-B/32 가 ResNet50 보다 900만 장에서는 훨씬 낮았고 9,000만 장 이상에서는 더 높았습니다. 저자들은 convolution 의
+실험에서도 계산량이 비슷한 ViT-B/32 가 ResNet50 보다 900만 장에서는 훨씬 낮았고 9,000만 장 이상에서는 더 높았습니다(ImageNet 5-shot linear 정확도 기준이라 표 5 의 fine-tuning 정확도와는 다른 지표입니다). 저자들은 convolution 의
 inductive bias 가 작은 데이터에서는 쓸모 있지만 큰 데이터에서는 패턴을 데이터에서 바로 배우는 편이 낫다고 정리했습니다.
 
 로봇 policy 들의 image encoder 선택도 이 결과와 들어맞습니다. [ACT](../act/README.md) 는 과제마다 시연 50 개 정도로 학습하고, image encoder 로는 ImageNet
@@ -571,11 +571,11 @@ SigLIP 의 구조는 이 강의의 ViT 그대로이고, 학습 방법은 [CLIP](
 | [π0](../pi0/README.md) | PaliGemma 의 SigLIP So400m/14 | 224×224 | 256 |
 | [GR00T N1](../groot/README.md) | Eagle-2 VLM 의 SigLIP-2 | 224×224 | 64 |
 
-So400m 은 층 수와 폭을 다듬은 parameter 약 4억 개의 ViT 이고, /14 는 patch 크기입니다. OpenVLA 와 π0 는 patch 출력 256 개를 그대로 넘기고,
+So400m 은 층 수와 폭을 다듬은 parameter 약 4억 개의 ViT 이고, /14 는 patch 크기입니다(세 모델의 encoder 이름과 patch 크기는 공개 구현의 설정에서 확인한 값입니다). OpenVLA 와 π0 는 patch 출력 256 개를 그대로 넘기고,
 GR00T N1 은 pixel shuffle 로 64 개까지 줄입니다.
 
 pixel shuffle 은 이웃한 token 4 개(2×2)를 하나로 이어 붙이는 계산입니다. token 수는 4 분의 1 이 되고 token 하나의 숫자 수는 4 배가 되어 숫자는
-버려지지 않습니다. 사진 한 장의 token 은 16×16 = 256 개에서 8×8 = 64 개가 되며, 언어 모델이 읽을 token 이 줄어 계산이 줄어듭니다.
+버려지지 않습니다. GR00T N1 공개 구현의 설정(patch 14, 사진 224, downsample ratio 0.5)에서 사진 한 장의 token 은 16×16 = 256 개에서 8×8 = 64 개가 되며, 언어 모델이 읽을 token 이 줄어 계산이 줄어듭니다.
 
 ![세 VLA 의 사진 입력 처리. OpenVLA 는 224×224 사진을 SigLIP 과 DINOv2 에 따로 넣어 patch 256 개의 출력을 이어 붙이고, π0 는 카메라 3 대의 사진을 SigLIP 에 넣어 256 × 3 = 768 개를 넘기며, GR00T N1 은 SigLIP-2 출력을 pixel shuffle 로 사진 한 장당 64 개로 줄인다](figures/robot-encoders.svg)
 
@@ -695,3 +695,7 @@ OpenVLA·π0·GR00T N1 은 ViT 의 출력을 어떻게 쓸까요?
 - torchvision, [`vit_b_16` weight 문서](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.vit_b_16.html) — ViT-B/16 의
   parameter 수 86,567,656 과 ImageNet 정확도가 있습니다
 - Google Research, [vision_transformer](https://github.com/google-research/vision_transformer) — 논문의 공식 구현과 학습된 weight 가 있습니다
+- OpenVLA [openvla-7b config.json](https://huggingface.co/openvla/openvla-7b/blob/main/config.json) 과 Prismatic [`dinosiglip_vit.py`](https://github.com/TRI-ML/prismatic-vlms/blob/main/prismatic/models/backbones/vision/dinosiglip_vit.py) —
+  `dinosiglip-vit-so-224px` 가 DINOv2 ViT-L/14 와 SigLIP So400m/14 라는 설정
+- openpi [`pi0.py`](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py) — image encoder variant `So400m/14`
+- Isaac-GR00T [`eagle2_hg_model/config.json`](https://github.com/NVIDIA/Isaac-GR00T/blob/n1-release/gr00t/model/backbone/eagle2_hg_model/config.json) — patch 14, 사진 224, downsample ratio 0.5

@@ -566,7 +566,7 @@ decoder 의 token 100 개는 encoder 쪽 정보를 가져와야 하므로, decod
 
 cross-attention 의 계산 방법은 self-attention 과 똑같지만 query 는 decoder 의 token 100 개에서 만들고 key 와 value 는 encoder 의 출력 1,202 개에서 만듭니다. decoder 의 token 마다 encoder 의 vector 1,202 개와 점수를 매겨 비율대로 가져옵니다.
 
-질문 vector 는 늘 같아도 사진이 바뀌면 encoder 출력의 key 가 바뀌어 점수가 달라지고 가져오는 구역이 달라지므로, 사진에 맞는 action 이 나옵니다. 질문 100 개를 한꺼번에 넣으므로 100 step 이 동시에 나오고, 논문에 따르면 추론 한 번이 RTX 2080 Ti 한 장에서 약 0.01 초 걸립니다.
+질문 vector 는 늘 같아도 사진이 바뀌면 encoder 출력의 key 가 바뀌어 점수가 달라지고 가져오는 구역이 달라지므로, 사진에 맞는 action 이 나옵니다. 질문 100 개를 한꺼번에 넣으므로 100 step 이 동시에 나오고, 논문 본문에 따르면 추론 시간은 RTX 2080 Ti 한 장에서 약 0.01 초입니다.
 
 ![ACT 의 Transformer. token 1,202 개가 encoder 4 층을 지나고, decoder 는 query 100 개로 encoder 출력을 읽은 뒤 linear layer 로 100 × 14 관절 목표값을 만든다](figures/act-transformer.svg)
 
@@ -591,7 +591,7 @@ attention 은 모든 token 쌍의 점수를 매기므로 점수 표의 칸 수�
 <details><summary><b>심화: ACT 의 층 수와 decoder 의 첫째 층</b></summary>
 
 ACT 논문의 표 III 에 따르면 encoder 는 4 층이고 decoder 는 7 층이며, token vector 의 차원은 512 이고 head 는 8 개이며 FFN 은 3,200 차원입니다.
-저자들은 parameter 가 약 8,000 만 개인 이 모델을 RTX 2080 Ti 한 장으로 5 시간쯤 학습했습니다.
+논문 본문(IV-C 절)에 따르면 저자들은 parameter 가 약 8,000 만 개인 이 모델을 RTX 2080 Ti 한 장으로 5 시간쯤 학습했습니다.
 
 공개 코드에서는 decoder 7 층을 모두 계산한 뒤 마지막 층이 아니라 첫째 층의 출력을 action 에 씁니다. 그래서 2 ~ 7 층의 결과는 action 에 쓰이지
 않고 gradient 도 닿지 않아 학습으로 고쳐지지 않습니다. LeRobot 은 이 동작에 맞춰 decoder 층 1 개를 기본값으로 둡니다. 원인이 된 코드는

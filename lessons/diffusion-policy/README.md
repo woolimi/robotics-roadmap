@@ -385,7 +385,7 @@ feature map 하나마다 값이 큰 칸의 위치 $(x, y)$ 를 아래 순서로 
 
 ![spatial softmax. 3×3 feature map 의 오른쪽 위 칸만 2 일 때 softmax 확률은 그 칸이 0.480 이고 나머지가 0.065 다. 확률로 좌표의 기댓값을 구하면 값이 가장 큰 칸 (1, −1) 쪽으로 끌려간 (0.415, −0.415) 가 나온다](figures/spatial-softmax.svg)
 
-이렇게 뽑은 위치를 keypoint 라고 하는데, 사진에서 keypoint 좌표를 뽑는 이 구조는 Levine 등(2016)의 로봇 연구에서 처음 나왔습니다. LeRobot 구현은
+이렇게 뽑은 위치를 keypoint 라고 하는데, 사진에서 keypoint 좌표를 뽑는 이 구조(spatial softmax 와 기댓값 층)는 Levine 등(2016)의 로봇 연구에서 나왔고, Diffusion Policy 는 robomimic(Mandlekar 등, 2021)의 방식을 가져왔습니다. LeRobot 구현은
 1×1 convolution 으로 feature map 을 32 개로 줄여 keypoint 32 개를 뽑으므로 사진 한 장이 숫자 $32 \times 2 = 64$ 개가 됩니다.
 
 <details><summary><b>심화: spatial softmax 손계산</b></summary>
@@ -472,7 +472,7 @@ $h$ 를 $\gamma h + \delta$ 로 바꿉니다. 더할 수는 RT-1 강의에서 $\
 Diffusion Policy 는 여기에 관측 조건을 FiLM 으로 넣었습니다.
 
 **transformer denoiser**(논문의 time-series diffusion transformer)는 같은 자리에 Transformer decoder 를 씁니다. noise 가 섞인 action 16 개가 입력 token
-16 개가 되고, 단계 번호 $k$ 의 embedding 이 맨 앞 token 으로 붙습니다. 각 action token 은 자기와 앞 step 의 token 만 참고하고(causal attention),
+16 개가 되고, 단계 번호 $k$ 의 embedding 이 맨 앞 token 으로 붙습니다. 공식 구현의 설정에서 각 action token 은 자기와 앞 step 의 token 만 참고하고(causal attention),
 관측 embedding 은 cross-attention 으로 참고합니다. cross-attention 은 다른 묶음의 정보를 참고하는 attention 입니다. 출력 token 16 개는 각 step 의
 noise 추정입니다.
 
@@ -598,7 +598,7 @@ IoU 를 "최댓값이 아니라 마지막 step 에서 잰다" 고 대비해 적�
 | Diffusion Policy (CNN) | 0.91 | 0.84 |
 | Diffusion Policy (transformer) | 0.78 | 0.66 |
 
-논문은 PushT 를 포함한 benchmark 4 개의 과제 15 개에서 Diffusion Policy 의 점수가 기존의 가장 좋은 방법보다 평균 46.9% 높았다고 보고했습니다.
+논문은 simulation benchmark 과제(사람 여러 명의 시연으로 학습한 mh 조건 제외)마다 (Diffusion Policy 의 최고 점수 − 기존 방법의 최고 점수) ÷ 기존 방법의 최고 점수를 구해 평균하면 46.9% 라고 보고했습니다. 평가 전체는 benchmark 4 개의 과제 15 개입니다.
 이 값은 과제마다 높아진 비율을 구해 평균한 것이고, 과제 가운데에는 PushT 처럼 성공률 대신 겹친 정도를 점수로 쓰는 것도 있습니다.
 
 실물 실험에는 UR5 로봇 팔과 숙련된 사람이 모은 시연 136 개를 썼습니다. 실물 PushT 는 simulation 보다 어려운 과제입니다.
@@ -704,14 +704,15 @@ noise 에서 action 까지의 길을 거의 직선으로 만들어 적은 단계
 - Suraj Nair et al., [R3M: A Universal Visual Representation for Robot Manipulation](https://arxiv.org/abs/2203.12601) (2022) — 사람 영상으로
   pretraining 한 R3M encoder
 - Ethan Perez et al., [FiLM: Visual Reasoning with a General Conditioning Layer](https://arxiv.org/abs/1709.07871) (2017) — FiLM 의 원 논문
-- Sergey Levine et al., [End-to-End Training of Deep Visuomotor Policies](https://arxiv.org/abs/1504.00702) (2016) — spatial softmax 가 처음 나온
-  로봇 논문
+- Sergey Levine et al., [End-to-End Training of Deep Visuomotor Policies](https://arxiv.org/abs/1504.00702) (2016) — spatial softmax 와 기댓값 층으로
+  feature point 를 뽑는 구조
 - Jiaming Song et al., [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) (2020) — 같은 network 로 단계를 건너뛰는 DDIM sampling
 - Alex Nichol, Prafulla Dhariwal, [Improved Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2102.09672) (2021) — Diffusion Policy 가 쓴
   cosine noise schedule 의 출처
 - 공식 구현 [real-stanford/diffusion_policy](https://github.com/real-stanford/diffusion_policy) 의
   [`conditional_unet1d.py`](https://github.com/real-stanford/diffusion_policy/blob/main/diffusion_policy/model/diffusion/conditional_unet1d.py) — FiLM 을 넣은
-  1D U-Net 구현
+  1D U-Net 구현, [`transformer_for_diffusion.py`](https://github.com/real-stanford/diffusion_policy/blob/main/diffusion_policy/model/diffusion/transformer_for_diffusion.py) 와
+  [transformer 설정](https://github.com/real-stanford/diffusion_policy/blob/main/diffusion_policy/config/train_diffusion_transformer_hybrid_workspace.yaml) — causal attention 과 관측 cross-attention
 - LeRobot [diffusion policy 구현](https://github.com/huggingface/lerobot/tree/main/src/lerobot/policies/diffusion) 과
   [PR #3202](https://github.com/huggingface/lerobot/pull/3202) — 현재 기본값의 설정과 근거
 - [lerobot/diffusion_pusht](https://huggingface.co/lerobot/diffusion_pusht) model card — PushT checkpoint 의 설정과 500 episode 평가

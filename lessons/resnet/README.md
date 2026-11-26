@@ -41,7 +41,7 @@ ImageNet 은 사진을 강아지 품종, 컵, 자동차 같은 1000 개 종류(c
 사진이 5만 장입니다. network 가 가장 높은 점수를 준 class 가 정답과 다른 사진의 비율을 top-1 error 라고 합니다. He 등은 conv 층을 차례로
 쌓기만 한 **plain network** 를 18 층과 34 층으로 만들어 비교했습니다.
 
-| network | 층 수 | 검증 사진의 top-1 error |
+| network | 층 수 | 검증 사진의 top-1 error (10-crop 평가) |
 | --- | --- | --- |
 | plain | 18 | 27.94% |
 | plain | 34 | 28.54% |
@@ -94,7 +94,7 @@ He 등은 ReLU 가 끼어 있는 층 여러 개의 weight 를 한꺼번에 ident
 
 weight 의 처음 값 크기를 입력 개수 $n_{\text{in}}$ 에 맞춰 $\sqrt{2 / n_{\text{in}}}$ 정도로 잡는 He 초기화와 뒤에서 볼 batch normalization 은 층마다 곱해지는 수를 1 근처에 둡니다. ResNet 논문의 plain network 는 둘을 모두 썼고, 논문에 따르면 이 network 의 backward gradient 크기는 정상이었습니다. 그런데도 학습을 3 배 더 오래 해도 degradation 이 남았습니다.
 
-gradient 크기를 지켜도 풀리지 않았으니 degradation 은 vanishing gradient 와 다른 문제로, 깊은 plain network 가 identity 를 찾지 못하는 최적화의 어려움입니다. residual connection 은 identity 를 출발점으로 두어 이를 풀고, 그 구조 덕분에 gradient 가 지나는 길도 하나 생깁니다. 이 길은 아래에서 숫자로 확인합니다.
+gradient 크기를 지켜도 풀리지 않았으니 저자들은 degradation 이 vanishing gradient 때문일 가능성은 낮다고 보았고, 원인은 밝히지 못한 채 깊은 plain network 의 최적화가 어렵다고만 적었습니다. residual connection 은 identity 를 출발점으로 두어 이를 풀고, 그 구조 덕분에 gradient 가 지나는 길도 하나 생깁니다. 이 길은 아래에서 숫자로 확인합니다.
 
 <details><summary><b>심화: 0.5 를 곱하는 층 세 개와 update 크기</b></summary>
 
@@ -235,7 +235,7 @@ $$
 x_L = x_l + \sum_{i=l}^{L-1} \mathcal F(x_i)
 $$
 
-$\sum_{i=l}^{L-1}$ 는 $i = l$ 부터 $L - 1$ 까지 각 block 의 $\mathcal F(x_i)$ 를 모두 더하라는 기호입니다. 예를 들어 $l = 1$, $L = 3$ 이면 $x_3 = x_1 + \mathcal F(x_1) + \mathcal F(x_2)$ 입니다. 그래서 $\frac{\partial x_L}{\partial x_l}$ 에는 $x_l$ 을 그대로 더한 항이 만드는 1 이 언제나 들어 있습니다. He 등은 이 구조로 1001 층 ResNet 을 학습해 CIFAR-10 error 4.62% 를 얻었습니다.
+$\sum_{i=l}^{L-1}$ 는 $i = l$ 부터 $L - 1$ 까지 각 block 의 $\mathcal F(x_i)$ 를 모두 더하라는 기호입니다. 예를 들어 $l = 1$, $L = 3$ 이면 $x_3 = x_1 + \mathcal F(x_1) + \mathcal F(x_2)$ 입니다. 그래서 $\frac{\partial x_L}{\partial x_l}$ 에는 $x_l$ 을 그대로 더한 항이 만드는 1 이 언제나 들어 있습니다. He 등은 이 구조로 1001 층 ResNet 을 학습해 CIFAR-10 error 4.92%(mini-batch 를 64 로 줄이면 4.62%)를 얻었습니다.
 
 </details>
 
@@ -275,7 +275,7 @@ $$
 
 ![1, 2, 3, 6 과 그 10 배인 10, 20, 30, 60 은 수직선 위에서 크기가 전혀 다르지만, 평균을 빼고 표준편차로 나누면 둘 다 −1.069, −0.535, 0, 1.604 가 된다. 여기에 γ = 2, β = 1 을 적용하면 −1.14, −0.07, 1, 4.21 이 된다](figures/batchnorm-steps.svg)
 
-BatchNorm 논문에서는 이미지 분류 network 에 BatchNorm 을 넣자 학습 step 을 14 배 적게 쓰고도 같은 정확도에 도달했습니다. 평균을 빼는 순간 conv 의 bias 도 지워지므로 ResNet 의 conv 층에는 bias 가 없고, 평균 위치는 $\beta$ 로 정합니다.
+BatchNorm 논문에서는 이미지 분류 network(Inception)에 BatchNorm 을 넣고 learning rate 를 5 배로 키우자 학습 step 을 14 배 적게 쓰고도 같은 정확도에 도달했습니다. 평균을 빼는 순간 conv 의 bias 도 지워지므로 ResNet 의 conv 층에는 bias 가 없고, 평균 위치는 $\beta$ 로 정합니다.
 
 > **오해** BatchNorm 이 효과가 있는 것은 internal covariate shift 를 줄이기 때문입니다.
 >
@@ -587,11 +587,11 @@ freeze 는 backbone 을 고정하므로 학습하는 parameter 도 3,591 개입�
 
 policy 는 관측(observation)을 입력으로 행동(action)을 출력하는 network 이고, 사진을 policy 가 쓸 숫자로 바꾸는 부분을 image encoder 라고 합니다. [ACT](../act/README.md) 와 [Diffusion Policy](../diffusion-policy/README.md) 는 둘 다 ResNet-18 을 image encoder 로 쓰지만 feature 를 얻는 방식과 normalization 이 다릅니다.
 
-![ACT 는 480×640 사진을 512×15×20 feature map 으로 줄여 token 300 개로 쓰고, Diffusion Policy 는 96×96 사진을 512×3×3 으로 줄여 spatial softmax 로 keypoint 32 개를 뽑는다](figures/robot-encoder.svg)
+![ACT 는 480×640 사진을 512×15×20 feature map 으로 줄여 카메라 한 대당 token 300 개로 쓰고, Diffusion Policy 는 96×96 사진을 512×3×3 으로 줄여 spatial softmax 로 keypoint 32 개를 뽑는다](figures/robot-encoder.svg)
 
 ### ACT
 
-ACT 는 카메라 4 대가 찍은 480×640 사진을 ResNet-18 에 넣습니다. 가로세로가 32 분의 1 이 되므로 layer4 의 출력은 세로 $480 \div 32 = 15$, 가로 $640 \div 32 = 20$ 인 $512 \times 15 \times 20$ 입니다. ACT 는 global average pooling 을 하지 않고 이 feature map 의 300 칸을 하나씩 token 으로 써서 token 300 개를 만듭니다.
+ACT 는 카메라 4 대가 찍은 480×640 사진을 ResNet-18 에 넣습니다. 가로세로가 32 분의 1 이 되므로 layer4 의 출력은 세로 $480 \div 32 = 15$, 가로 $640 \div 32 = 20$ 인 $512 \times 15 \times 20$ 입니다. ACT 는 global average pooling 을 하지 않고 이 feature map 의 300 칸을 하나씩 token 으로 써서 카메라 한 대당 token 300 개를 만듭니다.
 
 token 은 Transformer 에 들어가는 숫자 묶음이고, 여기서는 칸 하나가 가진 512 개 숫자입니다. Transformer 는 token 여러 개가 서로를 참고하게 해 섞는 network 로, [ACT](../act/README.md) 에서 다룹니다. 칸마다 token 을 두면 컵이 사진의 어느 구역에 있는지가 남지만, 평균을 내 512 개로 줄이면 그 위치가 사라집니다.
 
@@ -664,7 +664,7 @@ pretrained backbone 은 어떻게 쓰고, ACT 는 ResNet-18 의 출력을 어떻
 <details><summary>답 보기</summary>
 
 pretrained backbone 은 fc 를 떼고 새 head 를 붙여 freeze 하거나 fine-tuning 해서 씁니다. ACT 는 fine-tuning 한 ResNet-18 의
-$512 \times 15 \times 20$ feature map 을 token 300 개로 씁니다.
+$512 \times 15 \times 20$ feature map 을 카메라 한 대당 token 300 개로 씁니다.
 
 </details>
 

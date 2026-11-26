@@ -65,7 +65,7 @@
       answer: 1
       explanation: |
         Gaussian noise 의 99.7% 는 ±3σ 안이라서 30 mm × 3 = 90 mm 를 잡고, 반복해도 줄지 않는 어긋남 40 mm 를 더하면 130 mm 다. σ 하나만 잡으면
-        세 번에 한 번은 여유를 넘고, 40 + 30 은 1σ 만 더한 값이라 약 68% 수준이다. accuracy 는 흩어짐을 따로 적은 repeated accuracy 와 다른 항목이다.
+        한쪽 기준으로도 약 6 번에 1 번은 여유를 넘고, 40 + 30 은 1σ 만 더한 값이라 3σ 여유보다 훨씬 작다. accuracy 는 흩어짐을 따로 적은 repeated accuracy 와 다른 항목이다.
     - question: |
         Gaussian 분포를 N(μ, σ²) 로 적을 때, 이 분포를 완전히 정하는 데 필요한 것은 무엇인가?
       choices:

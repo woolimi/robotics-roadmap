@@ -54,7 +54,7 @@
       answer: 0
       explanation: |
         Cartesian 보간은 손끝의 곧은 선을 나눠 점마다 IK 를 풀기 때문에 IK 에서 생기는 문제를 그대로 겪는다. MoveIt 의 computeCartesianPath 가
-        만든 비율(0 ~ 1)을 돌려주고 관절 jump 를 검사하는 이유다. 손끝이 휘는 것은 joint space 보간의 문제이고, 관절 한계는 IK 해마다 확인할 수 있다.
+        만든 비율(0 ~ 1)을 돌려주고 jump_threshold 를 주면 관절 jump 를 검사하는 이유다. 손끝이 휘는 것은 joint space 보간의 문제이고, 관절 한계는 IK 해마다 확인할 수 있다.
     - question: |
         위에서 본 팔에서 손목이 0.1 m/s 로 곧은 선을 지나고, 그 선은 바닥에 수직인 joint 1 축에서 0.02 m 떨어져 있다. 손목이 축에 가장 가까워지는 순간 joint 1 의 각속도는?
       choices:

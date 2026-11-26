@@ -130,7 +130,7 @@ OpenAI 가 공개한 CLIP ViT-B/32 의 숫자로 옮기면 아래와 같습니�
 | 부분 | ViT-B/32 의 값 |
 | --- | --- |
 | image encoder | 224×224 사진, patch $224 \div 32 = 7$ 개씩 $7 \times 7 = 49$ 개 + [CLS] = token 50 개, 폭(token 길이) 768, 12 층 |
-| text encoder | vocabulary 49,408 개, 최대 token 77 개, 폭(token 길이) 512, 12 층 |
+| text encoder | vocabulary 49,408 개, 최대 token 77 개(논문 본문은 49,152 개와 76 개로 적음), 폭(token 길이) 512, 12 층 |
 | projection | image 768 → 512, text 512 → 512 |
 | 전체 parameter | 151,277,313 개 (약 1.5억) |
 
@@ -417,7 +417,7 @@ CLIP 이 처음 보는 class 이름도 다루는 것은, 웬만한 물체 이름
 개수와 세밀한 구분에 약한 이유는 위 논문들이 확인하지 않았습니다. 설명 글에 정확한 개수나 종 이름이 드물게 적혀서일 수 있지만 가설일 뿐입니다.
 CLIP 논문이 이유를 적은 것은 거리 분류뿐으로, 학습 데이터에 들어 있을 것 같지 않은 작업이라 성능이 무작위에 가까울 수 있다고 했습니다.
 
-Yuksekgonul 등은 CLIP ViT-B/32 를 COCO 의 사진 설명으로 다시 학습하면서, 설명의 단어 순서를 바꾼 문장을 일부러 negative 로 넣은 NegCLIP 도
+Yuksekgonul 등은 CLIP ViT-B/32 를 COCO 의 사진 설명으로 다시 학습하면서, 설명의 단어 순서를 바꾼 문장과 그 사진에 가장 비슷한 사진들을 일부러 negative 로 함께 넣은 NegCLIP 도
 만들었습니다. 관계 시험에서 원래 CLIP ViT-B/32 는 59% 를 맞혔고, negative 를 넣지 않고 COCO 로 다시 학습만 한 model 은 63% 를 맞혔으며, NegCLIP
 은 81% 를 맞혔습니다. 헷갈리는 negative 가 있어야 그 차이를 구별하는 gradient 가 생깁니다.
 
@@ -433,7 +433,7 @@ Yuksekgonul 등은 CLIP ViT-B/32 를 COCO 의 사진 설명으로 다시 학습�
 1. 학습 데이터의 설명은 batch 안의 다른 설명과 단어만 달라도 구별됩니다
 2. 순서나 위치 관계가 없어도 loss 가 내려가므로, 그 정보를 embedding 에 담으라는 gradient 가 생기지 않았다는 가설입니다
 3. 위치 관계를 가르치려면 정답 설명과 단어는 같고 순서나 관계만 다른 설명("컵 왼쪽의 공" 에 대한 "공 왼쪽의 컵")을 negative 로 넣습니다.
-   NegCLIP 이 이 방법으로 관계 시험의 정확도를 81% 까지 올렸습니다
+   NegCLIP 이 이 방법을 비슷한 사진 negative 와 함께 써서 관계 시험의 정확도를 81% 까지 올렸습니다
 
 </details>
 
@@ -489,10 +489,10 @@ $b = 0$ 에서 시작하면 처음에는 cosine 이 0 근처라 모든 칸의 lo
 loss 합의 99.997% 가 짝이 아닌 칸에서 나오므로, 논문에 따르면 처음 몇 학습 단계의 parameter 가 이 치우침을 고치려고 크게 바뀝니다. $b = -10$ 이면 logit 이
 거의 $-10$ 이라 $\sigma(-10) \approx 0.00005$ 로 짝일 확률을 거의 0 으로 보고 출발하는데, 실제로 거의 모든 칸이 짝이 아니라서 처음부터 크게 틀리지 않습니다.
 
-칸마다 독립이라 위처럼 나눠 계산하기 쉬워서, 장치 수를 늘려 batch 를 키우기 좋습니다. 논문은 batch 가 16,000 보다 작을 때 sigmoid loss 가 softmax loss 보다
-눈에 띄게 좋았고, batch 가 커질수록 차이가 줄었다고 보고했습니다.
+칸마다 독립이라 위처럼 나눠 계산하기 쉬워서, 장치 수를 늘려 batch 를 키우기 좋습니다. 논문은 image encoder 를 고정한 SigLiT 실험에서 batch 가 16,000 보다 작을 때 sigmoid loss 가 softmax loss 보다
+눈에 띄게 좋았고, batch 가 커질수록 차이가 줄었다고 보고했습니다. 둘 다 학습하는 SigLIP 에서는 sigmoid 쪽의 최고점이 더 일찍 오고 조금 높았습니다.
 
-저자들은 batch 를 100만까지 키워 봤는데 효과가 금방 줄어들어 32,000 정도면 충분했습니다. 미리 학습한 image encoder 를 고정하고 text 쪽만 학습한
+저자들은 SigLiT 에서 batch 를 100만까지 키워 봤는데 sigmoid 와 softmax 모두 32,000 근처에서 효과가 포화했습니다. 미리 학습한 image encoder 를 고정하고 text 쪽만 학습한
 SigLiT 은 TPUv4 칩(Google 의 학습용 칩) 4 개로 이틀 만에 ImageNet zero-shot 정확도 84.5% 에 이르렀습니다.
 
 **확인 문제.** $t = 10$, $b = -5$ 에서 cosine 0.9 인 짝의 칸과 cosine 0.5 인 짝이 아닌 칸의 loss 는 얼마일까요? ($\sigma(4) = 0.982$, $\sigma(0) = 0.5$)
@@ -558,8 +558,8 @@ CLIPort 는 Franka Panda 팔로 9 가지 실제 작업을 하는 multi-task mode
 
 시뮬레이션 실험에서는 학습 시연에 한 번도 나오지 않은 "pink" 같은 색 이름이 든 지시문의 성공률이 낮았습니다. 논문은 CLIP 이 인터넷에서 그 단어를
 배웠어도 로봇이 보는 장면에서는 조명에 따라 같은 색이 달라 보여서, 이 장면의 pink 가 무엇인지 알려 주는 예시가 적어도 몇 개는 필요하다고 설명했습니다.
-평가하는 작업만 빼고 다른 모든 작업의 데이터(분홍 블록이 나오는 작업 포함)로 학습한 multi-task model 은 put-blocks-in-bowls-unseen-colors 작업에서
-시연 1000 개로 학습했을 때 성공률이 75.7% 였습니다. 그 작업의 데이터만으로 학습한 single-task model 의 45.8% 보다 높습니다.
+여러 작업의 데이터로 함께 학습한 multi-task model 은 put-blocks-in-bowls-unseen-colors 작업에서 시연 1000 개로 학습했을 때 성공률이 45.8% 였는데,
+다른 작업의 unseen 색(분홍 블록이 나오는 작업 포함) 데이터까지 더해 학습하자 75.7% 로 올랐습니다. 평가하는 작업 자체는 seen 색 데이터만 학습에 넣었습니다.
 
 ### VLA 의 SigLIP
 
@@ -572,7 +572,7 @@ VLM(Vision-Language Model)을 바탕으로 만듭니다.
 | model | 사진을 token 으로 바꾸는 image encoder |
 | --- | --- |
 | PaliGemma (2024, Google 의 VLM) | SigLIP So400m(parameter 약 4억 개의 ViT)에 언어 model Gemma-2B(이름의 2B 는 parameter 약 20억 개)를 잇습니다 |
-| [π0](../pi0/README.md) (2024) | PaliGemma 의 SigLIP So400m 을 그대로 가져와 로봇 데이터로 더 학습합니다 |
+| [π0](../pi0/README.md) (2024) | SigLIP So400m 이 들어 있는 PaliGemma 를 가져와 로봇 데이터로 이어서 학습합니다 |
 | OpenVLA (2024) | SigLIP 과 DINOv2(사진만으로 학습한 image encoder)의 출력을 이어 붙여 언어 model Llama 2 에 넣습니다 |
 | SmolVLA (2025) | 작은 VLM 인 SmolVLM-2 의 SigLIP 을 쓰고, 사진 한 장을 visual token 64 개로 줄입니다 |
 

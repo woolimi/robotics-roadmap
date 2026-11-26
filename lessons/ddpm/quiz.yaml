@@ -154,7 +154,7 @@
         sampling 과 헷갈린 것이다. forward step 을 차례로 밟는다는 보기도 틀렸고, 한 번에 건너뛰는 식이 있어 차례로 밟을 필요가 없다.
         encoder 와 decoder 로 되살리는 것은 VAE 의 학습이다.
     - question: |
-        데이터가 서로 떨어진 두 봉우리로 이루어져 있을 때, DDPM 의 noise 예측 loss 가 학습을 아봉우리 오래 해도 0 이 되지 않는 이유는
+        데이터가 서로 떨어진 두 봉우리로 이루어져 있을 때, DDPM 의 noise 예측 loss 가 학습을 아무리 오래 해도 0 이 되지 않는 이유는
         무엇인가?
       choices:
         - 'network 가 너무 작아서, 떨어진 두 봉우리의 noise 를 한꺼번에 정확히 표현할 parameter 가 모자라기 때문이다'
@@ -257,7 +257,7 @@
         network 가 봉우리 하나를 골라 정확히 출력한다는 보기는 이 평균 효과를 놓쳤다. 출발 noise 를 그대로 출력한다는 보기도 틀렸고, 결과는 network 가 어림한
         $\hat x_0$ 다. 값이 발산한다는 보기는 틀렸는데, $\hat x_0$ 는 두 봉우리 사이의 유한한 값이다.
     - question: |
-        Diffusion Policy 는 100 step schedule 로 학습하고 실제 로봇에서는 DDIM 으로 10 step 만 밟았다. 그 이유로 가장 알맞은 것은?
+        Diffusion Policy 는 100 step schedule 로 학습하고 실제 로봇에서는 DDIM 으로 10 step 만 밟았다(본문 기준이고 부록 표는 16 step). 그 이유로 가장 알맞은 것은?
       choices:
         - 'step 이 적을수록 쌓이는 noise 가 적어서, 10 step 이 100 step 보다 품질이 항상 더 좋기 때문이다'
         - 'network 를 step 마다 한 번 쓰므로, step 을 줄여야 제어 주기 안에 action 을 낼 수 있기 때문이다'

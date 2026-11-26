@@ -31,8 +31,8 @@ behavior-cloning-intro
 이렇게 해 보인 기록만으로 로봇이 같은 일을 하게 만들 수 있을까요?
 
 behavior cloning 은 이 기록을 (관측, 행동) 쌍으로 나눠 입력과 정답으로 삼고, 로봇이 따를 규칙을 학습하는 방법입니다. NVIDIA 의
-Bojarski 등은 2016 년 사람이 운전한 약 72 시간의 기록으로 network 를 학습했고, 이 network 는 실제 도로에서 운전 시간의 약 98% 동안
-사람 손 없이 차를 조향했습니다. 다만 같은 논문에 따르면 사람의 운전 기록만으로 학습한 차는 천천히 도로 밖으로 밀려납니다.
+Bojarski 등은 2016 년 사람이 운전한 약 72 시간의 기록 가운데 차선을 따라가는 구간으로 network 를 학습했고, 이 network 는 New Jersey Monmouth County 의 한 주행에서
+차선 변경과 회전을 뺀 시간의 약 98% 동안 사람 손 없이 차를 조향했습니다. 다만 같은 논문에 따르면 사람의 운전 기록만으로 학습한 차는 천천히 도로 밖으로 밀려납니다.
 
 ## 시연 데이터
 
@@ -275,7 +275,7 @@ $$
 J(\hat\pi) \le J(\pi^*) + T^2\epsilon
 $$
 
-$J(\pi)$ 는 policy $\pi$ 가 episode 하나에서 틀린 step 수의 평균입니다. $J(\pi^*)$ 는 expert 가 직접 움직였을 때의 값으로, expert 도 가끔 틀릴 수 있어서
+$J(\pi)$ 는 policy $\pi$ 가 episode 하나에서 받는 cost 의 합의 평균이고, cost 를 "틀리면 1, 맞으면 0" 으로 두면 틀린 step 수의 평균입니다. $J(\pi^*)$ 는 expert 가 직접 움직였을 때의 값으로, expert 도 가끔 틀릴 수 있어서
 0 이 아닐 수 있습니다. $\hat\pi$ 는 behavior cloning 으로 학습한 policy 이고, 이 식은 학습한 policy 가 expert 보다 최대 $T^2\epsilon$ 번 더 틀린다는 뜻입니다. $\epsilon$ 도 validation loss 처럼 $d_{\pi^*}$ 에서 잰 오차라서, validation loss 가 작아도
 rollout 에서 틀리는 횟수는 $T^2$ 에 비례해 커질 수 있습니다. $T = 50$, $\epsilon = 0.02$ 이면 $T\epsilon = 1$ 번이고
 $T^2\epsilon = 50 \times 50 \times 0.02 = 50$ 번입니다.
@@ -562,7 +562,7 @@ action 을 숫자 하나로 출력해 MSE 로 학습하면 같은 시연에서 �
 
 1989 년의 ALVINN 이 첫째 방향의 초기 사례입니다. 핸들 방향을 숫자 하나로 출력하지 않고, 출력 unit 45 개를 왼쪽 끝부터 오른쪽 끝까지 회전 방향
 하나씩에 짝지었습니다. 정답 방향의 unit 을 가운데로 한 9 개 unit 의 목표값은 언덕 모양(0.10, 0.32, 0.61, 0.89, 1.00, 0.89, 0.61, 0.32, 0.10)이고,
-실행할 때는 출력이 가장 큰 unit 의 방향을 썼습니다. 상자 앞 시연처럼 정답이 반반 갈리면 이 출력은 두 언덕이 절반 높이로 함께 솟은 모양이 되고,
+실행할 때는 출력이 가장 큰 unit 의 방향을 썼습니다. 상자 앞 시연처럼 정답이 반반 갈리면 이 출력은 두 언덕이 절반 높이로 함께 솟은 모양이 될 것이고(논문에 없는 추론입니다),
 출력이 가장 큰 unit 을 고르면 두 방향 중 하나가 나옵니다.
 
 세 방향은 뒤의 강의가 하나씩 다룹니다.
@@ -638,7 +638,7 @@ $\pm 20$° 로 반반 갈린 시연이면 평균인 0° 를 출력해 아무도 
 
 </details>
 
-policy 가 직접 간 상태에서 expert 의 정답을 다시 받아 데이터에 더하면 틀리는 횟수의 상한이 $T^2\epsilon$ 이 아니라 $T$ 에 비례하게 줄어듭니다.
+policy 가 직접 간 상태에서 expert 의 정답을 다시 받아 데이터에 더하면 틀리는 횟수의 상한이 $T^2\epsilon$ 이 아니라 $T$ 에 비례하게 줄어듭니다(DAgger 논문 Theorem 3.2, 한 step 의 실수가 뒤에 끼치는 손해가 일정한 값 $u$ 를 넘지 않는다는 가정 아래).
 이 방법은 [DAgger](../dagger/README.md) 에서 다룹니다. [ACT](../act/README.md) 는 action 을 여러 step 묶음으로 출력해 결정하는 횟수 자체를 줄이는 방법이고,
 [RT-1](../rt1/README.md) 은 action 을 256 개 구간의 분류로 바꾸고 지시 문장까지 입력으로 받는 policy 입니다.
 
@@ -648,6 +648,8 @@ policy 가 직접 간 상태에서 expert 의 정답을 다시 받아 데이터�
   카메라와 거리 센서 값으로 핸들 방향을 출력하는 network 를 설명합니다. Figure 1 의 구조와 언덕 모양 정답을 정하는 부분만 읽어도 됩니다
 - Stéphane Ross, J. Andrew Bagnell, [Efficient Reductions for Imitation Learning](https://proceedings.mlr.press/v9/ross10a.html) (2010) —
   $T^2\epsilon$ 식의 출처입니다. Section 2 의 Theorem 2.1 에 실수가 쌓이는 상한이 나옵니다
+- Stéphane Ross, Geoffrey Gordon, Drew Bagnell, [A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning](https://arxiv.org/abs/1011.0686) (2011) —
+  DAgger 논문. Theorem 3.2 에 $T$ 에 비례하는 상한 $\tilde O(uT\epsilon)$ 이 나옵니다
 - Mariusz Bojarski et al., [End to End Learning for Self-Driving Cars](https://arxiv.org/abs/1604.07316) (2016) — 사람의 운전 기록으로
   CNN 을 학습한 NVIDIA 의 연구입니다. Section 2 에 왼쪽·오른쪽 카메라로 돌아오는 장면을 채우는 방법이 나옵니다
 - UC Berkeley CS 285, [Supervised Learning of Behaviors 강의 슬라이드](https://rail.eecs.berkeley.edu/deeprlcourse/static/slides/lec-2.pdf) —

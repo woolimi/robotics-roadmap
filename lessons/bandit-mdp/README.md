@@ -63,7 +63,7 @@ reinforcement learning 에서는 지금 상황에서 앞으로 받을 점수를 
 행동을 고르는 프로그램을 **agent** 라 하고, agent 가 행동하는 세계를 **environment** 라 합니다. 위 그림처럼 agent 가 지금 상황인 **state** 를 보고 할 일 하나인 **action** 을 고르면, environment 에서 다음 state 와 reward 가 나옵니다.
 이 주고받기 한 번이 **step** 이고, 시작부터 충전기에 닿거나 계단에서 떨어져 끝날 때까지의 step 묶음이 **episode** 입니다.
 
-FetchReach 에서는 손끝 위치·속도와 목표점 위치가 state 이고, 손끝의 x·y·z 이동량과 gripper 벌림을 정하는 숫자 넷이 action 입니다. 팔에
+FetchReach 에서는 손끝 위치·속도와 목표점 위치가 state 이고, 손끝의 x·y·z 이동량을 정하는 숫자 셋과 Reach 에서는 아무 효과가 없는 gripper 용 숫자 하나, 모두 넷이 action 입니다. 팔에
 명령을 한 번 보내는 간격을 control 주기라 하고, 1초에 몇 번 보내는지는 Hz(헤르츠)로 셉니다. FetchReach 는 1초에 25 번 보내는 25 Hz 이고, 이 주기 한 번이 step 한 번입니다.
 
 ## multi-armed bandit
@@ -208,8 +208,7 @@ $t^{-4}$ 이하라서 $t$ 가 커지면 거의 일어나지 않습니다. 가장
 이루는지 확인하는 것이고, 이루면 reward 1, 아니면 0 입니다. force closure 는 손가락 접촉만으로 물체가 어느 방향으로도 빠지지 않게 붙잡힌
 상태입니다.
 
-저자들은 좋아 보이는 후보에 확인을 몰아주는 bandit 알고리즘이 후보마다 똑같은 횟수로 확인하는 방법보다 좋은 grasp 를 더 빨리
-찾는다는 것을 보였습니다. 이 논문이 쓴 Thompson sampling 은 bonus 를 더하는 UCB 와 달리 arm 마다 값을 하나씩 무작위로 뽑아 가장 큰 arm 을 고릅니다.
+저자들은 database 의 비슷한 물체에서 얻은 prior 와 grasp 사이의 correlation 을 쓰는 bandit 알고리즘이, prior 없는 Thompson sampling 보다 약 2 배 빨리 좋은 grasp 로 수렴한다고 적었습니다(후보마다 똑같은 횟수로 확인하는 방법과의 비교는 그림으로만 보였습니다). 이 논문이 쓴 Thompson sampling 은 bonus 를 더하는 UCB 와 달리 arm 마다 값을 하나씩 무작위로 뽑아 가장 큰 arm 을 고릅니다.
 뽑는 범위는 지금까지의 결과로 정해서, 예를 들어 두 번만 당긴 arm 은 0.2 ~ 0.9 처럼 넓은 범위에서, 천 번 당긴 arm 은 0.50 근처의 좁은 범위에서 뽑습니다.
 그래서 덜 당긴 arm 이 높은 값을 뽑아 선택될 기회가 자연히 생깁니다.
 
@@ -326,14 +325,14 @@ shaping 을 잘못 설계하면 로봇이 엉뚱한 행동을 배웁니다. Ng, 
 지금 state 의 $\Phi$ 를 뺀 값)로 주면 최적 policy 가 바뀌지 않는다는 것을 보였습니다. 이렇게 주면 한 바퀴를 돌아 제자리에 왔을 때 $\gamma$ 가 1 에 가까울수록 shaping reward 의 합이 0 에 가까워져
 원을 돌 이유가 사라집니다.
 
-보행 reward 는 여러 항을 더한 값입니다. 아래 표는 legged_gym 의 기본 설정(`legged_robot_config.py`)에 있는 reward 항 가운데 주요한 것입니다. 항 이름은 코드의 reward 함수 이름이고,
+보행 reward 는 여러 항을 더한 값입니다. 아래 표는 legged_gym 의 기본 설정(`legged_robot_config.py`)에 있는 reward 항 가운데 주요한 것입니다(ANYmal C 평지 설정은 이 가운데 feet_air_time 을 2.0, torques 를 −0.000025 로 덮어쓰고 orientation 항 −5.0 을 더합니다). 항 이름은 코드의 reward 함수 이름이고,
 가중치는 그 항의 값에 곱하는 수이며, 최종 reward 는 항마다 가중치 × 항의 값을 계산해 모두 더한 값입니다.
 
 | 항 | 가중치 | 계산하는 양 |
 | --- | --- | --- |
 | tracking_lin_vel | 1.0 | 명령한 앞뒤·좌우 속도와 실제 속도의 차이 $\delta$ 로 계산한 $\exp(-\delta^2 / 0.25)$ |
 | tracking_ang_vel | 0.5 | 명령한 회전 속도에 대한 같은 꼴의 값 |
-| feet_air_time | 1.0 | 발이 땅에 닿는 순간, 공중에 있던 시간에서 0.5 초를 뺀 값 |
+| feet_air_time | 1.0 | 발이 땅에 닿는 순간, 공중에 있던 시간에서 0.5 초를 뺀 값(발 네 개의 합) |
 | lin_vel_z | −2.0 | 몸통 위아래 속도의 제곱 |
 | collision | −1.0 | 지정한 몸체(ANYmal 설정에서는 정강이·허벅지) 가운데 땅에 닿은 개수 |
 | action_rate | −0.01 | 직전 action 과 지금 action 의 차이의 제곱 |
@@ -654,7 +653,7 @@ Q-learning 에서 agent 는 지금의 $Q$ 표를 보고 움직이는데, $Q$ 가
 다른 칸을 끝내 겪지 못합니다. 그래서 ε-greedy 로 가끔 무작위 action 을 섞는데, target 에는 다음에 실제로 고를 action 이 아니라
 $\max_{a'}$ 를 쓰므로, agent 가 가끔 엉뚱한 방향으로 움직여도 표에는 그다음부터 가장 좋게 행동할 때의 값이 쌓입니다. 이렇게 데이터를 모으는
 policy(ε-greedy)와 배우는 policy(greedy)가 다른 방법을 **off-policy** 라 합니다. 미끄럽지 않은 격자에서 $\alpha = 0.5$, $\varepsilon = 0.2$ 로
-칸 7 에서 출발하는 episode 를 simulation 에서 3000 번 겪으면 칸마다 가장 큰 $Q$ 가 value iteration 의 $V^*$ 와 0.01 안에서 같아집니다. 3000 은 모든 칸을 여러 번 겪기에 충분히 많은 횟수의 예입니다.
+칸 7 에서 출발하는 episode 를 simulation 에서 3000 번 겪으면 대부분의 실행에서 칸마다 가장 큰 $Q$ 가 value iteration 의 $V^*$ 와 0.01 안에서 같아집니다. 무작위 선택이 어느 칸을 거의 지나가지 않은 실행에서는 그 칸의 $Q$ 만 틀린 채 남습니다.
 
 <details><summary><b>심화: 같은 경로를 되풀이한 Q-learning 손계산</b></summary>
 

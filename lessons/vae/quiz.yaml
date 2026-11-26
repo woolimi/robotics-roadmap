@@ -287,7 +287,7 @@
       answer: 2
       explanation: |
         겹친 자리의 latent 는 학습 중 여러 데이터로 되살려야 했던 자리라서, reconstruction loss 를 줄이는 출력은 그 데이터들의 평균에 가깝고 획의
-        가장자리가 번진다. 출력 해상도는 보통 입력과 같다. 학습 데이터가 선명해도 같은 일이 생긴다. reparameterization trick 은 latent 를 뽑는
+        가장자리가 번진다고 볼 수 있다(Kingma 와 Welling 은 ELBO 의 KL 항이 모델 분산을 키우는 탓으로 설명한다). 출력 해상도는 보통 입력과 같다. 학습 데이터가 선명해도 같은 일이 생긴다. reparameterization trick 은 latent 를 뽑는
         방법이고 이미지에 noise 를 더하지 않는다.
 
 - topic: act-cvae

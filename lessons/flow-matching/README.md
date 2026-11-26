@@ -373,7 +373,7 @@ $\hat x_1 = 0.5 \times 2 + 0.5 \times (-2) = 0$ 이라 $v(x, 0) = -x$ 입니다.
 
 쌍 하나하나의 속도를 평균해 만든 field 를 **marginal velocity field** 라고 합니다. marginal 은 표의 가장자리(margin)에 행이나 열의
 합을 적던 데서 온 확률 용어입니다. Lipman 등은 conditional flow matching loss 로 학습한 network 가 이 field 를 배우고, 이 field 를 따라가면
-$\mathcal N(0, 1)$ 의 분포가 데이터의 분포로 정확히 옮겨진다는 것을 보였습니다. 그래서 network 가 쌍을 몰라도 데이터를 만들 수 있고, 위
+$\mathcal N(0, 1)$ 의 분포가 데이터의 분포로 옮겨진다는 것을 보였습니다(이 강의처럼 경로 끝의 폭 $\sigma_{\min}$ 을 0 으로 두면 정확히 데이터로 갑니다). 그래서 network 가 쌍을 몰라도 데이터를 만들 수 있고, 위
 그림에서 양수 noise 는 $+2$ 로 가고 음수 noise 는 $-2$ 로 가서 sample 이 반반으로 나뉩니다.
 
 > **오해** 학습의 정답이 직선이니 생성 경로도 직선입니다.
@@ -517,7 +517,7 @@ DDPM 의 reverse step 은 끝에 새 noise 를 더해서, 같은 $x_t$ 에서 �
 ![같은 출발값 8 개에서 시작한 DDPM(T = 1000) 과 flow matching 의 경로. DDPM 경로는 새 noise 때문에 끝까지 잘게 흔들리고, flow matching 경로는 매끄럽다](figures/fm-vs-ddpm.svg)
 
 $+2$, $-2$ 반반 데이터에서 두 방법 모두 network 대신 정확한 답(probability 를 곱해 더한 평균)을 쓰게 했습니다. DDPM 은 $T = 1000$ 의 linear
-schedule 에서 step $n$ 개를 같은 간격으로 골라 건너뛰고, 건너뛸 때마다 DDPM 처럼 새 noise 를 더합니다. DDIM 은 같은 건너뛰기에서 새 noise 를 더하지
+schedule($\beta$ 를 $10^{-4}$ 에서 $0.02$ 까지 같은 간격으로)에서 step $n$ 개를 같은 간격으로 골라 건너뛰고, 건너뛸 때마다 DDPM 처럼 새 noise 를 더합니다. DDIM 은 같은 건너뛰기에서 새 noise 를 더하지
 않습니다. 이 조건으로 noise 20000 개를 옮겨 계산하면 봉우리에서 0.3 넘게 벗어난 sample 의 비율은 아래와 같습니다.
 
 | step 수 $n$ | 1 | 2 | 4 | 10 |
@@ -649,7 +649,7 @@ diffusion transformer 입니다. transformer 는 숫자 묶음(token) 여러 개
 
 ![action chunk 하나를 만들 때 network 를 쓰는 횟수. Diffusion Policy 는 100 번을 DDIM 으로 10 번으로 줄여 RTX 3080 에서 0.1 초가 걸린다. π0 는 10 번이고(action 50 개, RTX 4090 에서 73 ms), GR00T N1 은 4 번이다(action 16 개, L40 에서 63.9 ms)](figures/robot-steps.svg)
 
-LeRobot(Hugging Face 의 로봇 학습 library)의 SmolVLA(작은 VLA 모델)도 기본값이 chunk 50 개이고 Euler step 은 10 번입니다. 두 모델은 10 step 으로 충분하다고 보고 그 값을 썼으며, 왜 적은 step 으로 되는지는 논문이 따로 밝히지 않았습니다. 로봇 제어에서는 실행 중인 chunk 가 끝나기 전에 다음 chunk 가 나와야 로봇이 멈추지 않으므로, 이
+LeRobot(Hugging Face 의 로봇 학습 library)의 SmolVLA(작은 VLA 모델)도 기본값이 chunk 50 개이고 Euler step 은 10 번입니다. 두 모델이 왜 10 step 으로 충분한지는 π0 논문에서 따로 설명을 찾지 못했습니다. 로봇 제어에서는 실행 중인 chunk 가 끝나기 전에 다음 chunk 가 나와야 로봇이 멈추지 않으므로, 이
 계산 시간이 step 수를 정하는 실제 조건입니다.
 
 **확인 문제.** 시연 값이 $A = 0.5$, noise 가 $\epsilon = 1.5$ 입니다. 정답 속도를 $A - \epsilon$ 으로 학습한 network 와, 부호를 잘못 써서

@@ -64,7 +64,7 @@ Nav2 는 SLAM 지도를 **costmap** 으로 바꿔 씁니다. costmap 은 지도�
 | 값 | 이름 | 뜻 |
 | --- | --- | --- |
 | 0 | `FREE_SPACE` | 장애물에서 먼 빈 칸 |
-| 1 ~ 252 | (이름 없음) | 장애물에 가까울수록 큰 값 |
+| 1 ~ 252 | (이름 없음, 252 만 `MAX_NON_OBSTACLE`) | 장애물에 가까울수록 큰 값 |
 | 253 | `INSCRIBED_INFLATED_OBSTACLE` | 로봇 중심이 놓이면 몸이 장애물에 닿는 칸 |
 | 254 | `LETHAL_OBSTACLE` | 장애물이 있는 칸 |
 | 255 | `NO_INFORMATION` | 아직 관측하지 못한 칸 |
@@ -131,7 +131,7 @@ costmap 값 $c$ 는 그 칸을 지나는 비용 $50 + 0.8c$ 로 바꿔 씁니다
 $k = 10$ 이면 0.40 m 칸도 cost 가 41, 지나는 비용이 82 로 빈 칸과 별 차이가 없어서 경로가 벽 쪽으로 붙습니다.
 
 [Nav2 tuning guide](https://docs.nav2.org/rolling/configuration_and_development/tuning_guide/) 는 inflation 을 벽 둘레에만 얇게 두는 설정을
-흔한 실수로 꼽고, 복도와 통로 전체에 완만하게 줄어드는 cost 가 깔리도록 반경과 cost 를 키우라고 권합니다. 그래야 경로가 통로 가운데로 나고
+흔한 실수로 꼽고, 복도와 통로 전체에 완만하게 줄어드는 cost 가 깔리도록 inflation 반경을 넓히라고 권합니다. 그래야 경로가 통로 가운데로 나고
 다가오는 사람에게도 여유가 생깁니다.
 
 > **오해** inflation_radius 를 robot radius 와 같게 두면 충분합니다.
@@ -289,7 +289,7 @@ differential drive 로봇은 모서리에서 멈춰 돌면 되지만, 앞바퀴�
 ![grid A* 와 Hybrid-A* 의 경로 비교. grid A* 는 칸 중심을 이어 모서리에서 90° 로 꺾는 경로를 내고, Hybrid-A* 는 (x, y, θ) 상태에서 최소 회전 반경을 지키는 왼쪽·직진·오른쪽 호를 이어 자동차가 달릴 수 있는 경로를 낸다](figures/hybrid-astar.svg)
 
 **Hybrid-A*** 는 로봇의 상태를 위치 $(x, y)$ 에 로봇이 바라보는 방향 $\theta$ 를 더한 $(x, y, \theta)$ 로 두고, 한 상태에서 최소 회전 반경으로
-왼쪽으로 꺾는 호, 직진, 오른쪽으로 꺾는 호를 그려 다음 상태를 만듭니다. 호 끝의 실제 좌표를 그대로 기억하고 칸은 이미 와 본 상태인지 가리는
+왼쪽으로 꺾는 호, 직진, 오른쪽으로 꺾는 호를 그려 다음 상태를 만듭니다(원 논문의 세 가지이고, Nav2 의 Smac planner 는 각도 구간을 더 촘촘히 채우는 여러 primitive 를 씁니다). 호 끝의 실제 좌표를 그대로 기억하고 칸은 이미 와 본 상태인지 가리는
 데만 쓰기 때문에, 경로가 칸 중심에 묶이지 않고 자동차가 달릴 수 있는 곡선이 됩니다. 이름의 hybrid 는 연속 좌표와 칸을 함께 쓴다는 뜻입니다.
 
 2007 년 DARPA Urban Challenge 에서 Stanford Racing Team 의 차량 Junior 가 이 방법으로 주차장을 주행하고 막힌 도로에서 U-turn 을 했습니다. Dolgov
@@ -384,7 +384,7 @@ behavior tree 는 일을 하는 node 와 그 순서를 정하는 node 를 tree �
 - Sequence node: 자식을 차례로 실행하다 하나라도 실패하면 멈추고 실패를 알립니다. 이 일을 하고 그다음 저 일을 하라는 뜻입니다
 - Fallback node: 자식을 차례로 실행하다 하나가 성공하면 멈추고 성공을 알립니다. 이 방법이 안 되면 다음 방법을 쓰라는 뜻입니다
 
-Nav2 문서에 따르면 BT 는 경로 계산·제자리 회전 같은 동작을 node 하나로 만들어 여러 tree 에 다시 쓸 수 있어서, Nav2 는 BT 를 골랐습니다.
+BT 는 경로 계산·제자리 회전 같은 동작을 node 하나로 만들어 여러 tree 에 다시 쓸 수 있는 구조이고, Nav2 문서는 BT 를 고른 이유를 로봇 업계에서의 인기와 사용자 요구로 적었습니다.
 
 ![Nav2 의 behavior tree 구조. BT navigator 가 NavigateToPose goal 을 받아 1초에 한 번 planner server 에 경로를 요청하고, controller server 는 그 경로를 1초에 20 번 속도 명령으로 바꾼다. 실패하면 costmap 지우기, 제자리 회전, 대기, 후진 순서로 recovery 를 한다](figures/nav2-bt.svg)
 
@@ -394,7 +394,7 @@ Nav2 문서에 따르면 BT 는 경로 계산·제자리 회전 같은 동작을
 - `RecoveryNode`(`NavigateRecovery`)는 tree 전체를 감쌉니다. 자식 둘 가운데 첫째(평소 일)가 실패하면 둘째(복구)를 실행한 뒤 첫째를 다시 시도하는 Fallback 의 변형이고,
   이 되풀이는 `number_of_retries` 인 6 번까지입니다
 - `PipelineSequence`(`NavigateWithReplanning`)는 평소 일의 자식들을 차례로 실행하는 Sequence 의 변형으로, 앞 자식이 성공해도 매 tick 앞에서부터 다시 실행합니다
-- `RateController` 는 Sequence 도 Fallback 도 아니고, 자식인 `ComputePathToPose` 를 1초에 한 번만 실행하게 합니다. 나머지 tick 에서는 자식을 실행하지 않습니다
+- `RateController` 는 Sequence 도 Fallback 도 아니고, 자식인 `ComputePathToPose` 를 1초에 한 번만 실행하게 합니다(Jazzy 의 기본 tree 기준이고, main 은 그 앞에 새 경로가 필요한지 검사하는 node 를 더 둡니다). 나머지 tick 에서는 자식을 실행하지 않습니다
 - `ComputePathToPose` 는 planner server 에 경로를 요청합니다. planner server 는 `planner_plugins` 에 등록한 plugin 으로 global costmap 에서 경로를 계산하고,
   예제 설정은 이름 `GridBased` 에 NavFn(`nav2_navfn_planner::NavfnPlanner`)을 연결해 두었습니다. tree 는 이름 `GridBased` 만 부르므로, 같은 이름 아래 plugin 을
   Smac Hybrid-A* 로 바꾸면 tree 는 그대로 두고 알고리즘만 바뀝니다

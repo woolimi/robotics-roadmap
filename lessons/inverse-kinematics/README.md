@@ -344,7 +344,7 @@ $(0°, 90°)$, $\mathbf e = (-0.5, 0.5)$ 에서는 $J^\top\mathbf e = (1, 0.5)$ 
 pseudo-inverse 의 $(0.5, 0)$ 과 방향이 다른데, transpose 는 loss 를 가장 빨리 줄이는 방향으로 가고 pseudo-inverse 는 선형 근사로 오차가 0 이
 되는 곳으로 가기 때문입니다.
 
-![step 마다 남은 거리. pseudo-inverse 는 step 3 에 거의 0 이 되고, Jacobian transpose 는 α = 0.5 에서 천천히 줄며, α = 1 에서는 줄었다 늘었다를 되풀이하고 α = 2 에서는 오히려 커진다](figures/error-steps.svg)
+![step 마다 남은 거리. pseudo-inverse 는 step 3 에 거의 0 이 되고, Jacobian transpose 는 α = 0.5 에서 천천히 줄며, α = 1 에서는 줄었다 늘었다를 되풀이하고 α = 2 에서는 커졌다 줄었다 하며 처음 값 아래로 내려오지 않는다](figures/error-steps.svg)
 
 위 그림은 같은 목표 $(0.5, 1.5)$ 를 향해 반복할 때 step 마다 남은 거리를 보여 줍니다. $\alpha = 0.5$ 에서는 남은 거리가 꾸준히 줄지만
 step 40 에야 0.0004 가 될 만큼 느립니다. 오차가 작아지면 $J^\top\mathbf e$ 도 작아져 step 이 함께 짧아지기 때문입니다.
@@ -432,7 +432,7 @@ joint 2 를 20 rad, 세 바퀴 넘게 돌리라고 합니다. 실제로 필요�
 pseudo-inverse 는 방향마다 오차 $e$ 를 $\sigma$ 로 나눈 $e \div \sigma$ 만큼 joint 를 돌립니다. 가로 방향의 $\sigma$ 가 0 에 가까우면 아주 작은 오차도 아주 큰 움직임이 됩니다.
 표의 $s = 0.01$ 에서는 이 $\sigma$ 가 약 0.0045 라서 $0.01 \div 0.0045 \approx 2.2$ 로 $\lVert\Delta\mathbf q\rVert$ 와 같습니다.
 
-MoveIt 2 의 KDL plugin 은 pseudo-inverse 를 계산할 때 0.001 보다 작은 singular value 의 역수($1 \div \sigma$)를 0 으로 두어,
+MoveIt 2 의 KDL plugin 은 pseudo-inverse 를 계산할 때 가장 큰 singular value 의 0.001 배보다 작은 singular value 의 역수($1 \div \sigma$)를 0 으로 두어,
 그 방향으로는 joint 를 아예 움직이지 않습니다.
 
 > **오해** singularity 에서는 손끝이 그 방향으로 전혀 못 움직입니다.
@@ -446,8 +446,8 @@ $\sigma$ 를 방향마다 구하는 계산을 SVD(singular value decomposition)�
 짝마다 배율 $\sigma$ 를 줍니다. 쭉 편 팔에서는 joint 의 $(2, 1)$ 방향이 손끝의 세로 방향과 짝이고 배율이 2.236 이며,
 joint 의 $(1, -2)$ 방향이 가로 방향과 짝이고 배율이 0 입니다.
 
-Lynch 와 Park 의 Modern Robotics 5.3 절은 6 관절 팔의 예로 두 joint 축이 일직선이 되는 자세(손목), 평행한 세 축이 한 평면에 놓이는 자세(팔꿈치를 쭉 폄),
-네 축이 한 점에서 만나는 자세(손목 중심이 joint 1 축 위)를 듭니다.
+Lynch 와 Park 의 Modern Robotics 5.3 절은 6 관절 팔의 예로 두 joint 축이 일직선이 되는 자세, 평행한 세 축이 한 평면에 놓이는 자세,
+네 축이 한 점에서 만나는 자세(손목 중심이 joint 1 축 위)를 듭니다. 앞의 둘은 흔히 손목이 펴진 자세와 팔꿈치를 쭉 편 자세에서 생깁니다.
 
 </details>
 
@@ -574,7 +574,7 @@ DLS 가 움직임을 5 분의 1 로 줄입니다.
 ![닿지 않는 목표 (3, 0). pseudo-inverse 의 손끝(빨강)은 여기저기 튀고, DLS 의 손끝(초록)은 팔을 쭉 편 (2, 0) 에 다가가 남은 거리 1 에서 멈춘다](figures/unreachable.svg)
 
 닿지 않는 목표를 쫓으면 팔은 그 방향으로 쭉 펴지고, 쭉 편 팔은 singularity 라서 문제가 생깁니다. pseudo-inverse 는 팔을 펴다가 singularity 근처인 step 4 에서
-joint 를 42 rad(약 7 바퀴) 돌리라고 하고, 그 뒤로도 남은 거리가 1.5 와 2.2 사이를 오갑니다.
+joint 를 42 rad(약 7 바퀴) 돌리라고 하고, 그 뒤로도 남은 거리가 1.2 와 3.9 사이를 크게 오르내립니다.
 
 $\lambda = 0.5$ 인 DLS 는 손끝을 $(2, 0)$ 에 두고 멈춥니다. 남은 거리 $3 - 2 = 1$ 은 이 팔이 목표에 가장 가까이 갈 수 있는 거리입니다.
 
@@ -665,7 +665,7 @@ $\theta_2$ 는 처음부터 움직이지 않으므로 같은 계산을 되풀이
 같은 팔도 $(0°, 90°)$ 에서 출발하면 elbow-down 답 $(33.80°, 75.52°)$ 에 닿습니다. 그래서 막힐 때는 joint limit 안에서
 무작위로 고른 자세에서 다시 푸는 **random restart** 를 씁니다.
 
-MoveIt 2 에서는 IK solver 를 plugin 으로 바꿔 끼울 수 있고, 기본 plugin 은 KDL 입니다. 어떤 plugin 을 쓸지와 IK 한 번에 쓸 시간 `kinematics_solver_timeout` 은
+MoveIt 2 에서는 IK solver 를 plugin 으로 바꿔 끼울 수 있고, 기본 plugin 은 KDL 입니다. 어떤 plugin 을 쓸지와 한 번 풀 때 쓰는 시간 상한 `kinematics_solver_timeout` 은
 로봇 설정 package 의 `kinematics.yaml` 에 적습니다. timeout 은 값이 없으면 0.05 초이고, 설정 도구인 MoveIt Setup Assistant 가 만든 파일에는 0.005 초(5 ms)가 적힙니다.
 
 | plugin | 다른 점 | 기본 설정 (MoveIt 2 / ROS 2 Jazzy 소스와 문서) |

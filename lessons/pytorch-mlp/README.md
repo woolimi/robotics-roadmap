@@ -255,7 +255,7 @@ step 이고, 기본 학습 길이 100,000 step 은 $100{,}000 \div 2{,}500 = 40$
 
 mini-batch 의 gradient 는 전체 gradient 와 다릅니다. 예를 들어 sample 네 개의 gradient 가 $-4, -2, 1, 1$ 이면 전체 평균은 $-1$ 인데, 두 장씩
 묶은 mini-batch 의 평균은 섞은 순서에 따라 $-1.5$ 와 $-0.5$ 가 되기도 하고 $-3$ 과 1 이 되기도 합니다. step 하나의 gradient 는 부호까지 바뀔
-만큼 흔들리지만, epoch 하나에 걸쳐 평균하면 언제나 $-1$ 입니다.
+만큼 흔들리지만, parameter 를 고치지 않고 epoch 하나에 걸쳐 모아 평균하면 언제나 $-1$ 입니다(실제 학습은 step 마다 parameter 가 바뀌므로 대략 그 방향을 따릅니다).
 
 ![예로 든 sample 별 gradient −4, −2, 1, 1 의 평균 −1 주위에 흩어진 mini-batch 평균 −1.5, −0.5, −3, 1](figures/batch-noise.svg)
 
@@ -468,7 +468,7 @@ LeRobot 은 dataset 의 통계 파일에 값마다 평균·표준편차·최솟�
 씁니다. policy 가 출력한 action 도 normalization 된 값이라 로봇에 보내기 전에 같은 통계로 되돌려야 하므로, LeRobot 은 통계를 checkpoint(학습 도중
 parameter 를 저장한 파일)와 함께 저장합니다.
 
-ALOHA 시뮬레이션 데이터의 실제 통계를 보면, 상자를 옮기는 동안 왼팔 허리 관절은 거의 돌지 않고 오른 손목 회전 관절은 크게 돕니다.
+ALOHA 시뮬레이션 데이터의 관절 상태(observation.state) 통계를 보면, 상자를 옮기는 동안 왼팔 허리 관절은 거의 돌지 않고 오른 손목 회전 관절은 크게 돕니다.
 
 | 관절 | 평균 (rad) | 표준편차 (rad) | 최솟값 → standardization | 최댓값 → standardization |
 | --- | --- | --- | --- | --- |
@@ -500,7 +500,7 @@ test set 을 따로 둡니다.
 ![MNIST 를 train 50,000 장, validation 10,000 장, test 10,000 장으로 나눈 예](figures/data-split.svg)
 
 epoch 마다 train loss 와 validation loss 를 그린 그래프를 loss curve 라고 합니다. 예를 들어 곡선 $y = \sin 3x$ 위의 12 점에
-표준편차 0.4 인 noise 를 섞어 train set 으로 쓰고, 같은 곡선에서 따로 뽑은 60 점을 validation set 으로 썼습니다. network 는 입력 1 개 → 32 → 32
+표준편차 0.4 인 noise 를 섞어 train set 으로 쓰고, 같은 곡선에서 따로 뽑은 60 점을 validation set 으로 써서 한 번 학습한 결과입니다(noise 가 무작위라 다시 돌리면 숫자는 조금 달라집니다). network 는 입력 1 개 → 32 → 32
 → 출력 1 개인 ReLU MLP 이고, Adam($\eta = 0.005$)으로 오차 제곱의 평균인 MSE 를 줄였습니다. 12 점을 mini-batch 하나에 모두 넣었으므로 epoch
 하나가 step 하나입니다.
 
@@ -520,8 +520,8 @@ loss curve 에는 이렇게 나타납니다.
 떼어 둘 시연 비율의 기본값이 0 이라서, 따로 설정하지 않으면 validation loss 없이 20,000 step 마다 checkpoint 만 남깁니다.
 
 다만 로봇 policy 에서는 validation loss 가 가장 낮은 checkpoint 가 가장 잘 움직인다는 보장이 없습니다. robomimic 논문(Mandlekar 등, 2021)은
-시뮬레이션에서 checkpoint 마다 50 번씩 실행해 성공률을 쟀습니다. 데이터의 30% 를 validation 으로 뗀 Square(네모난 너트를 막대에 끼우는 작업)에서 가장 좋은 checkpoint 의
-성공률은 80.7% 였지만, validation loss 가 가장 낮은 checkpoint 는 2.7% 에 그쳤습니다. validation loss 는 epoch 100 ~ 300 에 가장 낮았고,
+시뮬레이션에서 checkpoint 마다 50 번씩 실행해 성공률을 쟀습니다. 데이터의 30% 를 validation 으로 뗀 Square(네모난 너트를 막대에 끼우는 작업, 사람 시연 데이터)에서 관절 상태만 입력으로 받는 BC-RNN 의 경우, 가장 좋은 checkpoint 의
+성공률은 80.7% 였지만 validation loss 가 가장 낮은 checkpoint 는 2.7% 에 그쳤습니다(seed 3 개 평균, 부록 G). validation loss 는 epoch 100 ~ 300 에 가장 낮았고,
 성공률이 가장 높은 시점은 그보다 훨씬 뒤였습니다. 그래서 로봇 학습에서는 checkpoint 를 실제로 실행해 성공률로 고르는 일이 많고, LeRobot 도
 시뮬레이션 환경이 있으면 20,000 step 마다 policy 를 실행해 성공률을 잽니다.
 

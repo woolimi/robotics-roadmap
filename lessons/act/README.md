@@ -52,8 +52,8 @@ action 으로 적으면 목표와 지금 각도가 같아져 쥐는 힘이 0 이
 ![집게가 큐브를 쥐는 예(각도는 설명을 위해 정한 값). follower 집게는 큐브에 막혀 20° 에서 멈추고 leader 는 15° 까지 닫혀 있다. action 이 leader 의 15° 면 두 각도의 차이 5° 에 비례한 힘으로 큐브를 쥐고, action 이 follower 의 20° 면 차이가 0 이라 쥐는 힘도 0 이다](figures/leader-follower.svg)
 
 50 Hz 는 팔이 움직이는 빠르기가 아니라 1초에 명령을 몇 번 새로 보내는지를 센 값입니다. 저자들은 이 주기가 필요한지 보려고 ALOHA 를 처음 쓰는
-사람 6 명에게 케이블 타이를 구멍에 끼우는 일과 겹친 플라스틱 컵 두 개를 떼는 일을 시켰습니다. 한 번은 평소대로 조종하게 했고, 한 번은 leader 를
-0.2 초마다 한 번만 읽게(5 Hz) 했습니다.
+사람 6 명에게 케이블 타이를 구멍에 끼우는 일과 겹친 플라스틱 컵 두 개를 떼는 일을 시켰습니다. 설정마다 3 번씩 시도하게 했는데, 하나는 평소대로 조종하는 설정이고 다른 하나는 leader 를
+0.2 초마다 한 번만 읽게(5 Hz) 한 설정입니다.
 
 읽지 않은 사이 구간에는 앞뒤 각도를 직선으로 이어 채운 값(보간한 값)을 1초에 50 번 보내고, 두 경우의 작업 시간을 쟀습니다.
 
@@ -237,7 +237,7 @@ $(1 \times 30 + 0.5 \times 32 + 0.25 \times 35) \div (1 + 0.5 + 0.25) = 54.75 \d
 temporal ensembling 은 같은 시각을 두고 서로 다른 chunk 가 예측한 값만 섞습니다. 바로 옆 시각의 action 을 평균하는 일반적인 smoothing(평활화)은
 시각 $t$ 의 값에 $t - 1$, $t + 1$ 의 값을 섞어서 그 시각에 가야 할 각도에서 벗어나는 편향이 생기지만, temporal ensembling 에는 이런 편향이 없습니다.
 
-temporal ensembling 은 학습을 바꾸지 않고 추론 때 계산만 더합니다. 논문의 실험에서 ACT 의 성공률은 temporal ensembling 으로 3.3 퍼센트포인트
+temporal ensembling 은 학습을 바꾸지 않고 추론 때 계산만 더합니다. 논문의 실험에서 ACT 의 성공률은 temporal ensembling 으로 3.3%
 올랐습니다. simulator 과제 2 개를 사람 시연과 프로그램 시연으로 학습한 네 경우에서 $k$ 를 바꿔 가며, temporal ensembling 이 있을 때와 없을 때 각각의
 가장 높은 성공률을 비교한 값입니다.
 
@@ -552,7 +552,7 @@ $1202 \times 1202 = 1{,}444{,}804$ 칸으로 약 16 배가 됩니다.
 ## Transformer decoder 와 action head
 
 로봇 policy 에서 입력의 요약을 관절값으로 바꾸는 뒷부분을 action head 라고 하는데, ACT 에서는 Transformer decoder 와 마지막 linear
-layer 가 action head 입니다. decoder 의 입력은 학습으로 정해지는 query vector 100 개이고, $i$ 번째 query 가 $i$ 번째 step 의 action 을
+layer 가 action head 입니다. decoder 의 입력은 query vector 100 개(논문은 고정 sinusoidal position embedding 이라 적었고, 공개 코드는 학습되는 embedding 을 씁니다)이고, $i$ 번째 query 가 $i$ 번째 step 의 action 을
 맡습니다. 입력 사진이 무엇이든 언제나 같은 100 개를 넣으므로 이 query 를 **고정 query** 라고 부릅니다. query 는 **cross-attention** 으로
 encoder 출력을 읽는데, cross-attention 은 query 를 decoder 쪽에서 만들고 key 와 value 를 encoder 출력에서 만드는 attention 입니다. decoder
 를 나온 숫자 512 개짜리 vector 100 개에 같은 linear layer(512 → 14)를 각각 적용하면 $(100, 14)$ chunk 가 됩니다.

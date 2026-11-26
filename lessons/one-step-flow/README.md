@@ -343,8 +343,8 @@ Frans 등이 이미지 생성용 Transformer 인 DiT 의 기본 크기 network(D
 | consistency training | 42.8 | 43.0 | 69.7 |
 | shortcut model | 15.5 | 28.3 | 40.3 |
 
-flow matching 은 128 step 에서는 FID 가 낮지만 1 step 에서는 324.8 로 크게 나빠집니다. shortcut model 은 한 network 로 세 경우 모두 다른 방법보다
-낮은 FID 를 보였습니다. 다만 shortcut model 도 1 step 에서는 FID 가 40.3 으로 128 step 의 15.5 보다 나빠서, Frans 등도 step 수에 따른 품질 차이가 남는다고 적었습니다.
+flow matching 은 128 step 에서는 FID 가 낮지만 1 step 에서는 324.8 로 크게 나빠집니다. shortcut model 은 한 network 로 표의 다른 세 방법보다 세 경우 모두
+낮은 FID 를 보였습니다. 한편 teacher 를 따로 두는 두 단계 방법인 progressive distillation 은 1 step 에서 35.6 으로 shortcut model 보다 나았습니다. 다만 shortcut model 도 1 step 에서는 FID 가 40.3 으로 128 step 의 15.5 보다 나빠서, Frans 등도 step 수에 따른 품질 차이가 남는다고 적었습니다.
 
 <details><summary><b>심화: 논문의 loss 식</b></summary>
 
@@ -443,7 +443,7 @@ B/4 와 XL/2 는 DiT 계열 network 의 크기 표기입니다. B(Base)는 12 �
 classifier-free guidance 는 조건을 준 예측과 조건을 뺀 예측을 섞어 조건에 더 맞게 만드는 방법이라, step 마다 network 를 두 번 씁니다.
 
 비율 $\frac{d}{ds} u$ 를 구하려면 network 의 출력이 입력을 따라 얼마나 변하는지 계산해야 해서 학습 한 step 의 계산이 늘어납니다. 논문의 측정에 따르면
-학습 한 step 에 걸리는 시간은 flow matching 이 0.045 초이고 MeanFlow 가 0.052 초라서 약 16% 늘었습니다. teacher 는 필요 없습니다.
+학습 한 step 에 걸리는 시간은 B/4 모델을 TPU v4-8 에서 쟀을 때 flow matching 이 0.045 초이고 MeanFlow 가 0.052 초라서 약 16% 늘었습니다. teacher 는 필요 없습니다.
 
 <details><summary><b>심화: 출발 시각에 대한 비율의 계산과 논문의 시각 방향</b></summary>
 
@@ -469,13 +469,13 @@ $x = \epsilon - u(\epsilon, 0, 1)$ 입니다. 논문의 $t$ 는 이 강의의 �
 </details>
 
 **확인 문제.** 앞의 $+2$, $-2$ 반반 데이터에서 $\epsilon = 0.5$ 에서 출발한 점이 $t = 0.5$ 에서 위치 0.85 에 있습니다. 이 자리의 순간 속도는 2.29 이고
-출발 시각을 늦출 때 평균 속도가 변하는 비율은 0.02 입니다. 도착 시각 $e = 1$ 까지의 평균 속도를 직접 계산하고, MeanFlow identity 로도 계산해 같은지 확인해 보세요.
+출발 시각을 늦출 때 평균 속도가 변하는 비율은 약 0.013 입니다. 도착 시각 $e = 1$ 까지의 평균 속도를 직접 계산하고, MeanFlow identity 로도 계산해 같은지 확인해 보세요.
 
 <details><summary>답 보기</summary>
 
 ① 직접 계산: 이동량은 $2.00 - 0.85 = 1.15$ 이고 시간은 $1 - 0.5 = 0.5$ 라서 평균 속도는 $1.15 \div 0.5 = 2.30$ 입니다.
 
-② identity: 순간 속도 2.29 에 남은 시간 0.5 와 비율 0.02 의 곱을 더하면 $2.29 + 0.5 \times 0.02 = 2.30$ 입니다.
+② identity: 순간 속도 2.29 에 남은 시간 0.5 와 비율 0.013 의 곱을 더하면 $2.29 + 0.5 \times 0.013 \approx 2.30$ 입니다.
 
 답: 둘 다 2.30 입니다.
 
@@ -515,9 +515,9 @@ SnapFlow 논문에 따르면 π0.5 의 이 distillation 은 A800 GPU 한 장으�
 
 ![one-step 으로 바꾼 로봇 policy 의 action chunk 한 개 계산 시간. π0.5 는 Euler 10 step 274 ms 에서 SnapFlow 1 step 83 ms 로 줄고 LIBERO 성공률은 97.75% 에서 98.75% 다. Diffusion Policy 는 DDIM 192 ms 에서 Consistency Policy 1 step 21 ms 로 준다. SO-101 팔에서 SmolVLA 는 228.2 ms·성공률 84.5%, MeanFlow 1 step 은 26.1 ms·78% 다](figures/robot-latency.svg)
 
-Diffusion Policy 처럼 이미지 encoder 가 작은 policy 는 action 생성의 비중이 커서 더 많이 빨라집니다. Prasad 등은 Diffusion Policy 를 teacher 로 삼아
+Diffusion Policy 처럼 이미지 encoder 가 작은 policy 는 action 생성의 비중이 커서 더 많이 빨라집니다. Prasad 등은 EDM 방식으로 학습한 diffusion policy 를 teacher 로 삼아
 consistency distillation 으로 Consistency Policy 를 학습했습니다. 실물 로봇 실험에 쓴 노트북 GPU(RTX 3070 Ti)에서 계산 시간은
-DDIM(DDPM 을 적은 step 으로 sampling 하는 계산)의 192 ms 에서 21 ms 로 줄었습니다.
+15 step DDIM(DDPM 을 적은 step 으로 sampling 하는 계산)의 192 ms 에서 21 ms 로 줄었습니다.
 
 Chen 등의 one-step VLA 는 VLM 으로 SmolVLA 와 같은 SmolVLM-2 를 고정하고 action 생성 부분만 MeanFlow 로 처음부터 학습한 모델입니다.
 GTX 1650 노트북에서 계산 시간이 SmolVLA 의 228.2 ms 에서 26.1 ms 로 줄었습니다.
@@ -528,8 +528,8 @@ GTX 1650 노트북에서 계산 시간이 SmolVLA 의 228.2 ms 에서 26.1 ms �
 
 | 논문 | 과제 | 여러 step 모델 | 1 step 모델 |
 | --- | --- | --- | --- |
-| Consistency Policy (표 I) | Robomimic Square | DDPM 100 step 93% | Consistency Policy 92% |
-| Consistency Policy (표 I) | Robomimic ToolHang | DDPM 100 step 79% | Consistency Policy 70% |
+| Consistency Policy (표 I) | Robomimic Square | DDPM 100 step(병렬 sampling 으로 network 27 번) 93% | Consistency Policy 92% |
+| Consistency Policy (표 I) | Robomimic ToolHang | DDPM 100 step(병렬 sampling 으로 network 27 번) 79% | Consistency Policy 70% |
 | shortcut model (5.5 절) | Push-T 점수 | Diffusion Policy 100 step 95% | shortcut model 87% |
 | SnapFlow (표 1) | LIBERO 평균 | π0.5 Euler 10 step 97.75% | SnapFlow 98.75% |
 | one-step VLA (표 V) | SO-101 세 과제 평균 | SmolVLA 84.5% | one-step VLA(MeanFlow) 78% |

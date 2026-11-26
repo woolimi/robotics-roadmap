@@ -318,7 +318,7 @@ Open X-Embodiment 연구진은 34 개 연구실의 robot dataset 60 개를 RLDS(
 같은 SO-101 이라도 LeRobot 의 설정에 따라 단위가 다릅니다. 지금 LeRobot 의 SO-101 설정은 관절 값을 degree 로 적는 것이 기본이지만, 관절마다
 calibration 에서 잰 범위를 −100 ~ 100 으로 옮겨 적는 방식도 있습니다(집게는 어느 쪽이든 0 ~ 100). 두 방식의 dataset 을 섞거나 한쪽으로 학습한 policy 를 다른 쪽 설정의 팔에 적용하면, 같은 숫자가 다른 자세를 뜻하게 됩니다.
 
-svla_so101_pickplace 는 뒤 방식으로 기록한 것으로 보입니다. 이 dataset 의 stats(값마다 최솟값·최댓값을 적은 파일)에서 어떤 관절 action 의 최솟값과 최댓값이 정확히 −100 과 100 인데, 범위를 −100 ~ 100 으로 옮기고 그 밖을 잘라 내면 이런 값이 나오기 때문입니다.
+svla_so101_pickplace 는 뒤 방식으로 기록한 것으로 보입니다. 이 dataset 의 stats(값마다 최솟값·최댓값을 적은 파일)에서 어떤 관절 action 의 최솟값이 정확히 −100 이고 다른 관절의 최댓값이 정확히 100 인데, 범위를 −100 ~ 100 으로 옮기고 그 밖을 잘라 내면 이런 값이 나오기 때문입니다.
 
 Hugging Face 의 dataset 수집 안내는 로봇 종류(`robot_type`)를 정확히 적고, 카메라 이름은 `images.top`, `images.wrist.left` 처럼 위치로 짓고,
 task 문장은 25 ~ 50 글자로 쓰라고 권합니다. `robot_type` 은 dataset 이 어느 로봇으로 모은 기록인지 알려 주는 이름입니다. svla_so101_pickplace 의 info.json(dataset 의 설명 파일) 에는 SO-101 로 모았는데도 `robot_type` 이 `so100_follower` 로 적혀 있습니다.
@@ -436,7 +436,7 @@ policy 가 배우는 평균은 $(14 \times 1 + 90 \times 0) \div 104 \approx 0.1
 ![예로 든 블록 위 장면의 frame 104 개. 바로 내린 시연의 frame 14 개(1 cm)와 멈춘 시연의 frame 90 개(0 cm)를 막대로 나란히 놓으면 평균은 0.13 cm 로 0 쪽에 붙는다](figures/hesitation.svg)
 
 공개 dataset 에도 멈춘 frame 이 많습니다. svla_so101_pickplace 에서 episode 의 처음과 끝에 어느 관절의 action 도 frame 사이에 0.5 넘게 바뀌지 않는
-구간은, 처음 구간이 평균 26 frame(약 0.9 초)이고 끝 구간이 평균 25 frame 입니다. 두 구간을 합치면 frame 11,939 개 중 2,556 개(21%)가 멈춘
+구간은, 처음 구간이 평균 약 25 frame(약 0.85 초)이고 끝 구간이 평균 약 26 frame 입니다. 두 구간을 합치면 frame 11,939 개 중 2,556 개(21%)가 멈춘
 frame 이었습니다. ACT 저자들도 시연 중의 멈춤은 지금 관측 하나만 보고 다음 action 하나를 정하는 policy 가 따라 하기 어렵고, action 여러 개를 묶어 출력하는
 action chunking 이 이 문제를 덜어 준다고 설명했습니다.
 
@@ -517,7 +517,7 @@ LeRobot 의 SO-101 학습 안내는 물체가 카메라 화면 안에 들어오�
 ## 시연 수와 물체 위치
 
 시연이 몇 개면 충분한지는 작업의 어려움, 물체 위치의 범위, policy 의 종류에 따라 다릅니다. 단순한 집기 작업의 출발점으로 LeRobot 의 안내서는
-물체를 놓는 자리마다 10 개씩, 자리 5 곳 이상에서 모두 50 개 이상을 권합니다. 이 숫자와 자리를 고루 나눠야 하는 이유는 [Behavior Cloning](../behavior-cloning/README.md#end-to-end-policy)
+물체를 놓는 자리마다 10 개씩, 모두 50 개 이상을 권합니다. 이 숫자와 자리를 고루 나눠야 하는 이유는 [Behavior Cloning](../behavior-cloning/README.md#end-to-end-policy)
 에서 다뤘습니다.
 
 ALOHA 는 작업마다 시연 50 개(벨크로 끈을 꿰는 작업만 100 개)를 모았는데, 저자들에 따르면 10 ~ 20 분 분량의 데이터를 모으는 데 정리와 조종
@@ -641,7 +641,7 @@ policy 는 frame 수에 비례해 반영한 평균을 배우기 때문입니다.
 - Mandlekar et al., [RoboTurk](https://arxiv.org/abs/1811.02790) (2018) — 3.2 절의 키보드·spacemouse·VR·스마트폰 완료 시간 비교를 봅니다
 - Zhao et al., [Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware](https://arxiv.org/abs/2304.13705) (2023) — ALOHA 의
   joint-space mapping 을 고른 이유, 50 Hz 기록, 작업당 시연 50 개를 봅니다
-- Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations](https://arxiv.org/abs/2108.03298) (2021) — 4.2 절과 Table 2 의
+- Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations](https://arxiv.org/abs/2108.03298) (2021) — 4.1 절 Table 1 과 4.2 절 Table 2 의
   시연자 숙련도에 따른 성공률을 봅니다
 - Open X-Embodiment Collaboration, [Open X-Embodiment](https://arxiv.org/abs/2310.08864) (2023) — 여러 연구실의 dataset 을 한 형식으로 모은 과정을 봅니다
 - Cadene et al., [LeRobot](https://arxiv.org/abs/2602.22818) (2026) — 3.2 절의 LeRobotDataset 설계와 Hub 에 공개된 dataset 의 규모를 봅니다

@@ -80,7 +80,7 @@ language model 은 vocabulary(쓸 수 있는 token 의 목록)에서 token 하�
 | RT-2-PaLM-E | 8 개 | 가장 덜 쓰이는 token 256 개를 action 용으로 씀 |
 | OpenVLA | 7 개 (손끝 위치 변화 3, 회전 변화 3, 집게 1) | Llama tokenizer 에서 가장 덜 쓰이는 token 256 개(vocabulary 의 마지막 256 개)를 action 용으로 씀 |
 
-RT-2 논문의 학습 예시는 "Q: what action should the robot take to [지시]? A:" 꼴의 질문에 "1 128 124 136 121 158 111 255" 같은 숫자 8 개의 답을 붙인 것입니다. tokenizer 가 숫자를 글자 조각으로 나누는 방식은 [BPE Tokenizer](../tokenizer/README.md) 에서 봤는데, PaLI-X 의 vocabulary 에는 1000 까지의 정수가 token 하나씩 따로 있어서 칸 번호 138 이 그대로 token 하나가 됩니다.
+RT-2 논문의 학습 예시는 "Q: what action should the robot take to [지시]? A:" 꼴의 질문에 "1 128 124 136 121 158 111 255" 같은 숫자 8 개의 답을 붙인 것입니다(이 숫자열은 논문의 chain-of-thought 예시에 나온 action 입니다). tokenizer 가 숫자를 글자 조각으로 나누는 방식은 [BPE Tokenizer](../tokenizer/README.md) 에서 봤는데, PaLI-X 의 vocabulary 에는 1000 까지의 정수가 token 하나씩 따로 있어서 칸 번호 138 이 그대로 token 하나가 됩니다.
 
 PaLM-E 의 vocabulary 에는 이런 정수 token 이 없어서, RT-2 논문은 가장 덜 쓰이는 token 256 개를 골라 그 token 번호의 원래 뜻을 버리고 칸 번호의 뜻을 새로 주었습니다. OpenVLA 도 같은 방법을 따랐는데, OpenVLA 논문에 따르면 Llama tokenizer 가 새 token 용으로 남겨 둔 special token 자리는 100 개뿐이라 256 개에 모자랐기 때문입니다. 자주 쓰는 "the", "cup" 의 뜻을 버리면 지시문을 읽는 능력이 망가지지만, 거의 나오지 않는 token 은 뜻을 잃어도 손해가 적습니다. 이 강의에서는 칸에 짝지은 token 을 "138 번 칸의 token" 처럼 칸 번호로 부릅니다.
 
@@ -262,8 +262,8 @@ OpenVLA 는 로봇 데이터만으로 fine-tuning 했습니다. OpenVLA 논문�
 | RT-2-PaLM-E (12B) | 36% | 43% | 43% | 40% |
 | RT-2-PaLI-X (55B) | 82% | 46% | 53% | 60% |
 
-세 모델이 쓴 로봇 시연은 같으므로 성공률 차이는 VLM 이 인터넷에서 얻은 지식 때문입니다. 추론 가운데 산수 문제("move banana near the sum of two plus
-one")는 12B 의 PaLM-E 판이 35% 로 55B 의 PaLI-X 판(25%)보다 나았습니다. 저자들은 PaLM-E 가 pretraining 에 쓴 데이터의 구성이 주로 사진으로 학습한
+세 모델이 쓴 로봇 시연은 같으므로 성공률 차이는 VLM 이 인터넷에서 얻은 지식 때문입니다. 추론 가운데 산수 지시 4 개 묶음(예: "move banana near the sum of two plus
+one")은 12B 의 PaLM-E 판이 35% 로 55B 의 PaLI-X 판(25%)보다 나았습니다. 저자들은 PaLM-E 가 pretraining 에 쓴 데이터의 구성이 주로 사진으로 학습한
 PaLI-X 와 달라서 계산에 더 강하기 때문으로 보았습니다.
 
 ![텍스트로 일반화되는 것과 안 되는 것. 왼쪽 초록 칸은 처음 보는 물체 이름(바나나 집기), 다른 표현(사과 좀 들어 줄래?), 배운 동작의 조합(집어서 상자에 넣기)으로, 손동작은 모두 시연에 있다. 오른쪽 빨간 칸은 셔츠 개기와 뚜껑 돌려 열기로, 지시문은 이해해도 손동작이 시연에 없다](figures/text-scope.svg)
@@ -284,7 +284,7 @@ PaLI-X 와 달라서 계산에 더 강하기 때문으로 보았습니다.
 인터넷 지식이 있어도 시연 데이터가 치우치면 지시를 아예 읽지 않는 모델이 되기도 합니다. 같은 장면의 시연 대부분이 한 작업이면, 지시를
 무시하고 그 작업만 해도 loss 가 크게 줄기 때문입니다.
 
-2025 년의 LIBERO-Plus 연구는 simulation 에서 로봇 팔 과제를 모아 둔 benchmark 인 LIBERO 의 시연으로 fine-tuning 한 공개 VLA 들을 시험했습니다. OpenVLA 의 개선판인 OpenVLA-OFT 는 지시문을 아예 비워도 물체 과제 묶음의 성공률이 거의 그대로였습니다. 이어서 같은 장면 안에서 지시의 목표 물체를 바꿨습니다("pick up the alphabet soup" 를 "pick up the tomato sauce" 로). 그러자 모델은 원래 물체를 집으러 갔고, 바꾼 지시를 기준으로 한 성공률은 거의 0 으로 떨어졌습니다. 저자들은 이 모델들이 지시보다 장면과 action 의 짝을 외워 쓴다고 해석했습니다.
+2025 년의 LIBERO-Plus 연구는 simulation 에서 로봇 팔 과제를 모아 둔 benchmark 인 LIBERO 의 시연으로 fine-tuning 한 공개 VLA 들을 시험했습니다. OpenVLA 의 개선판인 OpenVLA-OFT 는 지시문을 아예 비워도 물체 과제 묶음의 성공률이 거의 그대로였고, 긴 과제 묶음에서만 크게 떨어졌습니다. 이어서 물체 배치(layout) 과제 묶음의 같은 장면 안에서 지시의 목표 물체를 바꿨습니다("pick up the alphabet soup" 를 "pick up the tomato sauce" 로). 그러자 모델은 원래 물체를 집으러 갔고, 바꾼 지시를 기준으로 한 성공률은 거의 0 으로 떨어졌습니다. 저자들은 이 모델들이 지시보다 장면과 action 의 짝을 외워 쓴다고 해석했습니다.
 
 <details><summary><b>심화: 지시를 무시해도 loss 가 줄어드는 계산</b></summary>
 

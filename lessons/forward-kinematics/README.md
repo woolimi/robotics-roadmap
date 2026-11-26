@@ -503,7 +503,7 @@ Franka 표의 joint 4 줄에 있는 $a = 0.0825$ 는 식의 $a_3$ 이고, joint 
 datasheet 의 DH 표를 쓸 때는 어느 규약인지부터 확인합니다.
 
 FR3 표의 $d$ 는 joint 1 줄이 0.333, joint 3 줄이 0.316, joint 5 줄이 0.384 m 이고, flange 줄이 0.107 m 입니다. $a$ 는 joint 4 줄이 0.0825,
-joint 5 줄이 −0.0825, joint 7 줄이 0.088 m 이고, $\alpha$ 는 joint 1 줄이 0 이며 나머지가 $\pm\pi/2$ 입니다.
+joint 5 줄이 −0.0825, joint 7 줄이 0.088 m 이고, $\alpha$ 는 joint 1 줄과 flange 줄이 0 이고 joint 2 ~ 7 줄이 $\pm\pi/2$ 입니다.
 이 표를 Craig 규약 식에 넣어 계산하면 모든 각도가 0 일 때 팔이 위로 곧게 서고 flange 가 $(0.088, 0, 0.926)$ m 에 옵니다.
 libfranka 예제가 시작 자세로 쓰는 $(0, -\pi/4, 0, -3\pi/4, 0, \pi/2, \pi/4)$ 에서는 flange 가 $(0.307, 0, 0.590)$ m 에 오고,
 flange 의 $z$ 축이 아래를 향합니다.
@@ -556,7 +556,7 @@ $$
 | 2 | $(0, 0)$ 중심으로 $30°$ 회전 | $(1.5 \times 0.866 - 0.866 \times 0.5,\ 1.5 \times 0.5 + 0.866 \times 0.866) = (0.866, 1.5)$ |
 
 $e^{[\mathcal S_i]\theta_i}$ 는 축 $\mathcal S_i$ 를 중심으로 $\theta_i$ 만큼 돌리는(prismatic joint 라면 축을 따라 옮기는) transform 을 적는 기호이고,
-계산하는 방법은 Modern Robotics 4장에 있습니다. 위 표처럼 오른쪽 끝 $M$ 에 가까운 손끝 쪽 joint 부터 적용합니다.
+계산하는 방법은 Modern Robotics 3장(exponential coordinates)에 있고 FK 에 쓰는 식은 4장에 있습니다. 위 표처럼 오른쪽 끝 $M$ 에 가까운 손끝 쪽 joint 부터 적용합니다.
 
 2 관절 팔에서 $M$ 은 위치 $(2, 0)$ 에 방향 $0°$ 이고, $\mathcal S_1$ 은 $(0, 0)$ 을 지나는 $z$ 축이며 $\mathcal S_2$ 는
 $(1, 0)$ 을 지나는 $z$ 축입니다.

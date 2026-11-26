@@ -583,7 +583,7 @@ $$
 큰 torque 를 만드는지도 이렇게 전류로 짐작합니다. 다만 사양의 세 점은 멈춘 상태의 값이라, 정확히 쓰려면 알려진 무게를 매달아 직접 잰 점들로 다시 맞춥니다.
 
 policy 의 마지막 층도 linear regression 과 같은 꼴입니다. LeRobot 의 ACT 에서는 앞쪽 층들이 카메라 사진과 관절 상태를 숫자 512 개
-$h_1, \ldots, h_{512}$ 로 요약하고, 이 숫자는 학습으로 정해지는 중간 값입니다. 마지막 층은 이 숫자들로 관절 하나의 목표 각도를 다음과 같이 계산합니다.
+$h_1, \ldots, h_{512}$ 로 요약하고, 이 숫자는 학습으로 정해지는 중간 값입니다. 마지막 층은 이 숫자들로 관절마다 목표 각도를 계산하는데, 관절 하나의 식만 뽑아 쓰면 다음과 같습니다.
 
 $$
 \hat a = w_1 h_1 + w_2 h_2 + \cdots + w_{512} h_{512} + b
@@ -670,7 +670,7 @@ linear regression 은 연속된 숫자 하나를 직선으로 예측합니다. �
 - Stanford CS231n, [Optimization: Stochastic Gradient Descent](https://cs231n.github.io/optimization-1/) — 숫자로 잰 gradient 와 공식으로
   구한 gradient 를 비교하는 검산과 central difference 를 쓰는 이유를 다루는 글("Computing the gradient" 절)
 - Legendre, [Sur la méthode des moindres quarrés (PDF)](https://www.york.ac.uk/depts/maths/histstat/legendre2.pdf) — least squares 를 처음
-  발표한 1805 년 부록. 첫 쪽의 제안(식이 모르는 값보다 많을 때 오차 제곱의 합을 가장 작게 한다)
+  발표한 1805 년 부록(링크한 PDF 판본의 표지에는 1806 년이 찍혀 있습니다). 첫 쪽의 제안(식이 모르는 값보다 많을 때 오차 제곱의 합을 가장 작게 한다)
 - Lemaréchal, [Cauchy and the Gradient Method (PDF)](https://www.maths.tcd.ie/EMIS/journals/DMJDMV/vol-ismp/40_lemarechal-claude.pdf) — Cauchy 가
   1847 년 노트에서 궤도 계산을 위해 제곱합을 gradient 의 반대 방향으로 줄여 간 방법을 원문과 함께 설명하는 4 쪽 글
 - ROBOTIS, [Dynamixel XM430-W350 e-Manual](https://emanual.robotis.com/docs/en/dxl/x/xm430-w350/) — 이 강의에서 쓴 stall torque 와 전류,

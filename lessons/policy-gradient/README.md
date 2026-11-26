@@ -441,7 +441,7 @@ reward 의 기댓값 $J = 1.5$ 를 baseline 으로 쓰면 아래와 같습니다
 baseline 은 reward 가 모두 큰 양수일 때 특히 필요합니다. 기계마다 동전을 10 개씩 더 줘도 두 기계의 차이는 그대로 1 이지만, baseline 이
 없으면 어느 기계를 골라도 받은 reward 가 10 을 넘어 고른 action 의 확률이 크게 오릅니다. 이때 $\hat g$ 의 variance 는 33.5625 입니다.
 
-이 문제의 학습을 200 step 씩 4000 번 simulation 하면, baseline 이 없을 때는 4000 번 가운데 35.2% 는 더 나쁜 기계 A 를 더 자주 고르게 된 채 끝났지만 지금까지 받은 reward 의
+이 문제의 학습을 200 step 씩 4000 번 simulation 한 결과(한 번의 실행이라 다시 돌리면 비율이 조금 달라집니다), baseline 이 없을 때는 4000 번 가운데 35.2% 는 더 나쁜 기계 A 를 더 자주 고르게 된 채 끝났지만 지금까지 받은 reward 의
 평균을 baseline 으로 빼면 그런 경우가 없었습니다(심화).
 
 로봇 문제의 reward 도 양수만 나오는 경우가 많습니다. CartPole 은 step 마다 +1 을 주고, legged_gym 의 ANYmal C 설정은 `only_positive_rewards = True` 입니다.
@@ -519,8 +519,8 @@ reward 에 10 을 더한 문제를 $\eta = 0.1$ 로 200 step 씩 4000 번 학습
 올라 A 를 더 자주 고르게 되고, 그러면 또 A 의 확률이 올라 결국 A 만 고르게 됩니다.
 
 reward 에 10 을 더한 문제에서 action 과 reward 가 A(11), B(14), B(10), A(11) 순서로 나오면, baseline 이 없을 때의 $\pi_\theta(B)$ 는
-0.5 → 0.3659 → 0.5836 → 0.6801 → 0.5015 로 크게 오르내립니다. 같은 순서에서 baseline 으로 평균 reward $1.5 + 10 = 11.5$ 를 뺀 판은
-0.5 → 0.5062 → 0.5371 → 0.5198 → 0.5263 으로 조금씩만 움직입니다.
+0.5 → 0.3659 → 0.5837 → 0.6801 → 0.5015 로 크게 오르내립니다. 같은 순서에서 baseline 으로 평균 reward $1.5 + 10 = 11.5$ 를 뺀 판은
+0.5 → 0.5062 → 0.5370 → 0.5197 → 0.5262 로 조금씩만 움직입니다.
 
 200 step simulation 의 baseline 판은 이 고정값 11.5 가 아니라, step 마다 그때까지 받은 reward 의 평균을 $b$ 로 쓰고 update 뒤에 새 reward 를 평균에 더했습니다.
 
@@ -615,7 +615,7 @@ actor-critic 의 advantage 계산에 쓰는 것은 reward 하나와 critic 의 �
 | value baseline | $G_t - V_\phi(s_t)$ | 없음 | 감소 | episode 가 끝난 뒤 |
 | actor-critic | $r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$ | critic 이 틀린 만큼 | 가장 작음 | step 마다 |
 
-reward 를 몇 개 더 모은 뒤 critic 의 추정을 붙이면 bias 와 variance 가 REINFORCE 와 actor-critic 의 중간쯤인 방법이 됩니다. Mnih 등(2016)의 A3C(Asynchronous Advantage Actor-Critic)는 Atari 실험에서 최대 5 step 의 reward 를 더한 뒤 $V$ 를 붙인 advantage 를 썼고, CPU 16
+reward 를 몇 개 더 모은 뒤 critic 의 추정을 붙이면 bias 와 variance 가 REINFORCE 와 actor-critic 의 중간쯤인 방법이 됩니다. Mnih 등(2016)의 A3C(Asynchronous Advantage Actor-Critic)는 Atari 일부 게임 실험에서 최대 5 step 의 reward 를 더한 뒤 $V$ 를 붙인 advantage 를 썼고, CPU 16
 core 에서 학습 thread 16 개가 같은 network 를 서로 기다리지 않고 고쳤습니다.
 
 legged_gym 의 ANYmal C 평지 설정도 actor-critic 이라서, 다음 절에서 볼 actor MLP 와 hidden layer 크기가 같은 critic MLP 를 따로 두고 critic 은
@@ -804,7 +804,8 @@ policy gradient 는 지금 policy 로 모은 sample 을 한 번 쓰고 버려서
 - rsl_rl v1.0.2, [`actor_critic.py`](https://github.com/leggedrobotics/rsl_rl/blob/v1.0.2/rsl_rl/modules/actor_critic.py) — actor·critic MLP,
   `init_noise_std` 로 만드는 $\sigma$ parameter, 관절별 log-probability 를 더하는 `get_actions_log_prob`, 평균만 쓰는 `act_inference`
 - legged_gym, [`legged_robot_config.py`](https://github.com/leggedrobotics/legged_gym/blob/master/legged_gym/envs/base/legged_robot_config.py)
-  와 [ANYmal C 설정](https://github.com/leggedrobotics/legged_gym/blob/master/legged_gym/envs/anymal_c/mixed_terrains/anymal_c_rough_config.py)
+  와 [ANYmal C 설정](https://github.com/leggedrobotics/legged_gym/blob/master/legged_gym/envs/anymal_c/mixed_terrains/anymal_c_rough_config.py),
+  [ANYmal C 평지 설정](https://github.com/leggedrobotics/legged_gym/blob/master/legged_gym/envs/anymal_c/flat/anymal_c_flat_config.py)(hidden 128·64·32, 입력 48)
   — `init_noise_std`, $\gamma$·$\lambda$, `only_positive_rewards`, 로봇 4096 대 × 24 step, `action_scale` 과 기본 관절 각도
 - Gymnasium, [CartPole](https://gymnasium.farama.org/environments/classic_control/cart_pole/) — step 마다 +1 인 reward 와 12°·2.4 의 종료 조건
 - Ronald J. Williams, [Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning](https://doi.org/10.1007/BF00992696)

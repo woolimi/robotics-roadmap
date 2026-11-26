@@ -312,7 +312,7 @@
         - 'feature map 의 칸 하나가 원래 사진의 pixel 하나를 그대로 나타내서'
       answer: 1
       explanation: |
-        480×640 사진의 layer4 feature map 은 15 × 20 칸이고, ACT 는 이 300 칸을 위치가 붙은 token 300 개로 Transformer 에 넣는다.
+        480×640 사진의 layer4 feature map 은 15 × 20 칸이고, ACT 는 카메라 한 대마다 이 300 칸을 위치가 붙은 token 300 개로 Transformer 에 넣는다.
         평균을 내면 무엇이 있는지는 남지만 어디에 있는지는 사라져서, 손을 어디로 보낼지 정하는 policy 에 불리하다. global average
         pooling 은 weight 가 없는 계산이라 학습 여부와 관계가 없다. token 이 많을수록 계산은 늘어난다. feature map 에서 이웃한 두 칸은
         원래 사진에서 32 pixel 떨어진 자리를 대표한다.

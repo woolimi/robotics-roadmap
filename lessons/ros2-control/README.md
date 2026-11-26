@@ -168,7 +168,7 @@ controller_manager 는 이 class 의 함수를 아래 순서로 호출합니다.
 | --- | --- | --- |
 | `on_init` | plugin 을 로드한 직후 한 번 | URDF `<hardware>` 안 `<param>` 값 읽기, 변수 준비 |
 | `on_configure` | configure 할 때 | 로봇과의 통신 연결. 이 단계가 끝나면 state 를 읽을 수 있음 |
-| `on_activate` | activate 할 때 | brake(제동 장치) 해제, 명령을 받을 준비 |
+| `on_activate` | activate 할 때 | 전원 투입(brake 해제 같은 동작), 명령을 받을 준비 |
 | `read(time, period)` | 매 주기 처음 | 로봇에서 받은 상태를 state interface 에 채우기 |
 | `write(time, period)` | 매 주기 끝 | command interface 의 값을 로봇에 전송 |
 
@@ -332,7 +332,7 @@ MoveIt 2 의 trajectory execution manager 는 trajectory 를 보내기 전에는
 
 4 초짜리 trajectory 라면 $4 \times 1.1 + 0.5 = 4.9$ 초 안에 result 가 와야 하고, 넘으면 MoveIt 2 가 action 을 cancel 합니다. Panda 예제처럼
 scaling 을 1.2 로 두면 $4 \times 1.2 + 0.5 = 5.3$ 초입니다. 시작점 검사는 계획을 세우는 동안 팔이 움직였을 때 실패합니다. 계획할 때의 자세에서
-0.01 rad 넘게 벗어난 팔에 그 trajectory 를 그대로 보내면 JTC 가 첫 점까지 갑자기 움직이므로, MoveIt 2 가 보내기 전에 중단합니다.
+0.01 rad 넘게 벗어난 팔에 그 trajectory 를 그대로 보내면 JTC 가 현재 상태에서 첫 점까지 짧은 시간에 이어야 하므로, MoveIt 2 가 보내기 전에 중단합니다.
 
 실행이 실패하면 MoveIt 2 의 log 로 원인을 나눕니다.
 
@@ -380,7 +380,7 @@ ros2_control 에는 loop thread 의 지연을 줄이는 설정이 있습니다. 
 
 | 설정 | 기본값 | 하는 일 |
 | --- | --- | --- |
-| `thread_priority` | 50 | loop thread 를 `SCHED_FIFO` 의 이 우선순위(0 ~ 99)로 실행 |
+| `thread_priority` | 50 | loop thread 를 `SCHED_FIFO` 의 이 우선순위(parameter 범위 0 ~ 99)로 실행 |
 | `lock_memory` | real-time kernel 이면 true, 아니면 false | process 의 메모리를 RAM 에 고정해 disk 로 밀려나지 않게 함 |
 | `cpu_affinity` | 없음 | loop thread 를 지정한 CPU core 에서만 실행 |
 
@@ -408,7 +408,7 @@ realtime_tools package 에는 이 규칙을 지키면서 thread 사이에 값을
 - `LockFreeQueue`: 중간 message 를 하나도 잃으면 안 될 때
 - `RealtimePublisher`: loop 안의 값을 loop 를 멈추지 않고 publish 해야 할 때. 별도 thread 가 대신 publish 합니다
 
-JTC 도 action 으로 받은 새 trajectory 를 이런 buffer 에 넣어 두고, loop 는 다음 update 에서 그것을 꺼내 사용합니다.
+JTC 도 action 으로 받은 새 trajectory 를 같은 원리의 `RealtimeBuffer` 에 넣어 두고, loop 는 다음 update 에서 그것을 꺼내 사용합니다.
 
 > **오해** `update_rate` 를 높이면 제어가 더 좋아집니다.
 >

@@ -42,7 +42,7 @@ visual-slam-intro
 주변 지도를 함께 만드는 방법이 Visual SLAM 이고, 카메라에 IMU(가속도와 회전 속도를 재는 센서)를 더해 움직인 거리의 실제 크기까지 맞추는
 방법이 VIO(visual-inertial odometry)입니다. Apple 의 ARKit 문서는 이 위치 추적을 VIO 로 한다고 설명합니다.
 
-공개 라이브러리 ORB-SLAM3 는 논문 Table II 에서 stereo camera 와 IMU 로 드론 dataset EuRoC 의 위치를 sequence 평균 RMS ATE 0.035 m(약 3.5 cm)로
+공개 라이브러리 ORB-SLAM3 는 논문 Table II 에서 stereo camera 와 IMU 로 드론 dataset EuRoC 의 위치를 sequence 평균 RMS ATE 0.035 m(약 3.5 cm, 10 회 실행 중앙값 기준)로
 추정했습니다. RMS ATE 는 추정한 궤적과 정답 궤적의 위치 차이를 제곱해 평균 낸 뒤 제곱근을 씌운 값이라서, 큰 오차일수록 더 크게 반영됩니다.
 
 이제 사진에서 같은 점을 찾아 짝짓는 일부터 함께 해 봅시다.
@@ -60,11 +60,11 @@ ORB-SLAM 은 이 일을 thread(한 프로그램 안에서 동시에 실행되는
 loop closing 은 전에 왔던 곳을 찾아 쌓인 오차를 고칩니다. 세 일의 계산 시간이 서로 다르기 때문에 나눕니다. ORB-SLAM 논문이 NewCollege
 dataset(512 × 382 사진, 20 fps)에서 잰 값은 아래와 같습니다.
 
-| 계산 | 실행 시점 | 걸린 시간(중앙값) |
+| 계산 | 실행 시점 | 걸린 시간 |
 | --- | --- | --- |
-| tracking 전체 | 사진마다 | 30.57 ms |
-| local bundle adjustment | keyframe 마다 | 296.08 ms |
-| loop 보정 | loop 를 찾았을 때 | 0.51 ~ 4.69 s |
+| tracking 전체 | 사진마다 | 30.57 ms(중앙값) |
+| local bundle adjustment | keyframe 마다 | 296.08 ms(중앙값) |
+| loop 보정 | loop 를 찾았을 때 | 0.51 ~ 4.69 s(loop 6 번의 최소 ~ 최대) |
 
 20 fps 카메라에서는 50 ms 마다 사진이 들어오므로 tracking 은 그 안에 끝나지만, local bundle adjustment 는 사진이 여섯 장쯤 지나가는 동안
 계산해야 합니다($296 \div 50 \approx 5.9$). 무거운 계산은 keyframe 에만 하고, 그동안 tracking 은 지난번에 다듬어 둔 지도로 pose 를
@@ -81,7 +81,7 @@ pixel 둘레의 원 위에 있는 16 개 pixel 을 보고, 가운데 pixel 보�
 pixel 이 연속으로 9 개 이상 이어지면 corner 로 봅니다. ORB-SLAM3 코드가 쓰는 OpenCV 의 FAST 기본값이 이 "16 개 중 연속 9 개" 입니다.
 
 $t$ 는 가운데 pixel 과 원 위 pixel 의 밝기 차에 대한 기준입니다. ORB-SLAM3 의 EuRoC 설정은 밝기 0 ~ 255 에서 $t = 20$ 으로 먼저 찾습니다.
-사진을 격자로 나눈 칸(cell)마다 corner 를 5 개 이상 찾는 것이 목표인데, 3 개 이하로만 잡히면 그 칸에서만 $t = 7$ 로 낮춰 다시 찾습니다. 4 개면 그대로 둡니다.
+사진을 격자로 나눈 칸(cell)마다 corner 를 5 개 이상 찾는 것이 목표인데, 하나도 잡히지 않은 칸에서만 $t = 7$ 로 낮춰 다시 찾습니다.
 
 ![ORB feature. 왼쪽은 FAST 의 16 pixel 원 검사이고, 오른쪽은 같은 점(16 bit 중 2 bit 차이)과 다른 점(9 bit 차이)의 descriptor 비교다](figures/vslam-orb.svg)
 
@@ -106,7 +106,7 @@ ORB 논문 초록은 ORB 가 SIFT 보다 100 배쯤(two orders of magnitude) 빠
 
 거리가 가장 가까운 후보만 고르면 어떻게 될까요? 바닥 타일이나 창문처럼 똑같은 무늬가 반복되는 곳에서 엉뚱한 짝이 생깁니다. 이를 막으려고
 가장 가까운 후보의 거리가 두 번째 후보 거리의 일정 비율보다 작을 때만 짝으로 인정합니다. 이 검사가 ratio test 이고, ORB-SLAM3 코드의
-기본 비율은 0.6 입니다.
+생성자 기본값은 0.6 이지만 tracking 에서는 0.7, 초기화에서는 0.9 처럼 단계마다 다른 값을 넘깁니다. 아래 그림과 퀴즈의 0.6 은 예시값입니다.
 
 ![ratio test. 점 A 는 가장 가까운 후보가 20 bit, 두 번째가 60 bit 라 20 이 0.6 × 60 = 36 보다 작아서 짝으로 받는다. 반복 무늬 위의 점 B 는 40 bit 와 45 bit 라 40 이 0.6 × 45 = 27 보다 커서 버린다](figures/vslam-matching.svg)
 
@@ -325,7 +325,7 @@ IMU 는 빠르게 움직일 때 끊기는 tracking 도 이어 줍니다. EuRoC d
 10 개 들어옵니다. 카메라가 빨리 돌아 사진이 번지거나 feature 가 화면 밖으로 나가도 gyroscope 로 그사이 얼마나 돌았는지 알 수 있으므로, map
 point 가 다음 사진의 어디쯤 찍힐지 예측해 그 근처에서 다시 짝을 찾습니다.
 
-ORB-SLAM3 의 visual-inertial 모드는 추적한 map point 가 15 개보다 적어지면 사진으로는 위치를 잃은 상태로 봅니다. 그 뒤 5 초 동안은 IMU 로
+ORB-SLAM3 의 visual-inertial 모드는 IMU 초기화 뒤 추적한 map point 가 15 개보다 적어지면 사진으로는 위치를 잃은 상태로 봅니다. 그 뒤 5 초 동안은 IMU 로
 pose 를 이어 가며 다시 짝을 찾고, 5 초 안에 찾지 못하면 새 지도를 시작합니다.
 
 IMU 측정에는 bias(가만히 놓아도 일정하게 더해지는 치우침)가 섞여 있어서, 그대로 적분하면 오차가 쌓입니다. [Kalman Filter](../kalman-filter/README.md)
@@ -414,7 +414,7 @@ Visual SLAM 은 corner 를 찾아 짝지어야 동작하므로 corner 가 사라
 | 흰 벽, 무늬 없는 바닥 | FAST 가 corner 를 거의 찾지 못해 짝 수가 줄어듭니다 | ORB-SLAM3 는 카메라만 쓸 때 inlier 가 30 개 미만이면 tracking 실패로 봅니다 |
 | 빠른 회전 | 셔터가 열린 동안 상이 옆으로 번져 corner 가 뭉개집니다 | 노출 시간을 10 ms 로 가정하면 90°/s 에서 약 7 pixel 번집니다(아래 계산) |
 | 어두운 곳 | 밝기 차가 FAST 문턱 아래로 떨어집니다 | 밝기 차 40 인 corner 가 30 % 로 어두워지면 $40 \times 0.3 = 12$ 라서 문턱 20 에서는 빠지고 7 에서만 잡힙니다 |
-| 먼 점만 보이는 야외 | 가까운 feature 가 모자라 scale 과 가속도 bias 가 어긋납니다 | ORB-SLAM3 는 TUM-VI 의 긴 야외 sequence 에서 10 ~ 70 m 오차를 보였습니다 |
+| 먼 점만 보이는 야외 | 가까운 feature 가 모자라 scale 과 가속도 bias 가 어긋납니다 | ORB-SLAM3 의 visual-inertial 결과도 TUM-VI 의 일부 긴 야외 sequence 에서는 10 ~ 70 m 수준의 오차였습니다 |
 
 motion blur 의 길이는 셔터가 열린 시간(노출 시간) $t_e$ 동안 카메라가 돈 각도로 정해집니다. 각속도 $\omega$ 로 돌면 사진 가운데의 점은
 $f \times \omega \times t_e$ pixel 만큼 번집니다. EuRoC 카메라의 focal length 는 ORB-SLAM3 설정 파일에 $f_x = 458.654$ pixel 로 적혀 있습니다.

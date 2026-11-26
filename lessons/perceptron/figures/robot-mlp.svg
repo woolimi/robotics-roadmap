@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>legged_gym 의 ANYmal C 평지 보행 policy MLP. 몸 상태와 속도 명령 숫자 48 개를 받아 ELU 를 쓰는 128, 64, 32 unit 의 hidden layer 를 거쳐 관절 12 개의 목표 각도를 0.02 초마다 낸다. 실제 로봇에서는 관절마다 PD controller 가 그 목표를 torque 로 바꾼다</title>
+  <title>legged_gym 의 ANYmal C 평지 보행 policy MLP. 몸 상태와 속도 명령 숫자 48 개를 받아 ELU 를 쓰는 128, 64, 32 unit 의 hidden layer 를 거쳐 관절 12 개의 목표 각도를 0.02 초마다 낸다. 관절마다 PD controller 가 그 목표를 torque 로 바꾼다</title>
   <defs><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker></defs>
   <rect x="1" y="1" width="758" height="338" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <rect x="16" y="56" width="176" height="226" rx="8" fill="#111a2e" stroke="#d6aa62" stroke-width="1.5"/>
@@ -70,7 +70,7 @@
 <text x="590" y="191.0" fill="#e2e8f0" font-size="13" text-anchor="middle">목표 각도</text>
   <line x1="630" y1="169.0" x2="648" y2="169.0" stroke="#7cb4d8" stroke-width="1.8" marker-end="url(#arrow-sky)"/>
   <rect x="652" y="133.0" width="92" height="72" rx="8" fill="#111a2e" stroke="#a99ad6" stroke-width="1.5"/>
-<text x="698" y="161.0" fill="#a99ad6" font-size="15" text-anchor="middle">실물 PD</text>
+<text x="698" y="161.0" fill="#a99ad6" font-size="15" text-anchor="middle">PD</text>
 <text x="698" y="185.0" fill="#e2e8f0" font-size="13" text-anchor="middle">→ torque</text>
 <text x="380.0" y="312" fill="#94a3b8" font-size="13" text-anchor="middle">weight 와 bias: 6,272 + 8,256 + 2,080 + 396 = 17,004 개 · 0.02 초마다(50 Hz) 한 번 계산</text>
 </svg>

@@ -224,7 +224,7 @@ QoS 는 publisher 와 subscriber 가 따로 정하고, 두 설정이 맞을 때�
 
 로봇에서 흔히 생기는 문제는 둘째 줄의 경우입니다. 카메라 driver 는 사진을 sensor data profile(best effort)로 publish 하는데, 새로 만든 node 가 기본
 profile(reliable)로 subscribe 하면 연결이 맺어지지 않습니다. 프로그램은 오류 없이 실행되고 topic 이름도 맞지만, message 가 도착할 때 실행할 함수(callback)가 한 번도 호출되지
-않고 log 에 "requesting incompatible QoS. No messages will be sent to it." 라는 경고 한 줄만 남습니다.
+않고 log 에 경고 한 줄만 남습니다(publisher 쪽 경고에는 "requesting incompatible QoS", subscriber 쪽 경고에는 "offering incompatible QoS" 와 함께 "No messages will be sent to it." 가 들어 있습니다).
 
 `ros2 topic info -v` 로 topic 에 붙은 publisher 와 subscriber 의 QoS 를 하나씩 확인하고, subscriber 를 best effort 로 바꾸면 됩니다.
 best effort subscriber 는 셋째 줄처럼 reliable publisher 와도 연결되므로 센서 topic 을 받는 쪽은 best effort 로 두는 편이 안전합니다.
@@ -441,7 +441,7 @@ ROS 2 Jazzy 기준으로 MCAP 입니다.
 개발자가 쓰는 client library(C++ 은 rclcpp, Python 은 rclpy) 아래에는 공통 C library 인 rcl 이 있고, 그 아래의
 rmw(ROS middleware interface) 층을 거쳐 실제 전달은 **DDS**(Data Distribution Service)가 맡습니다.
 
-DDS 는 군사·우주선·금융 시스템에서도 쓰는 산업 표준 통신 규격으로, 중앙 서버 없이 서로를 찾습니다. 데이터는 UDP(빠진 데이터를 다시 보내지 않는 가벼운 통신 방식) 위로 보내고,
+DDS 는 OMG 가 정한 산업 표준 통신 규격으로, 중앙 서버 없이 서로를 찾습니다. 데이터는 UDP(빠진 데이터를 다시 보내지 않는 가벼운 통신 방식) 위로 보내고,
 다시 보낼지는 QoS 에 따라 DDS 가 정합니다. ROS 2 Jazzy 기준으로 기본 DDS 구현은 eProsima 의 Fast DDS 이고 Cyclone DDS 등으로 바꿀 수 있습니다.
 구현이 다르면 서로 통신된다는 보장이 없어서 한 로봇 안에서는 같은 구현을 씁니다.
 

@@ -50,12 +50,12 @@ MoveIt 2 에서 목표 자세를 정하고 plan 을 누르면 planner 가 장애
 
 두 자세 사이는 joint space 보간이나 Cartesian 보간으로 잇습니다. joint space 보간은 관절 각도를 시작값에서 끝값까지 같은 진행률로 움직이고, Cartesian 보간은 손끝(end effector, 줄여서 eef)을 공간에서 곧은 선으로 움직입니다.
 
-joint space 보간은 관절마다 식 하나로 계산이 끝나고 관절 한계를 확인하기 쉽지만, 손끝은 휘어진 길을 갑니다. 얼마나 휠까요? 위팔과 아래팔이 각각 0.2 m 인 2 관절 팔의 어깨를 원점에 두고, 손끝이 $(0.2, 0.2)$ m 에서 $(0.2, 0)$ m 까지 수직으로 내려가는 경우를 보겠습니다(가로 $x$, 높이 $z$). 두 끝 자세의 관절 각도(가로축에서 잰 어깨 각도와, 위팔 방향에서 잰 팔꿈치의 상대 각도. 팔꿈치가 위로 꺾인 해를 고름)는 $(0°, 90°)$ 와 $(-60°, 120°)$ 이고, 둘을 평균한 $(-30°, 105°)$ 로 FK 를 풀면 손끝은 $x = 0.225$ m 에 있어서, 수직선에서 앞으로 2.5 cm 벗어납니다.
+joint space 보간은 관절마다 식 하나로 계산이 끝나고 관절 한계를 확인하기 쉽지만, 손끝은 휘어진 길을 갑니다. 얼마나 휠까요? 위팔과 아래팔이 각각 0.2 m 인 2 관절 팔의 어깨를 원점에 두고, 손끝이 $(0.2, 0.2)$ m 에서 $(0.2, 0)$ m 까지 수직으로 내려가는 경우를 보겠습니다(가로 $x$, 높이 $z$). 두 끝 자세의 관절 각도(가로축에서 잰 어깨 각도와, 위팔 방향에서 잰 팔꿈치의 상대 각도. 두 해 가운데 팔꿈치 각도가 양수인 해를 고름)는 $(0°, 90°)$ 와 $(-60°, 120°)$ 이고, 둘을 평균한 $(-30°, 105°)$ 로 FK 를 풀면 손끝은 $x = 0.225$ m 에 있어서, 수직선에서 앞으로 2.5 cm 벗어납니다.
 
 Cartesian 보간은 손끝의 곧은 선을 잘게 나누고 나눈 점마다 IK 를 풀어 관절 각도를 구합니다. MoveIt 의 `computeCartesianPath` 는 이 일을 하는 함수이고, 선을 `eef_step`(튜토리얼 값 0.01 m) 간격으로 나눕니다. 위치는 직선 위에서 고르게 나누고 손의 방향은 [Rigid Transforms](../transforms/README.md) 에서 본 slerp 로 보간합니다. 점마다 IK 를 풀기 때문에 아래 문제가 생깁니다.
 
 - 중간 점에 IK 해가 없을 수 있습니다. 팔이 닿지 않거나 관절 한계에 걸리면 `computeCartesianPath` 는 거기서 멈추고, 목표 경로를 어디까지 만들었는지를 0 ~ 1 의 비율로 알려 줍니다
-- 이웃한 두 점의 IK 해가 elbow-up 과 elbow-down 처럼 다른 갈래로 바뀌면 손끝은 조금 움직였는데 관절은 크게 움직입니다. elbow-up 은 팔꿈치가 위로 솟은 자세이고, elbow-down 은 아래로 처진 자세입니다([Inverse Kinematics](../inverse-kinematics/README.md)). MoveIt 은 관절 공간에서 이런 jump 가 있는지 검사합니다
+- 이웃한 두 점의 IK 해가 elbow-up 과 elbow-down 처럼 다른 갈래로 바뀌면 손끝은 조금 움직였는데 관절은 크게 움직입니다. elbow-up 은 팔꿈치가 위로 솟은 자세이고, elbow-down 은 아래로 처진 자세입니다([Inverse Kinematics](../inverse-kinematics/README.md)). MoveIt 은 관절 공간에서 이런 jump 가 있는지 검사하는 기능이 있지만, 요청에 `jump_threshold` 를 0 보다 크게 줘야 켜지고 기본은 꺼져 있습니다
 - 손끝 속도가 일정해도 singularity 에 다가갈수록 관절 속도가 한없이 커집니다
 
 ![Cartesian 직선과 singularity. 위에서 본 팔의 손목이 0.1 m/s 로 곧은 선을 지날 때 joint 1 의 각속도는 선이 축에서 0.1 m 떨어져 있으면 최대 1 rad/s 지만, 0.02 m 떨어져 있으면 최대 5 rad/s 로 FR3 joint 1 의 한계 2.62 rad/s 를 넘는다](figures/tg-cartesian.svg)
@@ -90,7 +90,7 @@ Cartesian 보간은 손끝의 곧은 선을 잘게 나누고 나눈 점마다 IK
 
 관절 하나를 정지 상태에서 각도 $d$ 만큼 옮겨 다시 세우는 가장 빠른 방법은 최대 가속도 $a_{\max}$ 로 속도를 올리고, 최고 속도 $v_{\max}$ 로 가다가, 최대 가속도로 줄여 멈추는 것입니다. 속도를 시간축 위에 그리면 사다리꼴이 되어서 **사다리꼴 속도 profile**(trapezoidal velocity profile)이라고 부릅니다.
 
-각도 그래프는 등속 구간의 직선과 그 양 끝의 포물선으로 이뤄집니다. 가속하는 동안 각도가 시간의 제곱에 비례해 늘기 때문입니다. 그래서 교과서에서는 linear segment with parabolic blends(LSPB)라고도 부릅니다.
+각도 그래프는 등속 구간의 직선과 그 양 끝의 포물선으로 이뤄집니다. 가속하는 동안 각도가 시간의 제곱에 비례해 늘기 때문입니다. 그래서 일부 교과서(Spong 등)에서는 linear segment with parabolic blends(LSPB)라고도 부릅니다.
 
 ![사다리꼴 속도 profile. v_max = 1 rad/s, a_max = 2 rad/s² 인 관절이 2 rad 를 움직이면 0.5 초 가속, 1.5 초 등속, 0.5 초 감속으로 2.5 초가 걸린다. 0.32 rad 만 움직이면 최고 속도에 닿기 전에 감속해야 해서 꼭짓점 0.8 rad/s 의 삼각형이 되고 0.8 초가 걸린다](figures/tg-trapezoid.svg)
 
@@ -343,7 +343,7 @@ MoveIt 2 에서 planner 가 path 를 내면, planning pipeline 의 response adap
 | --- | --- | --- |
 | `path_tolerance` | 0.1 | 원호가 원래 path 에서 벗어날 수 있는 최대 거리(회전 관절은 rad) |
 | `resample_dt` | 0.1 | 결과 trajectory 의 점 사이 시간 간격(s) |
-| `min_angle_change` | 0.001 | 이웃 waypoint 를 한 점으로 합치는 각도 변화의 기준 |
+| `min_angle_change` | 0.001 | 이웃 waypoint 의 각도 변화가 이보다 작으면 같은 waypoint 로 보는 기준 |
 
 `path_tolerance` 가 앞 절의 $\delta$ 라서 결과 trajectory 는 원래 path 에서 조금 벗어날 수 있습니다. 벗어난 자세는 planner 가 충돌 검사를 하지 않은 자세이므로, 좁은 곳에서는 결과를 다시 충돌 검사하는 편이 안전합니다.
 

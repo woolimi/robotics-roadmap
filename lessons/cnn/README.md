@@ -579,11 +579,11 @@ ResNet-18 은 7×7 stride 2 conv, 3×3 stride 2 max pooling 뒤에 3×3 conv 16 
 본 parameter 와 위치 문제가 그대로 생겨서, 사진은 CNN 으로 먼저 줄이고 관절 각도 같은 다른 숫자와 함께 policy 에 넣습니다. 이 CNN 을 image
 encoder 라고 부릅니다.
 
-![ACT 의 image encoder. 카메라 한 대의 480×640×3 사진(숫자 921,600 개)을 ResNet-18 이 전체 stride 32 로 줄여 15×20×512 feature map(153,600 개)을 만들고, 위치 300 곳의 feature 512 개씩을 카메라 4 대 모아 1,200 곳으로 transformer 에 넣는다. 관절 각도 14 개도 함께 넣어 action chunk 를 출력한다](figures/act-encoder.svg)
+![ACT 의 image encoder. 카메라 한 대의 480×640×3 사진(숫자 921,600 개)을 ResNet-18 이 전체 stride 32 로 줄여 15×20×512 feature map(153,600 개)을 만들고, 위치 300 곳의 feature 512 개씩을 카메라 4 대 모아 1,200 곳으로 transformer 에 넣는다. 관절 각도 14 개와 style variable z 도 함께 넣어 action chunk 를 출력한다](figures/act-encoder.svg)
 
 [ACT](../act/README.md) 는 ALOHA 의 카메라 네 대가 보내는 480×640×3 사진을 ResNet-18 로 각각 15×20×512 feature map 으로 바꿉니다. ResNet-18 은
 stride 2 인 층을 다섯 번 지나 가로세로가 $2^5 = 32$ 분의 1 이 되므로 $480 \div 32 = 15$, $640 \div 32 = 20$ 입니다. 이 map 을 위치 300 곳, 곳마다
-숫자 512 개로 펴고, 카메라 네 대를 이으면 1,200 곳이 됩니다. 거기에 관절 각도 14 개를 더해 transformer 에 넣으면 앞으로 $T$ step 동안의 관절
+숫자 512 개로 펴고, 카메라 네 대를 이으면 1,200 곳이 됩니다. 거기에 관절 각도 14 개와 style variable $z$([ACT](../act/README.md) 에서 설명하는 값으로, 실행할 때는 0)를 더해 transformer 에 넣으면 앞으로 $T$ step 동안의 관절
 목표 $T \times 14$ 개를 계산합니다.
 
 | 단계 | 크기 | 숫자 개수 |
@@ -679,7 +679,7 @@ gripper 축이 가로가 되도록 depth image 를 옮기고 돌려 32×32 로 �
 | 시스템 | CNN 입력 | 출력 | 논문의 숫자 |
 | --- | --- | --- | --- |
 | GQ-CNN | 32×32 depth crop + gripper 깊이 $z$ | grasp 성공 확률 | parameter 약 1,800 만 개, 아는 물체 8 개에서 성공률 93%, 계획에 0.8 초 |
-| PointPillars | 64 channel pseudo-image | 3D 상자와 class | scan 하나에 16.2 ms(62 Hz), 그 가운데 2D CNN 과 detection head 가 7.7 ms |
+| PointPillars | 64 channel pseudo-image | 3D 상자와 class | scan 하나에 16.2 ms(62 Hz, TensorRT 로 만든 GPU kernel 을 1080 Ti 에서 잰 값), 그 가운데 2D CNN 과 detection head 가 7.7 ms |
 
 ## 핵심 질문
 

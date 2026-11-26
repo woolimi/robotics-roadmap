@@ -68,7 +68,7 @@
         - '흔들리지만, 여러 step 에 걸쳐 평균하면 전체 gradient 를 따라간다'
       answer: 3
       explanation: |
-        mini-batch gradient 는 데이터 일부의 평균이라 epoch 하나에 걸쳐 평균하면 전체 gradient 가 되고, 같은 시간에 parameter 를 훨씬 자주
+        mini-batch gradient 는 데이터 일부의 평균이라 같은 parameter 에서 epoch 하나에 걸쳐 모아 평균하면 전체 gradient 가 되고, 같은 시간에 parameter 를 훨씬 자주
         고칠 수 있어서 대부분 더 빨리 내려간다. step 하나만 보면 전체 평균에서 조금씩, 때로는 부호까지 엇나가므로 언제나 같지는 않다.
         평균으로는 전체 gradient 를 따라가므로 방향이 아무렇게나 정해지는 것도 아니다. 합이 아니라 평균이라 batch 크기에 비례해 작아지지
         않고, 방향도 step 마다 조금씩 달라진다.

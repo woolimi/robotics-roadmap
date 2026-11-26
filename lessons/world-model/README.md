@@ -603,7 +603,7 @@ DreamGen 은 이 가운데 학습 데이터 생성을 실제 humanoid 로 보였
 frame 에서 그 사이의 action 을 계산하는 **IDM**(inverse dynamics model)으로 action 을 붙이고, 이 영상과 action 으로
 [GR00T](../groot/README.md) N1 policy 를 학습했습니다.
 
-![DreamGen 의 네 단계. 영상 모델 fine-tuning → 새 지시문으로 영상 생성 → IDM 으로 action 추정 → GR00T N1 학습. 이렇게 학습한 policy 는 새 동작 14 개에서 평균 성공률 43.2% 를 냈고, 처음 보는 환경에서는 28.5% 를 냈다. pick-and-place 시연만 학습한 policy 는 새 환경에서 0% 였다](figures/dreamgen-pipeline.svg)
+![DreamGen 의 네 단계. 영상 모델 fine-tuning → 새 지시문으로 영상 생성 → IDM 으로 action 추정 → GR00T N1 학습. 이렇게 학습한 policy 는 시연 때 쓴 환경에서 새 동작 14 개의 평균 성공률이 11.2% 에서 43.2% 로, 처음 보는 환경에서는 0% 에서 28.5% 로 올랐다](figures/dreamgen-pipeline.svg)
 
 pixel 을 그리는 world model 도 물리를 틀리게 그립니다. Cosmos 저자들은 Cosmos 의 모든 model 이 물리 법칙을 지키는 데 어려움을 겪는다고
 밝혔고, frame 을 하나씩 이어 그리는 autoregressive model 에서는 물체가 아래에서 갑자기 나타나는 실패를 보고했습니다. Google DeepMind 도 Genie 3

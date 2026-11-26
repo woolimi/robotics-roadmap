@@ -110,8 +110,8 @@ width 와 mlp_dim 은 언어 모델 Gemma 2B 부분의 값입니다. 30 억은 i
 저자들은 이쪽을 작게 만들어 추론을 빠르게 했습니다.
 
 두 묶음은 attention 에서만 만나므로 width 와 mlp_dim 은 달라도 됩니다. head 는 token 의 vector 를 더 작은 query·key·value 로 바꿔 따로 attention 을 하는 계산 하나로,
-[Transformer](../transformer/README.md) 의 multi-head attention 에서 본 것입니다. attention 은 head 마다 하므로 두 묶음의 head 하나의 길이가 같아야 하고, 논문의
-설정에서 이 길이는 두 묶음 모두 256 입니다. 층 수도 두 묶음이 같은 18 개입니다.
+[Transformer](../transformer/README.md) 의 multi-head attention 에서 본 것입니다. attention 은 head 마다 하므로 두 묶음의 head 하나의 길이가 같아야 합니다. 논문이 적은 값은 Gemma 쪽의 256 이고, 두 묶음이
+attention 에서 만나므로 action expert 도 같은 256 이어야 합니다. 층 수도 논문이 적은 값은 Gemma 쪽 18 이고, 두 묶음이 층마다 attention 으로 만나므로 action expert 도 18 층입니다.
 
 action expert 는 Gemma 와 같은 transformer 구조지만 LLM(large language model)처럼 vocabulary 의 token 마다 확률을 계산하지 않습니다. action
 token 마다 마지막 출력에 행렬 하나를 곱해 action 의 숫자 개수만큼(관절 6 개와 집게인 팔이면 7 개) 숫자를 출력합니다. 이 숫자는 noise 가 섞인
@@ -143,7 +143,7 @@ weight 묶음이 따로여도 action expert 가 사진 내용을 쓸 수 있는 
 | 합 | 1.0 | | 8.0 |
 
 image token 의 key(점수를 매길 때 쓰는 표지)와 value 는 PaliGemma 의 weight 로 만들고, action token 의 query(찾는 기준)는 action expert 의
-weight 로 만듭니다. 두 묶음의 width 는 2048 과 1024 로 다르지만 head 하나의 query·key·value 길이는 모두 256 이라서, 서로 다른 weight 로 만든
+weight 로 만듭니다. 두 묶음의 width 는 2048 과 1024 로 다르지만 head 하나의 query·key·value 길이는 모두 256 이어야 해서, 서로 다른 weight 로 만든
 값끼리도 점수를 매겨 섞을 수 있습니다. 두 묶음은 층마다 attention 으로 만나므로 층 수가 같아야 하고, 이런 층이 18 개라서 action token 은 층을
 하나 지날 때마다 사진과 지시문에서 필요한 내용을 다시 가져옵니다.
 
@@ -464,7 +464,7 @@ Open X-Embodiment(OXE, 여러 기관의 로봇 시연을 한 형식으로 합친
 pretraining 동안에는 action expert 만이 아니라 PaliGemma 의 weight 도 함께 학습합니다.
 
 빨래 개기처럼 데이터를 많이 모은 작업이 학습의 대부분을 차지하지 않도록, 저자들은 작업과 로봇의 조합마다 예시 수 $n$ 대신 $n^{0.43}$ 에 비례하게
-뽑았습니다. 예시가 100 배 많은 조합도 $100^{0.43} \approx 7.3$ 배만 더 자주 뽑힙니다.
+뽑았습니다. 예시가 100 배 많은 조합도 $100^{0.43} \approx 7.2$ 배만 더 자주 뽑힙니다.
 
 복잡한 작업은 pretraining 만으로 부족해서 그 작업의 데이터로 fine-tuning 합니다. 저자들에 따르면 가장 단순한 작업에는 5 시간의 데이터를
 썼고, 가장 복잡한 작업에는 100 시간 이상을 썼습니다. 품질이 높은 fine-tuning 데이터에는 실수가 거의 없어서 그것만으로 학습하면 실수에서 회복하는 법을
@@ -489,7 +489,8 @@ pretraining 동안에는 action expert 만이 아니라 PaliGemma 의 weight 도
 비교한 모델은 네 가지입니다.
 
 - OpenVLA: [RT-2 → OpenVLA](../vla-tokens/README.md) 의 7B VLA 로, action 을 token 으로 출력합니다
-- Octo: OXE 등 여러 로봇의 시연으로 학습해 공개된 9,300 만 parameter 의 policy 입니다. VLM 은 아니고 diffusion 으로 action 을 만듭니다
+- Octo: OXE 등 여러 로봇의 시연으로 학습해 공개된 9,300 만 parameter 의 policy 입니다. π0 논문은 실험에 따라 같은 pretraining 데이터로 다시 학습한 Octo 와
+  공개 checkpoint 를 나눠 썼습니다. VLM 은 아니고 diffusion 으로 action 을 만듭니다
 - π0-small: 저자들이 VLM 의 효과를 보려고 PaliGemma 없이 처음부터 학습한 4 억 7 천만 parameter 모델입니다
 - ACT 와 Diffusion Policy: 해당 작업의 데이터만으로 학습하는 policy 로, [ACT](../act/README.md) 와 [Diffusion Policy](../diffusion-policy/README.md) 에서 다뤘습니다
 
@@ -511,7 +512,7 @@ pretraining 동안에는 action expert 만이 아니라 PaliGemma 의 weight 도
 FAST 논문(2025)의 저자들은 π0 의 action expert 를 빼고, PaliGemma 가 action 을 token 으로 출력하게 하는 π0-FAST 를 만들었습니다.
 [Tokenizer](../tokenizer/README.md) 에서 본 FAST 는 1 초 분량 chunk 를 DCT 로 바꿔 반올림한 뒤 BPE 로 압축하는 방법입니다. 저자들은 이렇게
 얻은 action token 을 VLM vocabulary 에서 가장 드물게 쓰이는 token 자리에 덮어쓰고, 다음 token 을 맞히도록 π0-FAST 를 학습했습니다. 50 Hz 두 팔
-로봇(숫자 14 개)의 1 초 분량을 값마다 token 하나로 바꾸면 700 개인데, FAST 로는 평균 53 개입니다.
+로봇(숫자 14 개)의 1 초 분량을 값마다 token 하나로 바꾸면 700 개인데, FAST 로는 평균 53 개입니다(FAST 논문 표 I 의 T-shirt 개기 dataset 기준).
 
 | | π0 | π0-FAST |
 | --- | --- | --- |
@@ -523,8 +524,9 @@ FAST 논문(2025)의 저자들은 π0 의 action expert 를 빼고, PaliGemma �
 ![π0 와 π0-FAST 의 비교. π0 는 PaliGemma 옆의 action expert 가 flow matching 10 step 으로 action 50 개를 한꺼번에 만들어 RTX 4090 에서 73 ms 가 걸리고, π0-FAST 는 PaliGemma 의 언어 모델이 FAST token 30 ~ 60 개를 하나씩 내서 약 750 ms 가 걸린다. 학습에 든 GPU 시간은 π0-FAST 가 π0 의 약 5 분의 1 이다](figures/fast-vs-flow.svg)
 
 FAST 논문에 따르면 π0-FAST 는 가장 어려운 빨래 개기를 포함해 π0 와 비슷한 점수를 받았습니다. DROID 데이터로 학습해 처음 보는 장소에서 시험했을
-때는 π0 가 지시문을 자주 무시한 반면 π0-FAST 는 지시를 더 잘 따랐습니다. 대신 token 을 하나 출력할 때마다 20 억 parameter 언어 모델 전체를 거쳐야
-해서, 추론에 π0 논문의 73 ms 보다 $750 \div 73 \approx 10$ 배 긴 약 750 ms 가 걸립니다. 저자들은 이동하지 않는 팔로 시험한 작업에서는 이 느린
+때는 π0 가 지시문을 자주 무시한 반면 π0-FAST 는 지시를 더 잘 따랐다고 FAST 논문은 관찰했고, 자세한 분석은 앞으로의 연구로 남겼습니다. 대신 token 을 하나 출력할 때마다 20 억 parameter 언어 모델 전체를 거쳐야
+해서, 추론에 약 750 ms 가 걸립니다. FAST 논문은 π0 를 100 ms 안팎으로 적었고 73 ms 는 π0 논문의 값이라, π0 논문 값과 비교하면
+$750 \div 73 \approx 10$ 배쯤입니다. 저자들은 이동하지 않는 팔로 시험한 작업에서는 이 느린
 추론이 성능을 떨어뜨리지 않았다고 적었습니다. 다만 빠르게 바뀌는 작업에는 추론을 빠르게 하는 연구가 필요하다고도 적었습니다.
 
 Physical Intelligence 가 2025 년에 발표한 π0.5 는 두 방식을 단계별로 나눠 씁니다. pretraining 단계에서는 action 을 FAST token 으로 학습하고,

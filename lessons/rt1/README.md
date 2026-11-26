@@ -31,7 +31,7 @@ rt1-intro
 ```
 
 [Behavior Cloning](../behavior-cloning/README.md) 의 상자 앞 장면에서 시연이 왼쪽 20° 와 오른쪽 20° 로 반반 갈리면, 핸들 각도를 숫자
-하나로 출력하고 MSE 로 학습한 policy 는 두 정답의 평균인 0° 를 출력해서 상자로 곧장 갑니다. 로봇 여러 대와 조작자 여러 명이 1 년 넘게 모은
+하나로 출력하고 MSE 로 학습한 policy 는 두 정답의 평균인 0° 를 출력해서 상자로 곧장 갑니다. 로봇 여러 대로 1 년 넘게 모은
 시연에는 이렇게 갈리는 장면이 훨씬 많습니다. policy 는 action 을 숫자 하나 대신 어떤 형태로 출력해야 갈린 시연을 평균으로 뭉개지 않을까요?
 
 RT-1 은 action 의 범위를 칸(bin) 256 개로 나누고 몇 번 칸인지를 분류 문제로 고릅니다. 갈린 두 정답은 각자의 칸에 확률로 남습니다.
@@ -660,7 +660,7 @@ controller 의 3 차원 위치와 회전 변화는 손끝의 이동·회전으�
 비율입니다.
 
 - 학습한 지시: 학습한 지시 가운데 200 개 넘게 골라, 물체 배치와 로봇 위치를 바꿔 가며 시험했습니다
-- 처음 보는 지시: 학습에서 뺀 지시 21 개로, 동작과 물체는 각각 다른 지시에서 본 적이 있고 그 조합만 처음입니다
+- 처음 보는 지시: 학습에서 뺀 지시 53 개 가운데 시험한 21 개로, 동작과 물체는 각각 다른 지시에서 본 적이 있고 그 조합만 처음입니다
 - 방해 물체: 책상 위에 상관없는 물건을 여럿 더 놓았습니다
 - 처음 보는 배경: 조명과 배경이 다른 새 부엌이나 무늬 있는 식탁보 위에서 시험했습니다
 
@@ -696,7 +696,7 @@ $76 - 52 = 24$ 입니다. RT-1 도 처음 보는 배경에서는 59% 로 네 항
 지시의 25% 를 빼도 데이터가 97% 남는 것은 빠진 지시들의 데이터가 원래 적었기 때문입니다. 데이터를 3% 만 잃은 모델의 일반화 평균은 54% 로,
 데이터를 49% 줄인 모델의 50% 와 비슷하게 떨어졌습니다. 논문은 이를 데이터의 양보다 다양성이 더 중요하다는 근거로 보았습니다.
 
-저자들은 종류가 다른 데이터도 섞어 보았습니다. simulator 에서만 본 물체를 실제 로봇이 다루는 성공률은 simulation 데이터를 섞자 23% 에서
+저자들은 종류가 다른 데이터도 섞어 보았습니다. simulator 에서만 본 물체를 실제 로봇이 다루는 성공률(동작은 실물 시연에 있던 것)은 simulation 데이터를 섞자 23% 에서
 87% 로 올랐습니다. 다른 로봇인 Kuka 가 상자 속 물건을 집은 episode 20 만 9 천 개를 섞자, 비슷한 상자 집기 시험의 성공률도 22% 에서 39% 로
 올랐습니다.
 
@@ -801,6 +801,7 @@ RT-1 은 사진·지시와 action 의 짝을 로봇 시연에서만 배워서, �
 - [RT-1 project page](https://robotics-transformer1.github.io/) — 구조 그림, 데이터 규모, 로봇이 지시를 수행하는 영상
 - 공식 TensorFlow 구현 [google-research/robotics_transformer](https://github.com/google-research/robotics_transformer) — action
   tokenizer 와 TokenLearner(`tokenizers/`), FiLM 층(`film_efficientnet/`)의 짧은 파일
+- Daniel Cer et al., [Universal Sentence Encoder](https://arxiv.org/abs/1803.11175) (2018) — 문장을 숫자 512 개로 바꾸는 모델의 원 논문
 - Ethan Perez et al., [FiLM: Visual Reasoning with a General Conditioning Layer](https://arxiv.org/abs/1709.07871) (2018) — channel
   마다 곱하고 더하는 조건 입력을 제안한 원 논문
 - Michael S. Ryoo et al., [TokenLearner: What Can 8 Learned Tokens Do for Images and Videos?](https://arxiv.org/abs/2106.11297) (2021) —

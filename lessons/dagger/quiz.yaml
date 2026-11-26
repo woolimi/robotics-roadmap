@@ -344,5 +344,5 @@
       answer: 2
       explanation: |
         teleoperation 에서는 로봇 팔(follower)이 leader 팔의 자세를 따라간다. 넘겨받을 때 leader 팔이 다른 자세에 있으면 로봇 팔이 그 자세로
-        급히 움직이므로, leader 팔을 먼저 로봇 팔 자세에 맞춘다. calibration 은 이 단계의 목적이 아니다. 일시정지한 동안에는 frame 을 기록하지
+        급히 움직이고 그 점프가 correction 데이터에 기록되어 policy 가 거친 궤적을 배우므로, leader 팔을 먼저 로봇 팔 자세에 맞춘다. calibration 은 이 단계의 목적이 아니다. 일시정지한 동안에는 frame 을 기록하지
         않으므로 자세를 정답으로 기록하는 단계도 아니다. policy 는 처음 자세로 돌아가지 않고 사람이 넘겨준 자세에서 이어서 움직인다.

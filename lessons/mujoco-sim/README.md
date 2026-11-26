@@ -582,7 +582,7 @@ SO-101 의 physics 는 5 ms 마다(1 초에 200 번) 계산하므로, controller
 
 ![100 ms 동안의 세 주기. physics step 은 5 ms 마다 계산하고 controller 는 20 ms 마다 명령값을 정하며, camera 는 33.3 ms 마다 frame 을 하나 그린다. 명령값 하나는 physics step 4 번 동안 쓰인다](figures/timing.svg)
 
-실제 로봇에서는 명령이 motor 에 닿기까지 시간이 걸리는데, MuJoCo 3.17 부터 actuator 에 `delay` 속성이 있어 정한 시간만큼 지난 명령값을
+실제 로봇에서는 명령이 motor 에 닿기까지 시간이 걸리는데, MuJoCo 3.5 부터 actuator 에 `delay` 속성이 있어 정한 시간만큼 지난 명령값을
 쓰게 할 수 있습니다.
 
 **확인 문제.** physics timestep 이 2 ms 이고 controller 가 100 Hz 로 계산합니다. 명령값 하나가 physics step 몇 번 동안 쓰일까요? `elbow_flex` 의
@@ -616,16 +616,18 @@ $1 \times 0.02 = 0.02$ rad(약 1.1°)를 더 움직여 있고, 지연 없이 학
 줄이는 방법 중 모델 숫자를 실물에 맞추는 쪽부터 봅시다. **system identification** 은 부품 무게를 달고 joint 를 흔들어 마찰과 damping 을 재는 식으로 실물을 측정해 모델 숫자를 고치는 방법입니다. **domain
 randomization** 은 학습 중 episode(처음부터 끝까지 한 번의 시도)를 시작할 때마다 모델 숫자를 정한 범위 안에서 무작위로 다시 뽑아, 그 범위
 어디에서도 통하는 policy 를 배우게 하는 방법입니다. 서론의 Shadow hand 연구는 두 방법을 함께 썼습니다. 실제 손의 움직임에 맞춰 MuJoCo 모델의 joint damping·마찰 손실·actuator gain
-등을 먼저 보정했고, 숫자 대부분은 그 보정값을 중심으로 아래 범위에서 episode 마다 뽑았습니다. 모델에 없는 기어 틈과 명령 지연·noise 도 simulation
+등을 먼저 보정했고, 많은 숫자는 그 보정값을 중심으로 아래 범위에서 episode 마다 뽑았습니다. 모델에 없는 기어 틈과 명령 지연·noise 도 simulation
 에 일부러 넣었습니다.
 
-| 무작위로 바꾼 숫자 (논문 Table 1) | 원래 값에 곱한 배율의 범위 |
+| 무작위로 바꾼 숫자 (논문 Table 1 의 일부) | 원래 값에 곱한 배율의 범위 |
 | --- | --- |
 | 물체 크기 | 0.95 ~ 1.05 |
 | 물체와 로봇 link 의 질량 | 0.5 ~ 1.5 |
 | 면의 마찰 계수 | 0.7 ~ 1.3 |
 | joint damping | 0.3 ~ 3.0 (log 눈금에서 고르게) |
 | actuator 의 P gain | 0.75 ~ 1.5 (log 눈금에서 고르게) |
+
+이 밖에 joint 한계에는 표준편차 0.15 rad, 중력 vector 에는 표준편차 0.4 m/s² 의 Gaussian noise 를 더했습니다.
 
 ![sim-to-real gap 과 줄이는 방법. 모델 숫자의 오차(질량 20% 차이로 집게 끝 4 mm 처짐, μ 1 대 0.6 으로 집기 실패)와 모델에 없는 현상(지연, 기어 틈, noise, 영상)이 gap 을 만든다. system identification 은 모델 숫자를 실물에 맞추고, domain randomization 은 숫자를 범위 안에서 무작위로 뽑는다](figures/sim2real.svg)
 

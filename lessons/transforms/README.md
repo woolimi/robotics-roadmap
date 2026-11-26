@@ -48,7 +48,7 @@ $b$ 로 재면 같은 컵이 $(5 - 3,\ 2 - 1) = (2, 1)$ 에 있습니다.
 
 ![같은 컵을 두 frame 에서 잰 좌표. 교실 구석의 frame a 에서는 (5, 2) 이고, a 의 (3, 1) 에 원점이 있는 로봇의 frame b 에서는 (2, 1) 이다](figures/frames-intro.svg)
 
-그래서 좌표에는 어느 frame 에서 잰 값인지 아래첨자로 적습니다(Tedrake 의 Robotic Manipulation 교재 표기).
+그래서 좌표에는 어느 frame 에서 잰 값인지 아래첨자로 적습니다(Tedrake 의 Robotic Manipulation 교재의 monogram notation 을 단순화한 표기).
 
 | 기호 | 뜻 | 컵의 예 |
 | --- | --- | --- |
@@ -644,7 +644,7 @@ $(0, 0, \sin\frac{\text{yaw}}{2}, \cos\frac{\text{yaw}}{2})$ 를 씁니다. 이 
 | frame | 뜻 |
 | --- | --- |
 | `map` | 지도에 고정된 frame |
-| `odom` | 로봇이 출발한 자리에서 바퀴 odometry 를 이어 붙여 만든 frame |
+| `odom` | 바퀴 odometry 를 이어 붙여 만든, 매끄럽게 이어지지만 시간이 갈수록 어긋나는 frame |
 | `base_link` | 로봇 몸체에 붙은 frame |
 
 바퀴 odometry 는 바퀴가 돈 양으로 로봇이 자기 frame 에서 얼마나 움직였는지를 구해 `odom` → `base_link` 변환을 갱신합니다. 로봇 자신의 frame 에서 잰

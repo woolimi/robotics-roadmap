@@ -227,7 +227,7 @@
       answer: 1
       explanation: |
         pseudo-inverse 는 방향마다 오차를 singular value 로 나눈 만큼 joint 를 돌린다. singularity 근처에서는 singular value 가 0 에 가까워 작은 오차도
-        아주 큰 joint 움직임이 된다. 팔꿈치가 0.001 rad 만 굽은 팔에서는 손끝을 0.01 당기는 데 joint 를 20 rad 넘게 돌리라는 답이 나온다. 정확히 singularity
+        아주 큰 joint 움직임이 된다. 팔꿈치가 0.001 rad 만 굽은 팔에서는 손끝을 0.01 당기는 데 두 joint 를 합쳐 22 rad(‖Δq‖) 돌리라는 답이 나온다. 정확히 singularity
         가 아니면 오류 없이 계산되고, 움직이지 않는 답은 작은 singular value 를 버리는 처리를 했을 때의 결과이며, 해석적 풀이는 이런 큰 값을 내지 않는다.
     - question: |
         singularity 에 대한 설명으로 맞는 것은 무엇인가?
@@ -273,12 +273,12 @@
       choices:
         - '둘 다 목표 쪽으로 계속 다가가서, 반복을 충분히 하면 결국 정확히 닿는다'
         - '둘 다 목표가 닿지 않는 곳임을 먼저 알아채서, 처음 자세에서 움직이지 않는다'
-        - 'pseudo-inverse 는 singularity 근처에서 흔들리고, DLS 는 쭉 편 자세에서 멈춘다'
+        - 'pseudo-inverse 는 singularity 근처에서 흔들리고, DLS 는 λ 가 크면 쭉 편 자세에서 멈춘다'
         - 'DLS 는 벌점 때문에 더 크게 흔들리고, pseudo-inverse 는 가장 가까운 자세에서 멈춘다'
       answer: 2
       explanation: |
         닿지 않는 목표를 쫓으면 팔은 그 방향으로 쭉 펴지는데, 쭉 편 팔은 singularity 다. pseudo-inverse 는 그 근처에서 작은 singular value 로 나눠
-        joint 를 몇 바퀴씩 돌리라는 값을 내고, 남은 거리가 줄었다 늘었다를 되풀이한다. DLS 는 움직임을 줄여 팔을 쭉 편 자세에서 멈추고, 이때 남은 거리가
+        joint 를 몇 바퀴씩 돌리라는 값을 내고, 남은 거리가 줄었다 늘었다를 되풀이한다. DLS 는 λ 가 충분히 클 때(예: 0.5) 움직임을 줄여 팔을 쭉 편 자세에서 멈추고, 이때 남은 거리가
         그 팔이 목표에 가장 가까이 갈 수 있는 거리다. 닿지 않는 목표이므로 어느 방법도 정확히 닿지 못하고, 반복 계산에는 답이 있는지 판단하는 단계가
         없어서 처음 자세에 그대로 멈춰 있지도 않는다.
 

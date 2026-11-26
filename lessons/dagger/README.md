@@ -415,10 +415,10 @@ iteration 1 은 expert 만 운전하니 학습한 policy 없이도 시작할 수
 ![iteration 마다 expert 가 운전대를 잡을 확률 β 의 세 schedule. 1[i = 1] 은 1 다음부터 0 이 되고, 0.5^(i−1) 은 1, 0.5, 0.25 로 절반씩 줄며, 0.85^(i−1) 은 1, 0.85, 0.72 로 천천히 줄어든다](figures/beta-schedule.svg)
 
 그림의 세 번째 schedule 은 HG-DAgger 논문이 비교 대상으로 쓴 DAgger 의 설정입니다. 그 논문은 behavior cloning 으로 초기화한 뒤 $\beta$ 를 0.85
-에서 시작해 한 번 데이터를 모을 때마다(논문의 epoch) 0.85 를 곱했습니다.
+에서 시작해 한 번 데이터를 모을 때마다(논문의 epoch) 0.85 를 곱했습니다. 그림은 behavior cloning 초기화를 iteration 1(β = 1)로 세어 그린 것이라 첫 DAgger epoch 가 0.85 입니다.
 
 DAgger 논문은 parameter 를 정할 필요가 없는 $\mathbb{1}[i = 1]$ 이 실제로 가장 잘 될 때가 많다고 적었습니다. 다만 Mario 가 stage 를 가로질러 가는
-법을 배우는 Super Mario Bros. 실험에서는 $p = 0.5$ 가 평균 이동 거리 3030 으로 $\mathbb{1}[i = 1]$ 의 2980 보다 조금 나았습니다.
+법을 배우는 Super Mario Bros. 실험(20 iteration, stage 당 평균 이동 거리)에서는 $p = 0.5$ 가 3030 으로 $\mathbb{1}[i = 1]$ 의 2980 보다 조금 나았습니다.
 
 저자들은 $\mathbb{1}[i = 1]$ 로는 초기에 Mario 가 장애물 앞에 끼어 같은 자리의 데이터만 많이 모이지만, expert 가 가끔 운전하면 Mario 가
 빠져나와 더 다양한 데이터가 모이기 때문일 수 있다고 봤습니다.
@@ -551,7 +551,7 @@ regret 은 $0.54 - 0.30 = 0.24$ 이고 라운드당 $0.24 \div 3 = 0.08$ 입니�
 iteration 수가 유한해서 생기는 차이는 $O(1)$ 에 들어갑니다.
 
 논문의 Theorem 3.2 는 iteration 수 $N$ 이 $\tilde O(uT)$ 이면 이 상한이 성립한다고 적습니다. $\tilde O(uT)$ 는 $uT$ 에 $\log T$ 처럼 아주
-느리게 커지는 항을 곱한 크기라는 뜻입니다. $\beta_i$ 를 쓰는 경우에는 $\beta_i$ 의 평균이 iteration 이 늘수록 0 으로 가야 같은 보장이 나옵니다.
+느리게 커지는 항을 곱한 크기라는 뜻입니다. 이 정리는 $\beta_i$ 가 $(1-\alpha)^{i-1}$ 처럼 지수로 줄어든다는 전제를 두고, 논문 4 절은 더 일반적으로 $\beta_i$ 의 평균이 iteration 이 늘수록 0 으로 가면 같은 보장이 나온다고 적습니다.
 expert 의 몫이 결국 거의 없어져야 한다는 뜻입니다.
 
 </details>
@@ -599,7 +599,7 @@ expert 의 몫이 결국 거의 없어져야 한다는 뜻입니다.
 핸들로 조작했는데, 핸들을 돌리면 운전을 넘겨받고 버튼을 누르면 policy 에게 다시 넘겼습니다.
 
 논문은 DAgger 에서 데이터를 한 번 모으고 다시 학습하는 단위를 epoch 라고 부릅니다. 세 방법 모두 expert 정답 10,000 개로 behavior cloning 을
-먼저 한 뒤, 정답 2,000 개를 모으는 epoch 를 다섯 번 더 되풀이했습니다. 시험 차량에서 처음 5,000 sample 동안 센 결과는 아래와 같습니다.
+먼저 한 뒤, 정답 2,000 개를 모으는 epoch 를 다섯 번 더 되풀이했습니다(단 HG-DAgger 의 마지막 epoch 는 policy 가 위험 구역을 스스로 피해 label 이 더 적었습니다). 시험 차량에서 처음 5,000 sample 동안 센 결과는 아래와 같습니다.
 
 | 방법 | 충돌 | 도로 이탈 |
 | --- | --- | --- |
@@ -635,7 +635,7 @@ LeRobot 은 이 장비에 HG-DAgger 와 같은 방식을 붙여 `lerobot-rollout
 `pause_resume`, `correction` 으로 세 상태를 오갑니다.
 
 1. AUTONOMOUS: policy 가 follower 팔을 움직입니다
-2. PAUSED: 사람이 곧 실패할 것 같다고 보고 `pause_resume` 을 누르면 follower 팔이 그 자세로 멈추고, 모터가 달린 leader 팔(SO-101 의 leader)이 follower 팔의 자세까지 스스로 움직입니다. 넘겨받는 순간 두 팔의 자세가 다르면 follower 팔이 leader 팔 쪽으로 갑자기 크게 움직이기 때문에 이렇게 자세를 맞춥니다
+2. PAUSED: 사람이 곧 실패할 것 같다고 보고 `pause_resume` 을 누르면 follower 팔이 그 자세로 멈추고, 모터가 달린 leader 팔(SO-101 의 leader)이 follower 팔의 자세까지 스스로 움직입니다. 넘겨받는 순간 두 팔의 자세가 다르면 follower 팔이 leader 팔 쪽으로 갑자기 크게 움직이고 그 점프가 correction 데이터에 그대로 기록되어 policy 가 거친 궤적을 배우기 때문에, 이 설정이 켜져 있고 모터가 달린 leader 일 때 이렇게 자세를 맞춥니다
 3. CORRECTING: PAUSED 에서 `correction` 을 누르면 사람이 leader 팔로 로봇 팔을 좋은 상태로 되돌린(recovery) 뒤 그 자리에서 올바른 동작을 이어 보여 줍니다(correction)
 
 CORRECTING 구간의 frame(한 step 의 관측과 action 기록)에는 `intervention = True` 가 붙습니다. CORRECTING 에서 `correction` 을 다시 누르면 PAUSED 로 돌아가고,
@@ -648,7 +648,7 @@ PAUSED 에서 `pause_resume` 을 누르면 AUTONOMOUS 로 돌아갑니다.
 
 LeRobot 문서는 이 절차의 근거로 2025 년 Hu 등의 RaC(Recovery and Correction)를 듭니다. RaC 는 사람의 개입에 규칙 두 개를 정했습니다.
 
-- 넘겨받으면 먼저 로봇을 policy 에게 익숙한 상태로 되돌리고(recovery), 이어서 하던 하위 작업(예: 셔츠 집기, 옷걸이에 걸기)을 끝까지 해 보입니다(correction)
+- 넘겨받으면 먼저 로봇을 policy 에게 익숙한 상태로 되돌리고(recovery), 이어서 하던 하위 작업(예: 셔츠 깃을 옷걸이에 끼우기)을 끝까지 해 보입니다(correction)
 - 개입이 끝나면 episode 를 바로 끝냅니다. 그대로 이어 가면 뒤 하위 작업의 데이터는 policy 와 사람이 번갈아 만든 상태에서 모입니다. 이 상태는 policy 가 혼자 움직일 때 만나는 상태와 달라 학습에 별 도움이 되지 않습니다
 
 양팔 로봇으로 셔츠를 옷걸이에 거는 과제에서 RaC 는 5 시간의 데이터(시연, recovery, correction)로 전체 성공률이 78.3 % 였습니다. 저자들이

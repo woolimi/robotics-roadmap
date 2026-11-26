@@ -12,7 +12,7 @@
   <line x1="582.0" y1="60.0" x2="608.0" y2="60.0" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#am)"/>
   <rect x="610" y="30" width="260" height="60" rx="8" fill="#111a2e" stroke="#a99ad6" stroke-width="1.5"/>
   <text x="740.0" y="55.0" fill="#a99ad6" font-size="13" text-anchor="middle" font-weight="600">motion planning</text>
-  <text x="740.0" y="75.0" fill="#e2e8f0" font-size="11.5" text-anchor="middle">trajectory (10 초, 0.1 초 간격)</text>
+  <text x="740.0" y="75.0" fill="#e2e8f0" font-size="11.5" text-anchor="middle">trajectory (처음 10 초는 0.1 초 간격)</text>
   <line x1="90.0" y1="330.0" x2="850.0" y2="330.0" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#am)"/>
   <line x1="90.0" y1="330.0" x2="90.0" y2="126.0" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#am)"/>
   <line x1="90.0" y1="330" x2="90.0" y2="335" stroke="#94a3b8"/>

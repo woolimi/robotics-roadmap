@@ -182,7 +182,7 @@ $0 - 0.3 = -0.3$ 입니다.
 > **오해** RL 은 시연이 없어도 무엇이든 배웁니다.
 >
 > **사실** 아무렇게나 움직이는 policy 가 컵을 집어 상자에 넣을 확률은 0 에 가까워서, sparse reward 만으로는 배울 단서가 생기지 않습니다. 그래서 먼저 SFT 로 성공률을 0 보다 확실히 크게 만든 뒤에 RL 을 합니다.
-> πRL(2025 년 10 월)의 저자들에 따르면 가상 환경의 로봇 팔 작업 benchmark 인 LIBERO 의 작업 40 개가 모두 0 보다 큰 성공률에서 출발하려면 SFT 에 시연이 최소 40 개 필요했습니다.
+> πRL(2025 년 10 월)의 저자들에 따르면 가상 환경의 로봇 팔 작업 benchmark 인 LIBERO 의 작업 40 개가 모두 0 보다 큰 성공률에서 출발하려면 SFT 에 시연이 최소 40 개 필요했습니다. 실제로 π0.5 는 40 개로 시작했고 π0 는 58 개 이상을 썼습니다.
 
 **확인 문제.** episode 10 개 가운데 2 개가 성공했습니다. baseline 과 성공·실패 episode 의 advantage 는 각각 얼마일까요?
 
@@ -255,7 +255,7 @@ VLA-RL(2025 년 5 월)의 저자들은 이것을 critic warmup 이라고 불렀�
 실패했으면 큰 음수 $-C$ 를 줍니다. 논문은 $C$ 를 실패한 episode 의 value 가 낮아지도록 정하는 큰 상수라고 적었습니다.
 
 그러면 critic 은 성공까지 남은 step 수에 − 를 붙인 값을 예측합니다. 이 강의의 예에서는 step 하나를 chunk 하나로 세어서, 성공까지 20 chunk 남은
-상태의 value 는 −20 이고 5 chunk 남은 상태의 value 는 −5 입니다. 20 chunk 짜리 작업에서 $C$ 를 100 으로 두면 실패로 끝나는 상태의 value 는 −100 쯤으로
+상태의 value 는 −20 이고 5 chunk 남은 상태의 value 는 −5 입니다. 논문은 학습할 때 이 값을 작업마다 최대 길이로 나눠 −1 ~ 0 사이로 맞춥니다. 20 chunk 짜리 작업에서 $C$ 를 100 으로 두면 실패로 끝나는 상태의 value 는 −100 쯤으로
 어떤 성공보다 낮습니다. 성공률이 이미 높은 작업에서도 더 빨리 끝내는 행동이 더 큰 reward 를 받습니다.
 
 중간 단계에도 점수를 주면 단서가 늘어납니다. RL4VLA 는 맞는 물체를 잡아 쥐고 있으면 reward 0.1 을 주고 제자리에 놓으면 1.0 을 주었습니다.
@@ -308,13 +308,13 @@ token 이 많아지면 확률의 곱이 아주 작아지므로 실제로는 확�
 
 언어 모델 학습에 쓰던 GRPO 도 token VLA 에 그대로 쓸 수 있습니다. GRPO 는 critic 없이, 같은 시작 상황에서 모은 episode 묶음(group)의 평균
 reward 를 baseline 으로 씁니다. 8 번 시도해 3 번 성공했다면 평균이 $3 \div 8 = 0.375$ 라서, 성공한 episode 의 advantage 는 $+0.625$ 이고
-실패한 episode 의 advantage 는 $-0.375$ 입니다.
+실패한 episode 의 advantage 는 $-0.375$ 입니다. 논문은 이 값을 group 의 표준편차로 한 번 더 나누는데, 여기서는 그 단계를 생략했습니다.
 
 - VLA-RL(2025 년 5 월): OpenVLA-7B 를 PPO 로 fine-tuning 해 LIBERO 작업 40 개의 평균 성공률을 76.5% 에서 81.0% 로 올렸습니다
 - RL4VLA(2025 년 5 월): ManiSkill(로봇 팔 simulator)의 물건 옮기기에서 OpenVLA-7B 를 PPO·GRPO·DPO(Direct Preference Optimization, 좋은 궤적과 나쁜 궤적을
   짝지어 좋은 쪽의 확률을 높이는 방법)로 학습해 비교했더니 PPO 가 가장 나았습니다. SFT 와 비교하면
   처음 보는 물체에서는 성공률이 0.453 에서 0.714 로 올랐고, 로봇이 처음 놓인 자세를 바꾼 경우에는 0.339 에서 0.797 로 올랐습니다
-- SimpleVLA-RL(2025 년 9 월): OpenVLA-OFT([RT-2 → OpenVLA](../vla-tokens/README.md) 에서 본, OpenVLA 를 빠르게 개선한 모델)를 0 또는 1 의 reward 와 GRPO 로 학습했습니다. 작업마다 시연을 1 개씩만 써서 SFT 한 모델로
+- SimpleVLA-RL(2025 년 9 월): OpenVLA-OFT([RT-2 → OpenVLA](../vla-tokens/README.md) 에서 본, OpenVLA 를 빠르게 개선한 모델. 원래는 연속값을 출력하지만 이 논문은 action 을 token 으로 출력하도록 고쳐 썼습니다)를 0 또는 1 의 reward 와 GRPO 로 학습했습니다. 작업마다 시연을 1 개씩만 써서 SFT 한 모델로
   시작해, 여러 단계가 이어지는 LIBERO-Long 의 성공률을 17.3% 에서 91.7% 로 올렸습니다
 
 VLA-RL 은 요소를 하나씩 바꿔 LIBERO-Spatial 성공률을 다시 쟀습니다. temperature 는 rollout 을 뽑을 때 token 확률을 얼마나 고르게 펼칠지 정하는 값입니다.
@@ -420,7 +420,7 @@ flow matching VLA 를 RL 로 고치는 연구들은 이 문제를 네 가지 방
 
 - DPPO(2024 년 9 월): VLA 가 아닌 작은 [Diffusion Policy](../diffusion-policy/README.md) 에 PPO 를 적용했습니다. 가상 환경에서 학습한 가구
   다리 조립 policy 를 실물 로봇에 그대로 옮겨 20 번 가운데 16 번 성공했는데, 비교한 Gaussian policy 는 가상 환경에서 88% 였지만 실물에서는
-  한 번도 성공하지 못했습니다
+  한 번도 성공하지 못했습니다. 다만 학습 범위를 제한한 Gaussian 변형은 실물에서 20 번 가운데 10 번 성공했습니다
 - ReinFlow(2025 년 5 월): flow matching policy 의 경로에 학습하는 noise 를 넣어 정확한 likelihood 를 얻고 PPO 로 학습했습니다
 - πRL(2025 년 10 월): 같은 방법을 π0 와 π0.5 에 적용했습니다. 시연을 조금만 써서 SFT 한 π0 의 LIBERO 평균 성공률이 57.6% 에서 97.6% 로
   올랐고, π0.5 는 77.1% 에서 98.3% 로 올랐습니다
@@ -493,7 +493,7 @@ DSRL(Diffusion Steering via Reinforcement Learning, 2025 년 6 월)이 이 방�
 확률 밀도가 곡선의 높이로 바로 나오고, VLA 의 확률은 필요 없습니다. DSRL 의 저자들은 noise policy 를 지난 데이터를 다시 쓰는
 SAC([DQN → SAC](../off-policy/README.md))로 학습해, LIBERO 작업 하나에서 약 1 만 step 의 시도만으로 π0 의 성공률을 약 20% 에서 약 100% 로
 올렸습니다. Franka 팔에서 실행한 π0 로 토스터를 켜는 작업에서는 episode 80 개(약 11,000 step)를 시도한 뒤 20 번 가운데 5 번이던 성공이 18 번으로
-늘었고, 저자들은 이것을 실물에서 π0 를 RL 로 fine-tuning 한 첫 사례라고 적었습니다. 다만 VLA 가 원래
+늘었고, 저자들은 이것을 자신들이 아는 한 실물에서 π0 를 RL 로 fine-tuning 한 첫 사례라고 적었습니다. 다만 VLA 가 원래
 만들 수 있는 행동 안에서만 고르므로 시연에 아예 없던 동작은 어떤 noise 로도 나오지 않습니다.
 
 <details><summary><b>심화: noise policy 로 바뀌는 성공률</b></summary>
@@ -596,7 +596,7 @@ simulation 데이터만으로 SFT 와 RL 을 한 뒤 Piper 팔 두 대에서 그
 올라 RL 의 효과가 실물까지 이어졌지만, 성공률 자체는 여전히 낮았습니다.
 
 실물에서 바로 RL 을 하는 연구는 대개 작업 하나를 적은 시도로 배웁니다. HIL-SERL 로 학습한 policy 는 대부분의 작업에서 1 ~ 2.5 시간 만에
-작업마다 100 번 시험에서 모두 성공했고, 같은 수의 episode 와 개입으로 학습한 HG-DAgger 기준선은 평균 49.7% 였습니다. ConRFT(2025 년 2 월)는
+작업마다 100 번(IKEA 전체 조립만 10 번) 시험에서 모두 성공했고, 같은 수의 episode 와 개입으로 학습한 HG-DAgger 기준선은 평균 49.7% 였습니다. ConRFT(2025 년 2 월)는
 VLA 인 Octo 를 실물 작업 8 개에서 작업마다 15 ~ 90 분씩 RL 로 fine-tuning 해 평균 성공률을 39.4% 에서 96.3% 로 올렸습니다.
 
 **확인 문제.** 실물 로봇에서 episode 하나가 15 초, reset 이 15 초라면 episode 200 개를 모으는 데 몇 분이 걸릴까요?
@@ -652,7 +652,7 @@ RL 은 안 해 본 행동을 시도해야 배우는데, 실물에서는 그 시�
 볼지는 학습 때의 기준으로 정하고, 실행은 기본으로 $\beta = 1$ 로 두었습니다.
 
 결과를 읽을 때는 평가 횟수도 봐야 합니다. 작업마다 episode 20 개로 재면 성공 하나가 $1 \div 20 = 5$%p 라서 10%p 개선은 성공이 두 개 늘어난
-것과 같습니다. HIL-SERL 은 작업마다 100 번 쟀고, ConRFT 와 DSRL 의 실물 실험은 20 번씩 쟀습니다.
+것과 같습니다. HIL-SERL 은 작업마다 100 번(IKEA 전체 조립만 10 번) 쟀고, ConRFT 와 DSRL 의 실물 실험은 20 번씩 쟀습니다.
 
 ## 남은 문제
 

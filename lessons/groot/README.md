@@ -115,7 +115,7 @@ GR-1 은 20 Hz 입니다.
 System 2 와 System 1 이라는 이름은 심리학자 Daniel Kahneman 이 사람의 생각을 천천히 따져 보는 System 2 와 빠르게 반응하는 System 1 로 나눈 데서 왔습니다.
 
 Eagle-2 는 [ViT](../vit/README.md) 계열의 image encoder SigLIP-2 와 작은 언어 모델 SmolLM2 를 이어 인터넷의 사진·글로 학습한 VLM 입니다.
-GR00T N1 은 사진을 $224 \times 224$ 로 줄여 image encoder 에 넣습니다. 공개 설정 파일에 patch 한 변이 14 pixel 로 적혀 있어서
+GR00T N1 은 사진을 $224 \times 224$ 로 줄여 image encoder 에 넣습니다. 공개 구현의 image encoder 설정 파일에 patch 한 변이 14 pixel 로 적혀 있어서
 $224 \div 14 = 16$ 이므로 token 은 $16 \times 16 = 256$ 개가 됩니다([ViT](../vit/README.md)에서 본 patch 로 자르는 계산입니다).
 GR00T N1 은 여기에 이웃한 token 넷을 하나로 합치는 pixel shuffle 을 적용해 사진 한 장을 image token 64 개로 만듭니다.
 π0 의 PaliGemma 는 사진 한 장을 token 256 개로 넘기므로, GR00T N1 은 그것의 4 분의 1 입니다.
@@ -241,8 +241,8 @@ action decoder 가 다시 6 개 또는 14 개의 숫자로 되돌립니다.
 
 위 표의 Linear 는 길이 맞추기를 보이려는 예이고, 공개 구현은 입력 길이를 먼저 같게 맞춥니다. 상태는 64 칸까지, action 은 32 칸까지 0 으로 채운 뒤,
 로봇 번호(embodiment id)마다 따로 둔 MLP weight 묶음 가운데 그 번호의 것으로 계산합니다. 예를 들어 위 표의 14 개짜리 상태는 0 을 50 개 덧붙여 64 칸이 되고,
-그 번호의 weight 와 곱해 token 이 됩니다. loss 는 0 으로 채운 칸을 빼고 잽니다. 논문 부록에 따르면 숫자의 범위도 로봇마다 최솟값과 최댓값으로 맞춥니다
-(min-max normalization).
+그 번호의 weight 와 곱해 token 이 됩니다. loss 는 0 으로 채운 칸을 빼고 잽니다. 공개 구현에는 숫자의 범위를 로봇마다 맞추는 변환이 있고, 최솟값과 최댓값으로 맞추는 방식(min-max
+normalization)도 그 선택지 가운데 하나입니다.
 
 | | π0 | GR00T N1 공개 구현 |
 | --- | --- | --- |
@@ -755,6 +755,7 @@ VLA 를 더 학습하는 방법은 [VLA + RL](../vla-rl/README.md) 에서 다룹
 - NVIDIA, [Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) — 공식 구현. main 의 README 에 나온 N1.7 변화(층 수 32 → 16, 덩어리 길이 40, EgoScale 2 만 시간),
   [n1d6 branch](https://github.com/NVIDIA/Isaac-GR00T/tree/n1d6) 의 README 에 나온 N1.6 변화(N1.5 의 16 층, 4 층 연결부 제거)와 기기별 추론 시간,
   [n1-release](https://github.com/NVIDIA/Isaac-GR00T/tree/n1-release) 의 `flow_matching_action_head.py` 에 있는 로봇별 weight 와 정답 속도 계산
-- NVIDIA, [GR00T-N1-2B 설정 파일](https://huggingface.co/nvidia/GR00T-N1-2B/blob/main/config.json) — diffusion transformer 16 층(`num_layers`), image encoder 의 patch 14 pixel
+- NVIDIA, [GR00T-N1-2B 설정 파일](https://huggingface.co/nvidia/GR00T-N1-2B/blob/main/config.json) — diffusion transformer 16 층(`num_layers`)
+- NVIDIA, [Isaac-GR00T 의 image encoder 설정](https://github.com/NVIDIA/Isaac-GR00T/blob/n1-release/gr00t/model/backbone/eagle2_hg_model/config.json) — patch 14 pixel, 입력 224, pixel shuffle 비율 0.5; 같은 branch 의 `gr00t/data/transform/state_action.py` 에 normalization 방식 선택지
 - Hugging Face, [LeRobot GR00T 문서](https://github.com/huggingface/lerobot/blob/main/docs/source/groot.mdx) — GR00T N1.7 을 `groot` policy 로 불러 SO-101 데이터로 fine-tuning 하는 명령
 - [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Vg3Vtl-9yO8) — 이 강의의 논문을 풀어 설명한 영상

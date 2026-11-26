@@ -309,7 +309,7 @@
   section: transformer-decoder-와-action-head
   variants:
     - question: |
-        ACT 의 Transformer decoder 에는 학습으로 정해지는 고정 query 가 chunk 길이만큼 들어간다. 이 query 들은 어떤 역할을 하는가?
+        ACT 의 Transformer decoder 에는 입력 사진과 무관하게 늘 같은 고정 query 가 chunk 길이만큼 들어간다. 이 query 들은 어떤 역할을 하는가?
       choices:
         - '카메라 사진을 칸으로 나눈 구역을 하나씩 나타내, decoder 에 사진을 넣는 자리다'
         - '앞 step 에서 출력한 action 을 다음 query 로 다시 넣어, chunk 를 한 step 씩 차례로 출력한다'

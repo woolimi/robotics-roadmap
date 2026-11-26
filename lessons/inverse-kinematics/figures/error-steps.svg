@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>step 마다 남은 거리. pseudo-inverse 는 step 3 에 거의 0 이 되고, Jacobian transpose 는 α = 0.5 에서 천천히 줄며, α = 1 에서는 오르내리고 α = 2 에서는 커진다</title>
+  <title>step 마다 남은 거리. pseudo-inverse 는 step 3 에 거의 0 이 되고, Jacobian transpose 는 α = 0.5 에서 천천히 줄며, α = 1 에서는 오르내리고 α = 2 에서는 커졌다 줄었다 하며 처음 값 아래로 내려오지 않는다</title>
   <defs><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="a-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker><marker id="a-white" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/></marker><marker id="a-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
   <rect x="1" y="1" width="638" height="358" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <rect x="60.0" y="46.0" width="400.0" height="260.0" rx="0" fill="#0e1628" stroke="#1e293b" stroke-width="1"/>
@@ -69,7 +69,7 @@
   <text x="516.0" y="130.0" fill="#e2e8f0" font-size="13" text-anchor="start">transpose α = 1</text>
   <line x1="482.0" y1="156.0" x2="508.0" y2="156.0" stroke="#d88b8b" stroke-width="2.4" stroke-dasharray="6 4"/>
   <text x="516.0" y="160.0" fill="#e2e8f0" font-size="13" text-anchor="start">transpose α = 2</text>
-  <text x="482.0" y="210.0" fill="#d88b8b" font-size="12" text-anchor="start">α = 2 는 step 4 에서</text>
-  <text x="482.0" y="228.0" fill="#d88b8b" font-size="12" text-anchor="start">2.6, step 5 에서 3.4</text>
-  <text x="482.0" y="246.0" fill="#d88b8b" font-size="12" text-anchor="start">로 계속 커진다</text>
+  <text x="482.0" y="210.0" fill="#d88b8b" font-size="12" text-anchor="start">α = 2 는 step 4 에서 2.6,</text>
+  <text x="482.0" y="228.0" fill="#d88b8b" font-size="12" text-anchor="start">step 5 에서 3.4 로 커진 뒤</text>
+  <text x="482.0" y="246.0" fill="#d88b8b" font-size="12" text-anchor="start">오르내리며 줄지 않는다</text>
 </svg>

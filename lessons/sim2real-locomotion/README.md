@@ -71,7 +71,7 @@ observation 48 개를 씁니다.
 | 관절 속도 | 12 | 관절 각도가 1초에 변하는 양 |
 | 직전 action | 12 | policy 가 바로 앞 step 에 출력한 값 |
 
-다리 넷에 관절이 셋씩이라 관절은 12 개입니다. 계단 지형용 설정은 몸통 주변 지형 높이 187 개를 더 읽습니다. 실제 로봇에서는 LiDAR(레이저로 거리를 재는
+다리 넷에 관절이 셋씩이라 관절은 12 개입니다. 계단 지형용 설정은 몸통 주변 지형 높이를 더 읽습니다(legged_gym 설정은 187 개, Rudin 등의 논문 본문은 108 개). 실제 로봇에서는 LiDAR(레이저로 거리를 재는
 센서)로 바닥 높이를 재어 만든 높이 지도에서 이 값을 가져옵니다(Rudin 등 2021).
 
 > **오해** simulator 에 있는 마찰 계수를 policy 의 observation 에 넣어 주면 더 잘 걷습니다.
@@ -148,7 +148,7 @@ deviation 의 시작값을 1.0 으로 둡니다.
 
 사람이 원하는 걸음은 조건 하나로 적을 수 없습니다. 명령한 속도로 가야 하고, 몸통이 위아래로 크게 흔들리지 않아야 하며, torque 를 쓸데없이 많이
 쓰지 않아야 합니다. 그래서 보행 reward 는 항목마다 점수를 계산해 weight 를 곱해 더합니다. Rudin 등의 reward 는 아홉 항목의 합인데, legged_gym 의
-기본 weight 는 아래와 같습니다.
+공통 설정(base config)에 적힌 weight 는 아래와 같습니다. 로봇별 설정과 논문 표 2 의 값은 이와 조금 다릅니다.
 
 | 항목 | 계산 | weight |
 | --- | --- | --- |
@@ -349,7 +349,7 @@ MLP(32 unit 층 셋)입니다. 저자들은 데이터의 90% 를 학습에 썼�
 | 이상적인 PD 식 (지연 0, 명령한 torque 가 즉시 나옴) | 3.55 N·m | 5.74 N·m |
 | actuator network | 0.740 N·m | 0.966 N·m |
 
-검증 데이터는 학습에 쓰지 않고 남겨 둔 10% 이고, 시험 데이터는 학습이 끝난 뒤 실제 ANYmal 이 학습한 policy 로 걸을 때 모은 별도의 데이터입니다.
+검증 데이터는 학습에 쓰지 않고 남겨 둔 10% 이고, 시험 데이터는 학습이 끝난 뒤 실제 ANYmal 이 학습한 policy 로 걸을 때 무릎 관절 하나에서 모은 별도의 데이터입니다.
 
 이상적인 PD 식으로 만든 simulation 과, motor 안의 제어 코드에 측정한 parameter 를 넣은 분석 모델로 만든 simulation 에서 학습한 policy 는 둘 다
 실제 ANYmal 에서 한 걸음도 걷지 못하고 넘어졌습니다. actuator network 를 넣은 simulation 에서 학습한 policy 는 실물에서 명령 속도를 따라 걸었고,
@@ -365,7 +365,8 @@ legged_gym 의 LSTM 은 층이 2 개이고 층마다 내부 상태가 8 개입�
 
 PD 식은 같은 입력이면 앞서 어떻게 움직였든 항상 2 N·m 를 출력하지만, LSTM 은 같은 입력에도 바로 앞까지의 움직임에 따라 다른 값을 출력합니다. 예를 들어
 이 관절이 직전 step 에 0.2 rad/s 로 막 움직이기 시작했다면 1.4 N·m, 이미 1.0 rad/s 로 돌고 있었다면 2.6 N·m 를 출력할 수 있습니다. 이 두 값은 차이를 보이려고
-예로 든 값이고 학습된 network 의 실제 출력이 아닙니다. Rudin 등은 A1 을 학습할 때는 이 motor 모델을 빼고 PD gain 과 torque penalty 를 줄였습니다.
+예로 든 값이고 학습된 network 의 실제 출력이 아닙니다. Rudin 등은 A1 을 학습할 때는 이 motor 모델을 빼고 PD gain 과 torque penalty 를 줄였다고 적었습니다. 다만 공개 코드의 A1 torque weight 는
+ANYmal 값보다 큽니다.
 
 > **오해** actuator network 가 실제 로봇의 PD controller 를 대신합니다.
 >
@@ -518,7 +519,7 @@ $-0.16$, 0.2, $-0.14$ 라서 $0.0196 + 0.0256 + 0.04 + 0.0196 = 0.1048$ 입니�
 </details>
 
 legged_gym 의 기본 설정에는 지연을 넣는 항목이 없지만, ANYmal 에서는 actuator network 가 motor 안의 지연까지 함께 근사합니다. Hwangbo 등은 이상적인 PD 식과
-분석 모델로 학습한 policy 가 다리를 심하게 떤 원인으로 여러 지연을 제대로 반영하지 못한 점을 꼽았습니다. actuator network 가 없는 로봇이라면
+분석 모델로 학습한 policy 가 다리를 심하게 떤 원인을 여러 지연을 제대로 반영하지 못한 탓으로 추정했습니다. actuator network 가 없는 로봇이라면
 지연을 따로 넣습니다. Tan 등은 Minitaur 의 observation 을 시각과 함께 쌓아 두었다가 잰 지연만큼 지난 값을 꺼내 policy 의 입력으로 넣었고, 지연 자체도
 0 ~ 40 ms 범위에서 무작위로 바꿨습니다. 지연이 있으면 이미 보냈지만 아직 닿지 않은 action 이 로봇을 움직이는데, observation 에 직전 action 을
 넣어 두면 policy 가 그 action 까지 고려해 다음 action 을 정할 수 있습니다.
@@ -611,7 +612,7 @@ Lee 등(2020)은 지형 위를 걷는 policy 를 처음부터 reinforcement lear
 
 1. teacher policy 는 observation 에 privileged information 을 더해 입력으로 씁니다. 여기에는 각 발 주변 반지름 10 cm 원 위 9 개 점의 지형 높이, 발이
    닿았는지와 닿은 힘, 마찰 계수, 학습 중 몸통을 미는 외력이 들어갑니다. 이 정보로 teacher 는 reinforcement learning 으로 빨리 잘 걷게 됩니다
-2. student policy 는 센서로 얻을 수 있는 observation 의 최근 100 step(2 초) 이력만 입력으로 쓰는 TCN(시간 축으로 convolution 을 하는 network)입니다.
+2. student policy 는 센서로 얻을 수 있는 observation 의 현재 값과 최근 100 step(2 초) 이력을 입력으로 쓰는 TCN(시간 축으로 convolution 을 하는 network)입니다.
    student 는 teacher 의 출력을 정답으로 삼아 supervised learning 으로 따라 배웁니다
 
 ![teacher-student 학습. teacher 는 privileged information 을 받아 reinforcement learning 으로 배우고, student 는 2 초의 센서 이력으로 teacher 의 출력을 따라 배운다](figures/teacher-student.svg)

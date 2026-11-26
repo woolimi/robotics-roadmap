@@ -656,15 +656,15 @@ perceptron 의 step function 을 매끄러운 activation function 으로 바꾼 
 합니다. unit 하나는 perceptron 처럼 입력마다 weight 를 곱해 더하고 bias 를 더한 $z$ 를 activation function 에 넣습니다. 다만 출력이 0 과 1 이 아닌
 실수이고, 숫자를 perceptron 학습 규칙 대신 backpropagation 으로 고칩니다.
 
-![legged_gym 의 ANYmal C 평지 보행 policy MLP. 몸 상태와 속도 명령 숫자 48 개를 받아 ELU 를 쓰는 128, 64, 32 unit 의 hidden layer 를 거쳐 관절 12 개의 목표 각도를 0.02 초마다 낸다. 실제 로봇에서는 관절마다 PD controller 가 그 목표를 torque 로 바꾼다](figures/robot-mlp.svg)
+![legged_gym 의 ANYmal C 평지 보행 policy MLP. 몸 상태와 속도 명령 숫자 48 개를 받아 ELU 를 쓰는 128, 64, 32 unit 의 hidden layer 를 거쳐 관절 12 개의 목표 각도를 0.02 초마다 낸다. 관절마다 PD controller 가 그 목표를 torque 로 바꾼다](figures/robot-mlp.svg)
 
 위 그림은 legged_gym 의 [ANYmal C 평지 설정](https://github.com/leggedrobotics/legged_gym/blob/master/legged_gym/envs/anymal_c/flat/anymal_c_flat_config.py)
-에 적힌 보행 policy 입니다. ANYmal C 는 다리가 네 개이고 관절이 12 개인 로봇이고, legged_gym 은 ETH Zurich 와 NVIDIA 가 공개한 이 로봇의 보행 학습 코드입니다.
+에 적힌 보행 policy 입니다. ANYmal C 는 다리가 네 개이고 관절이 12 개인 로봇이고, legged_gym 은 ETH Zurich 의 Rudin 등이 공개한 이 로봇의 보행 학습 코드입니다.
 
 입력 48 개는 몸통의 선속도 3 개와 각속도 3 개, 몸통 기준 중력 방향 3 개, 따라갈 속도 명령 3 개, 관절 각도 12 개,
 관절 속도 12 개, 직전에 출력한 action 12 개입니다. 이 숫자들이 unit 128, 64, 32 개짜리 hidden layer 를 차례로 거치고, 출력 unit 12 개가 관절 12 개의 목표 각도를 정합니다.
 
-policy 는 0.02 초마다 한 번, 1 초에 50 번 목표 각도를 출력합니다. 논문에 따르면 실제 로봇에서는 관절마다 PD controller 가 목표 각도와 현재 각도의 차이를 보고 motor 가 낼 힘(torque)을 정합니다.
+policy 는 0.02 초마다 한 번, 1 초에 50 번 목표 각도를 출력합니다. 논문에 따르면 action 은 목표 관절 각도이고, 관절마다 PD controller 가 목표 각도와 현재 각도의 차이를 보고 motor 가 낼 힘(torque)을 정합니다(ANYmal 의 simulation 에서는 PD 대신 actuator network 가 같은 역할을 합니다).
 
 | 층 | weight 수 + bias 수 | 합 |
 | --- | --- | --- |
@@ -782,7 +782,7 @@ unit 을 여러 층 쌓았으며, backpropagation 으로 학습한다는 것입�
 - Michael Nielsen, [Neural Networks and Deep Learning — Chapter 1](http://neuralnetworksanddeeplearning.com/chap1.html) — perceptron 으로
   NAND 를 만드는 예부터 sigmoid neuron 으로 넘어가는 이유까지
 - Rudin et al., [Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://arxiv.org/abs/2109.11978) (2021) —
-  ANYmal 보행 policy 를 GPU 하나에서 학습한 논문. 3.2 절은 policy 의 입력과 action, 실제 로봇의 PD controller 를 설명한 부분
+  ANYmal 보행 policy 를 GPU 하나에서 학습한 논문. 3.2 절은 policy 의 입력과 action 이 목표 관절 위치이고 PD controller 가 torque 를 만든다는 설명
 - [legged_gym](https://github.com/leggedrobotics/legged_gym) — 위 논문의 코드. 설정 파일의 `actor_hidden_dims` 와 `activation` 이 policy
   MLP 의 층 크기와 activation function
 - [Wikipedia — Perceptron](https://en.wikipedia.org/wiki/Perceptron) — Mark I perceptron 하드웨어, Minsky 와 Papert 의 책이 남긴 영향, 수렴

@@ -39,7 +39,7 @@ GPT-2 의 규칙으로 바꾸면 영어 "Pick up the red cup." 은 숫자 6 개�
 왜 숫자가 세 배나 필요할까요?
 
 문장을 숫자로 바꾸는 규칙은 학습 text 에서 자주 붙어 나오는 조각 쌍을 하나씩 합쳐 가며 만드는데, 이 방법이 BPE(byte pair encoding)입니다.
-GPT-2 가 쓰는 조각 50,257 개 가운데 50,000 개가 이렇게 만들어졌고, 학습 text 가 대부분 영어였던 만큼 영어 조각이 많이 생겼습니다. 같은
+GPT-2 가 쓰는 조각 50,257 개 가운데 50,000 개가 이렇게 만들어졌고, 학습 text 에서 영어가 아닌 페이지를 걸러 냈던 만큼(논문 3.7 절) 영어 조각이 많이 생겼습니다. 같은
 방법을 로봇 행동에도 써서, FAST 논문의 FAST tokenizer 는 두 팔 로봇이 1 초 동안 보내는 행동 숫자 700 개를 평균 53 개로 줄였습니다.
 
 ## 숫자 열로 바꾼 text
@@ -453,7 +453,7 @@ vocabulary 를 키우면 sequence 는 짧아지지만 embedding 표와 점수 �
 
 "빨간 컵을 집어." 는 글자 수가 영어 문장의 절반도 안 되지만 한글 한 글자가 3 byte 라서 byte 수는 21 대 20 으로 비슷합니다. 그런데 GPT-2 에서 token 은 18 대 6 입니다.
 
-GPT-2 의 학습 text 는 대부분 영어라서 merge 50,000 개 가운데 한국어 byte 쌍을 합친 merge 가 적고, 그래서 한국어 byte 는 대부분 합쳐지지 못한 채 byte 하나가 token 하나로 남습니다.
+GPT-2 의 학습 text 는 영어가 아닌 페이지를 걸러 낸 것이라(논문 3.7 절) merge 50,000 개 가운데 한국어 byte 쌍을 합친 merge 가 적었을 것이고, 실제로 한국어 byte 는 대부분 합쳐지지 못한 채 byte 하나가 token 하나로 남습니다.
 
 vocabulary 가 크고 한국어를 더 많이 넣어 학습한 tokenizer 는 한국어 쌍을 merge 로 더 많이 배우므로, "고양이가 모자를 썼다." 의 token 이 26 → 13 → 9 로 줄어듭니다. 영어 문장은 세 tokenizer 모두 6 개인데, 이미 단어와 마침표가 하나씩 token 이 되어 있기 때문입니다.
 
@@ -493,7 +493,7 @@ token 이 많으면 같은 지시를 처리하는 데 계산이 더 들고, cont
 
 그래서 움직임 값의 범위를 구간(**bin**)으로 나누고, bin 번호마다 vocabulary 의 token 하나를 짝지어 둡니다. 예를 들어 0 ~ 8 cm 를 1 cm 씩 8 개 bin(bin 0 ~ bin 7)으로 나누면 3.4 cm 는 3 이상 4 미만이라 bin 3 입니다. 모델이 bin 3 에 짝지은 token 을 출력하면 그 bin 의 가운데 값인 3.5 cm 로 되돌려 로봇에 보냅니다.
 
-로봇은 일정한 간격(step)마다 행동을 보내고, 아래 표의 행동 숫자는 한 step 에 보내는 숫자의 개수입니다. 표의 모델들은 값 하나의 범위를 256 개 bin 으로 나눕니다.
+로봇은 일정한 간격(step)마다 행동을 보내고, 아래 표의 행동 숫자는 한 step 에 보내는 숫자의 개수입니다. 표의 모델들은 종료 신호나 모드 같은 discrete 값을 뺀 나머지 값 하나의 범위를 256 개 bin 으로 나눕니다.
 
 | 모델 | 행동 숫자 | bin | bin 번호를 나타내는 방법 |
 | --- | --- | --- | --- |
@@ -670,7 +670,8 @@ tokenizer 는 text 를 id 열로 바꾸고 되돌릴 뿐이라서 id 번호 자�
 - Rico Sennrich 외, [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909) (2016) — BPE 로
   subword vocabulary 를 만드는 과정과 짧은 Python 구현이 있는 3.2절
 - Alec Radford 외, [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019) —
-  byte 단위 BPE 와 "dog." "dog!" 예를 든 pre-tokenization 을 설명하는 2.2절 Input Representation
+  byte 단위 BPE 와 "dog." "dog!" 예를 든 pre-tokenization 을 설명하는 2.2절 Input Representation, 영어가 아닌 페이지를 걸러 냈다는 3.7절
+- Anthony Brohan 외, [RT-1: Robotics Transformer for Real-World Control at Scale](https://arxiv.org/abs/2212.06817) (2022) — 행동 11 차원(팔 7, base 3, 모드 1)과 256 bin
 - Hugging Face LLM Course, [Byte-Pair Encoding tokenization](https://huggingface.co/learn/llm-course/chapter6/5) — 심화의 hug·pug corpus
   로 쌍을 세고 합치는 과정을 따라가는 예제
 - [tiktokenizer](https://tiktokenizer.vercel.app/) — text 를 넣으면 GPT 계열 tokenizer 가 자른 token 경계와 id 를 보여 주는 웹 도구,

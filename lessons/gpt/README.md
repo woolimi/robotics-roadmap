@@ -219,7 +219,7 @@ token embedding 과 $\mathbf{h}$ 의 dot product 를 그 token 의 logit 으로 
 | 던져 | $[-0.5, 0]$ | $2 \times (-0.5) + 1 \times 0$ | $-1.0$ |
 
 이 logit 이 앞에서 softmax 한 $[2.0, 1.0, 0.5, -1.0]$ 입니다. 입력의 embedding 표와 출력의 행렬을 같은 숫자로 묶어 쓰는 이 방법을 weight tying
-이라고 하고, 2016 년 Press 와 Wolf 가 제안했습니다.
+이라고 하고, 2016 년 Press 와 Wolf 가 제안했습니다. GPT-2 논문에는 이 말이 없고, OpenAI 의 공개 구현이 입력 표 `wte` 를 출력에 다시 씁니다.
 
 ![weight tying 의 계산 예. 마지막 vector h = [2, 1] 을 token embedding 표의 네 행과 dot product 해 logits 2.0, 1.0, 0.5, −1.0 을 얻고, softmax 로 확률 0.609, 0.224, 0.136, 0.030 을 만든다](figures/weight-tying.svg)
 
@@ -645,8 +645,8 @@ Kaplan 등이 쓴 데이터는 OpenWebText 와 달라서, 이 계산에는 loss 
 위 그림은 가로축을 log 눈금(같은 간격이 같은 배수)으로 그려서, 거듭제곱 꼴의 관계가 곧은 선에 가깝게 보입니다.
 
 RT-2 와 OpenVLA 는 바탕 모델이 GPT-2 와 같은 language model 이라서, 모델의 크기와 미리 학습한 데이터가 로봇의 성공률도 바꾸는지 볼 수 있습니다. 아래 숫자는 거듭제곱 관계를 잰 것이 아니라, 같은 크기에서 미리 학습한 데이터의 유무를, 그리고 같은 데이터에서 크기를 바꿔 본 것입니다. RT-2 논문에서 처음 보는 물체·배경·환경으로 잰 평균 성공률은 5B
-구조를 처음부터 로봇 데이터로만 학습하면 9% 였습니다. 인터넷 데이터로 미리 학습한 5B 모델을 이어서 학습하면 44% 였고, 같은 방법으로 55B 모델을
-학습하면 63% 였습니다.
+구조를 처음부터 로봇 데이터로만 학습하면 9% 였습니다. 인터넷 데이터로 미리 학습한 5B 모델을 인터넷 데이터와 로봇 데이터를 섞어 이어서 학습(co-fine-tuning)하면 44% 였고, 같은 방법으로 55B 모델을
+학습하면 63% 였습니다(로봇 데이터로만 이어서 학습하면 5B 는 42%, 55B 는 52%).
 
 <details><summary><b>심화: Kaplan 의 식</b></summary>
 
@@ -657,7 +657,7 @@ L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad \alpha_N \approx 0.076, \qu
 $$
 
 $N$ 을 $k$ 배로 키우면 $L$ 은 $k^{-\alpha_N}$ 배가 됩니다. $k = 2$ 면 $2^{-0.076} = 0.949$ 이고, $k = 10$ 이면 $10^{-0.076} = 0.839$ 입니다. 논문에
-따르면 $N_c$ 의 값은 vocabulary 와 tokenizer 에 따라 달라서 그 자체로는 뜻이 없습니다. 데이터 양 $D$ 와 계산량 $C$ 로도 같은 꼴의 식이 성립했고,
+따르면 $N_c$ 의 값은 vocabulary 와 tokenizer 에 따라 달라서 그 자체로는 뜻이 없습니다. 데이터 양 $D$(early stopping 을 쓴 큰 모델 기준)와 최적으로 배분한 계산량 $C_{\min}$ 으로도 같은 꼴의 식이 성립했고,
 지수는 각각 0.095 와 0.050 이었습니다.
 
 </details>
@@ -784,11 +784,14 @@ language model 에 image encoder 와 action token 을 더해 만든 VLA 의 구�
   GPT-1 논문. 4.1절의 학습하는 position embedding, GELU, warmup 2,000 step, cosine schedule
 - Ofir Press, Lior Wolf, [Using the Output Embedding to Improve Language Models](https://arxiv.org/abs/1608.05859) — 입력 embedding 과 출력 행렬을
   묶는 weight tying 을 제안한 논문
+- OpenAI [gpt-2 공개 구현](https://github.com/openai/gpt-2/blob/master/src/model.py) — 입력 embedding `wte` 를 출력 logit 계산에 다시 쓰는 weight tying
+- Ilya Loshchilov, Frank Hutter, [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) — Adam 에서 L2 regularization 과
+  weight decay 가 다르다는 점과 AdamW
 - Dan Hendrycks, Kevin Gimpel, [Gaussian Error Linear Units (GELUs)](https://arxiv.org/abs/1606.08415) — GELU 의 정의와 ReLU 와의 비교
 - Jared Kaplan 등, [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) — 1.2절(parameter 수·데이터 양·계산량에 따른
   loss 의 거듭제곱 식), 2.1절(model size 의 정의), 3.2절(embedding parameter 를 뺀 수와 loss 의 관계)
 - Anthony Brohan 등, [RT-2](https://arxiv.org/abs/2307.15818) — 3.2절(행동을 token 으로 바꾸는 방법과 가장 덜 쓰이는 token 256 개), 3.3절(실행 주기),
-  표 6(모델 크기와 학습 방법에 따른 성공률)
+  표 8(모델 크기와 학습 방법에 따른 성공률)
 - Moo Jin Kim 등, [OpenVLA](https://arxiv.org/abs/2406.09246) — 3.2절(Llama tokenizer 의 token 256 개를 대신 쓰는 방법), 3.4 ~ 3.5절(학습
   epoch·learning rate·메모리·실행 주기), 5.4절(8-bit·4-bit quantization 실험)
 - [karpathy/nanoGPT](https://github.com/karpathy/nanoGPT) — README 의 Tiny Shakespeare 결과(validation loss 1.4697)와 GPT-2 네 모델의 OpenWebText loss 표

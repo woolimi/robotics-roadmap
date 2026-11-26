@@ -78,7 +78,7 @@ SLAM package 인 Cartographer 의 논문은 이 방식이 particle 마다 전체
 | --- | --- | --- | --- |
 | 0.5° | 0.09 m | 0.17 m | 0.44 m |
 | 1° | 0.17 m | 0.35 m | 0.87 m |
-| 2° | 0.35 m | 0.70 m | 1.75 m |
+| 2° | 0.35 m | 0.70 m | 1.74 m |
 
 50 m 를 달린 뒤 0.5° 방향 오차가 만드는 0.44 m 는 같은 거리에서 바퀴 지름 1% 오차가 만드는 0.5 m 와 비슷한 크기이고, 방향 오차가 1° 만 되어도 이를 넘어섭니다.
 
@@ -194,8 +194,8 @@ $$
 
 $l_0$ 는 측정 전의 log-odds 인데, 처음 확률을 0.5 로 두면 $l_0 = 0$ 이라 마지막 항이 사라집니다. 가운데 항 $p(m \mid z_t)$ 가 "빛이 반사되면 0.7,
 통과하면 0.4" 처럼 측정 하나만 보고 칸의 상태를 거꾸로 추정한 값이고, 이 값을 정하는 모델을 inverse sensor model 이라고 합니다. Cartographer 논문은
-같은 계산을 odds $p / (1 - p)$ 의 곱으로 적고, 확률이 0 이나 1 에 너무 가까워져 다시 바뀌지 않는 일을 막으려고 결과를 정해 둔 최솟값과 최댓값
-사이로 자릅니다(clamp).
+같은 계산을 odds $p / (1 - p)$ 의 곱으로 적고, 결과를 정해 둔 최솟값과 최댓값
+사이로 자릅니다(clamp, 구현에서는 0.1 과 0.9).
 
 </details>
 
@@ -228,14 +228,14 @@ Olson 은 2009 년 논문에서 이런 확률 기반 방식이 계산은 더 들
 `correlation_search_space_dimension` 으로 정하고, 각도 범위 ±20° 는 `coarse_search_angle_offset`(0.349 rad)으로 정합니다. 범위를 넓히면
 odometry 가 더 많이 틀려도 답을 찾지만 위치 후보 수가 범위의 제곱으로 늡니다.
 
-Cartographer 는 매 scan 을 최근 scan 90 개로 만든 작은 지도 조각(submap)에 맞춥니다. 이 맞추기는 ICP 처럼 출발점 근처의 local minimum 을
+Cartographer 는 매 scan 을 최근 scan 으로 만드는 작은 지도 조각(submap, scan 90 개가 쌓일 때까지 키움)에 맞춥니다. 이 맞추기는 ICP 처럼 출발점 근처의 local minimum 을
 찾기 때문에 좋은 출발점이 필요해서, 논문은 IMU 로 scan 사이의 회전을 미리 추정해 출발점으로 씁니다.
 
 loop closure 를 찾을 때는 출발점이 크게 틀려 있을 수 있어서 ±7 m, ±30° 의 넓은 범위를 모두 시험합니다. 각도 간격은 가장 먼 점이 한 칸(5 cm)
 넘게 움직이지 않을 만큼으로 정해서, 30 m 를 보는 LiDAR 면 $0.05 \div 30 \approx 0.0017$ rad(약 0.1°)입니다. 이 간격으로 모두 시험하면 위치는 $x$, $y$ 각각 14 m ÷ 5 cm + 1 = 281 가지, 각도는 60° = 1.047 rad 를 0.00167 rad 로 나눈 약 630 가지라서 후보가
 $281 \times 281 \times$ 약 630 으로 5 천만 개에 가깝습니다.
 
-5 천만 개를 하나씩 점수 매기면 느려서 논문은 branch-and-bound 를 씁니다. 낮은 해상도의 지도에서 후보 묶음의 점수 상한을 먼저 구해, 상한이
+5 천만 개를 하나씩 점수 매기면 느려서 논문은 branch-and-bound 를 씁니다. 최댓값을 미리 계산해 둔 낮은 해상도 격자에서 후보 묶음의 점수 상한을 먼저 구해, 상한이
 지금까지의 최고점보다 낮은 묶음은 통째로 건너뛰는 방법으로, 이 계산을 실시간으로 할 수 있게 했습니다.
 
 scan matching 으로 원리적으로 풀 수 없는 곳도 있습니다. 양쪽 벽이 곧고 나란한 긴 복도에서는 scan 을 복도 방향으로 얼마나 밀어도 벽이 똑같이
@@ -337,18 +337,18 @@ $\mathbf{x}_j \ominus \mathbf{x}_i$ 는 지금 자세들로 계산한 $i$ 에서
 $\sum (x_j - x_i - z_{ij})^2 / \sigma_{ij}^2$ 이 됩니다. 고리 하나에서 이 합을 가장 작게 하면 어긋남이 각 edge 의 $\sigma^2$ 에 비례해 나뉩니다.
 
 2D 에서는 $\ominus$ 에 회전이 들어가 곡선이므로, 지금 추정 근처에서 직선으로 근사(선형화)해 풀고 다시 근사하기를 되풀이합니다(Gauss-Newton).
-edge 가 대부분 이웃 node 끼리만 이어서 근사한 식의 행렬은 거의 0 으로 차 있는데, 이 sparse 한 구조 덕분에 node 가 만 개를 넘어도 1 초 안에
-풀립니다. `slam_toolbox` 가 Ceres 에서 sparse 구조에 맞는 방식(`SPARSE_NORMAL_CHOLESKY`)을 쓰는 것도 이 때문입니다. 자세한 유도는 Grisetti
+edge 가 대부분 이웃 node 끼리만 이어서 근사한 식의 행렬은 거의 0 으로 차 있는데, 행렬이 sparse 하면 푸는 비용이 줄어듭니다. Cartographer 논문의 실험(Xeon E5-1650 3.2 GHz)에서는 node 가 만 개를 넘는 graph 의 최적화 한 번이
+약 0.3 초였습니다. `slam_toolbox` 가 Ceres 에서 sparse 구조에 맞는 방식(`SPARSE_NORMAL_CHOLESKY`)을 쓰는 것도 이 때문입니다. 자세한 유도는 Grisetti
 등의 graph-based SLAM tutorial 에 있습니다.
 
 Cartographer 논문의 Deutsches Museum 실험에서는 1,913 초 동안 2,253 m 를 걸으며 모은 데이터로 node 11,456 개, edge 35,300 개의 pose graph 를
 만들었습니다. 최적화는 node 가 몇 개 추가될 때마다 다시 했고, 한 번에 3 회쯤 반복하는 데 0.3 초가 걸렸습니다.
 
-전체 처리에는 CPU 시간 1,018 초가 들었고 실제 시간은 360 초였습니다. 논문의 CPU 시간은 loop closure 의 scan matching 에 쓴 background thread 를
-최대 4 개까지 합친 값이라 실제 시간보다 큽니다.
+전체 처리에는 CPU 시간 1,018 초가 들었고 실제 시간은 360 초였습니다. 논문의 CPU 시간은 loop closure 의 scan matching 에 background thread 를
+최대 4 개까지 쓴 여러 thread 의 시간을 합친 값이라 실제 시간보다 큽니다.
 
 node 간격은 Cartographer 와 `slam_toolbox` 가 다릅니다. Cartographer 의 기본 `motion_filter` 는 0.2 m 이상 움직이거나 1° 이상 돌았을 때 scan 을
-넣으므로 2,253 ÷ 0.2 ≈ 11,300 이 node 수와 비슷하고, `slam_toolbox` 의 0.5 m 간격이면 같은 거리에서 node 가 더 적습니다.
+넣으므로, 논문의 설정이 기본값과 같았다면 2,253 ÷ 0.2 ≈ 11,300 으로 node 수와 비슷하고, `slam_toolbox` 의 0.5 m 간격이면 같은 거리에서 node 가 더 적습니다.
 
 </details>
 
@@ -359,8 +359,8 @@ ROS 2 에서 쓸 수 있는 2D LiDAR SLAM package 로 `slam_toolbox` 와 Cartogr
 
 | 항목 | `slam_toolbox` | Cartographer |
 | --- | --- | --- |
-| 출발 | SRI 의 오픈소스 SLAM library 인 Open Karto 에서 시작, 2021 년 논문 | Google 이 2016 년 논문과 함께 공개 |
-| 매 scan 의 scan matching | correlative (거친 탐색 → 고운 탐색) | 최근 scan 90 개로 만든 submap 에 국소 최적화 |
+| 출발 | SRI 의 오픈소스 SLAM library 인 Open Karto 에서 시작, 2021 년 논문 | Google 의 2016 년 논문 |
+| 매 scan 의 scan matching | correlative (거친 탐색 → 고운 탐색) | 최근 scan 으로 키우는 submap(최대 90 개)에 국소 최적화 |
 | loop closure 탐색 | correlative, 3 m 안의 예전 node | branch-and-bound, ±7 m · ±30° |
 | 칸 갱신 | 반사 비율이 0.1 을 넘으면 차 있음 | odds 곱 (반사 0.55, 통과 0.49) |
 | 저장해서 이어 그리기 | pose graph 와 raw scan 을 통째로 저장 | 처리한 submap 저장 |

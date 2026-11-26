@@ -279,12 +279,12 @@ $e(t) \approx e(0)\exp(-kt)$ 로 줄어든다고 보였습니다(식 (7)). $\exp
 됩니다. 오차가 크면 $ke/v$ 가 커져 $\arctan$ 이 90° 에 가까워지고, 앞바퀴가 경로를 향해 거의 똑바로 꺾입니다. 논문은 이때 수렴이 지수보다 느린 선형(속도 $v$)이 되지만
 어느 오차에서든 0 으로 수렴한다고 증명했습니다.
 
-Stanley 의 steering controller 는 이 식을 1초에 20 번 계산했고, 실제 차에 맞춰 항을 더 붙였습니다(식 (9)). 하나는 steering column(핸들과 앞바퀴를 잇는 축)의 관성 때문에
+Stanley 의 steering controller 는 이 식을 1초에 20 번 계산했고, 실제 차에 맞춰 항을 더 붙였습니다(식 (9)). 그 가운데 둘을 보면, 하나는 steering column(핸들과 앞바퀴를 잇는 축)의 관성 때문에
 명령한 각도를 바로 따라가지 못하는 지연을 줄이는 damping 항입니다. 관성은 물체가 지금 상태를 유지하려는 성질이라서 무거운 축은 명령이 바뀌어도 늦게 따라오고,
 이 항은 직전 주기 이후 측정한 핸들 각도의 변화량에 gain 을 곱해 명령에 더합니다.
 
 다른 하나는 yaw 보정입니다. yaw 는 위에서 본 차의 방향이고, 커브에서는 타이어가 옆으로 미끄러지는 만큼 차가 안쪽을 향해야 합니다. 그래서 커브에서 차가 미끄러지지 않고 돌 때 향해야 할 방향(목표 yaw, 경로 곡률과 속도로 계산)을
-$\theta_e$ 에서 빼 줍니다. 정확한 식은 논문의 식 (9)에 있습니다. 이 보정은 앞에서 본 곡률 feedforward 와 같은 역할을 합니다.
+$\theta_e$ 에서 빼 줍니다. 정확한 식은 논문의 식 (9)에 있고, 저속에서 gain 을 완화하는 항과 yaw rate damping 항도 함께 들어 있습니다. 이 보정은 앞에서 본 곡률 feedforward 와 비슷하게 곡선에서 필요한 방향을 미리 주는 항입니다.
 
 Snider(2009)의 비교에서 Stanley 는 대부분 pure pursuit 보다 잘 따라갔지만, 큰 오차와 매끄럽지 않은 경로에는 pure pursuit 만큼 강건하지 않았고
 lane change 코스에서는 $k$ 를 낮게 잡은 값만 쓸 만했습니다. 보고서는 그 이유를 적지 않았고, 위의 증명은 이상적인 kinematic model 에서의 결과이므로
@@ -383,7 +383,7 @@ DWB 는 Fox, Burgard, Thrun 이 1997 년에 발표한 **dynamic window approach*
 
 ![dynamic window. 직진 속도와 회전 속도의 평면에서, 지금 속도 40 cm/s, 0°/s 를 중심으로 0.25 초 안에 가속도 한계(50 cm/s², 60°/s²)로 닿을 수 있는 ±12.5 cm/s, ±15°/s 의 사각형만 후보로 삼는다](figures/pt-dynamic-window.svg)
 
-DWA 논문의 로봇 RHINO(논문에서 실험한 이동 로봇의 이름)는 0.25 초마다 계산했고 가속도 한계가 50 cm/s², 60°/s² 여서, 후보는 지금 속도에서 $\pm 50 \times 0.25 = \pm 12.5$ cm/s,
+DWA 논문의 로봇 RHINO(논문에서 실험한 이동 로봇의 이름)는 0.25 초마다 계산했고, 논문의 예시는 가속도 한계를 50 cm/s², 60°/s² 로 가정해서 후보는 지금 속도에서 $\pm 50 \times 0.25 = \pm 12.5$ cm/s,
 $\pm 60 \times 0.25 = \pm 15$ °/s 안에 있습니다. 이 방법으로 RHINO 는 사람이 많은 곳에서 95 cm/s 까지 충돌 없이 달렸습니다.
 
 DWB 의 창은 제어 주기가 아니라 `sim_time`(기본 1.7 초)으로 정해집니다. 소스는 지금 속도에 가속도 한계 × `sim_time` 을 더하고 뺀 범위를 후보 범위로 삼는데,
@@ -392,7 +392,7 @@ DWB 의 창은 제어 주기가 아니라 `sim_time`(기본 1.7 초)으로 정�
 
 DWB 는 이 창을 직진 속도 20 개(`vx_samples`)와 회전 속도 20 개(`vtheta_samples`)로 나누고, 짝지은 400 개의 조합마다 1.7 초 동안 같은 속도로 달렸을 때의 궤적을 만듭니다.
 궤적마다 critic 이 점수를 매기는데, critic 은 궤적을 한 가지 기준으로 채점하는 plugin 입니다. PathDist 는 궤적 끝이 경로에서 얼마나 떨어졌는지, PathAlign 은 로봇 앞쪽 점이 경로에서
-얼마나 떨어졌는지를 보고, BaseObstacle 은 costmap 에서 원형 로봇이 장애물에 닿는 궤적에 큰 비용을 매깁니다. 점수를 더해 가장 좋은 조합을 보내고,
+얼마나 떨어졌는지를 보고, BaseObstacle 은 장애물에 닿는 궤적은 후보에서 버리고, 닿지 않는 궤적은 지나는 costmap 칸의 비용을 점수에 더합니다. 점수를 더해 가장 좋은 조합을 보내고,
 horizon 동안 속도를 바꾸지 않는 궤적만 비교하므로 앞 절의 MPC 를 아주 단순하게 만든 것으로 볼 수 있습니다.
 
 Regulated Pure Pursuit(RPP)는 pure pursuit 에 속도를 정하는 규칙을 더한 controller 입니다. 기본 pure pursuit 는 곡률만 정하고 직진 속도는 고정해 두는 경우가 대부분이라서,
@@ -410,7 +410,7 @@ RPP 는 곡률로 구한 반지름 $R$ 이 `regulated_linear_scaling_min_radius`
 
 RPP 는 장애물에 가까울 때도 속도를 줄이고, 지금 명령으로 앞으로 1 초(`max_allowed_time_to_collision_up_to_carrot`) 동안 갈 원호에 장애물이 있는지 검사합니다.
 
-저자들은 TurtleBot3 simulation 에서 1.0 m/s 로 계단 모양 경로를 따라가게 했을 때 경로와의 평균 거리가 pure pursuit 0.19 m, adaptive pure pursuit
+저자들은 Gazebo 의 TurtleBot3 simulation(ground truth 위치, 곡률 기준 반지름 1.5 m 설정)에서 1.0 m/s 로 계단 모양 경로를 따라가게 했을 때 경로와의 평균 거리가 pure pursuit 0.19 m, adaptive pure pursuit
 0.10 m, RPP 0.03 m 였다고 보고했습니다. 계산도 가벼워서 README 에 따르면 최신 Intel CPU 에서 1 kHz 넘는 주기로 계산할 수 있습니다.
 
 MPPI 는 Williams 등이 2016 년에 발표한 sampling 기반 MPC 로, 원 논문에서는 GPU 로 계산해 1/5 크기 자율주행 차 AutoRally 를 공격적으로 몰았습니다.

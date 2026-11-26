@@ -479,13 +479,13 @@ $f = 500$ 일 때만 두 길이가 같습니다. 판을 정면으로 들고 찍�
 
 논문의 실제 실험(640×480 카메라, corner 256 개인 판, 사진 5 장)에서는 refinement 로 숫자가 크게 바뀌었습니다.
 
-| 값 | closed-form | refinement 뒤 |
+| 값 | closed-form 으로 얻은 시작값(논문 Table 1 의 initial) | refinement 뒤 |
 | --- | --- | --- |
 | $f_x$ (논문의 기호 $\alpha$) | 877.16 | 832.50 |
 | $k_1$ | 0.136 | −0.228 |
 | RMS | 0.881 pixel | 0.335 pixel |
 
-closed-form 단계에서 distortion 이 없다고 보고 $K$ 를 구한 뒤 $k_1$ 을 따로 맞췄더니 부호가 반대로 나왔고, 모든 숫자를 함께 고치는
+closed-form 단계에서 distortion 이 없다고 보고 $K$ 를 구한 뒤 $k_1$ 을 따로 맞춘 시작값은 부호가 반대로 나왔고, 모든 숫자를 함께 고치는
 refinement 에서야 barrel distortion 인 $-0.228$ 이 나왔습니다.
 
 <details><summary><b>심화: f 를 식으로 풀기와 사진별 extrinsics 꺼내기</b></summary>
@@ -541,7 +541,7 @@ $Z = 0$ 으로 두면, 한 변이 $a$ 인 네 꼭짓점의 3D 좌표는 $(\pm a/
 PnP(Perspective-n-Point)라고 합니다.
 
 marker 는 평면이라 앞의 homography 와 같은 구조입니다. 꼭짓점 4 개로 $H$ 를 구하고, 이 경우에는 $K$ 를 이미 알므로 $K^{-1}H$ 의 열에서 $r_1$, $r_2$, $t$ 를 꺼낼 수 있습니다(앞 심화의 표와 같은 계산).
-OpenCV 의 ArUco tutorial 에서는 이 문제를 `solvePnP` 로 풀고, 그 옵션 가운데 `SOLVEPNP_IPPE_SQUARE` 는 평면 위의 점으로 pose 를 구하는
+OpenCV 의 ArUco tutorial 에서는 이 문제를 `solvePnP` 로 풉니다. `solvePnP` 의 flag 인 `SOLVEPNP_IPPE_SQUARE` 는 평면 위의 점으로 pose 를 구하는
 Collins & Bartoli(2014)의 IPPE 를 정사각형 marker 의 꼭짓점 4 개에 맞춘 방식입니다.
 
 ![로봇 base 위의 카메라와 책상 위의 marker. 카메라는 base 에서 (0.3, 0, 0.5) 에 아래를 보고 달려 있고, camera frame 에서 (0.05, −0.025, 0.5) 인 marker 가 base frame 에서는 (0.35, 0.025, 0) 이다](figures/marker-pose.svg)

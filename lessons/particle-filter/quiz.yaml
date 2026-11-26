@@ -71,7 +71,7 @@
         아무리 매겨도 맞는 후보가 없고 위치를 잃는다. 무리가 넓어져 흔들리는 것은 noise 를 크게 잡았을 때의 일이다. noise 는 측정을 무시하게 만들지 않고,
         KLD sampling 은 particle 수를 정할 뿐 motion noise 를 정하지 않는다.
     - question: |
-        Nav2 AMCL 을 띄우고 로봇을 세워 둔 채 RViz 에서 기다렸는데 particle 이 전혀 모이지 않는다. 가장 가능성 높은 이유는?
+        Nav2 AMCL 을 띄우고 로봇을 세워 둔 채 RViz 에서 기다렸는데 첫 갱신 뒤로 particle 이 더 모이지 않는다. 가장 가능성 높은 이유는?
       choices:
         - 'AMCL 은 로봇이 일정 거리나 각도 이상 움직였을 때만 한 cycle 을 수행하기 때문이다'
         - 'LiDAR 가 고장 나서 scan 이 들어오지 않아 가중치를 매길 수 없기 때문이다'
@@ -79,7 +79,7 @@
         - 'AMCL 은 지도 없이 동작해서, 지도가 다 쌓일 때까지는 particle 이 모이지 않기 때문이다'
       answer: 0
       explanation: |
-        AMCL 은 기본으로 0.25 m(update_min_d) 이상 움직이거나 0.2 rad(update_min_a) 이상 돌았을 때만 예측·가중치·resampling 을 한 번 수행한다. 로봇이 서
+        AMCL 은 기본으로 한 축으로 0.25 m(update_min_d) 넘게 움직이거나 0.2 rad(update_min_a) 넘게 돌았을 때만 예측·가중치·resampling 을 한 번 수행한다. 로봇이 서
         있으면 cycle 을 수행하지 않으므로 조금 움직이거나 request_nomotion_update service 를 불러야 한다. 센서 고장도 가능하지만 먼저 의심할 것은 이 동작이고,
         AMCL 은 지도가 있어야 동작한다.
 
@@ -270,7 +270,7 @@
       answer: 0
       explanation: |
         AMCL 도 reinitialize_global_localization service 로 지도의 빈 칸 전체에 particle 을 뿌릴 수 있다. 그러나 0.5 m × 0.5 m × 10° bin 으로 나누면 작은 공간도
-        수만 칸이 되어, 기본 최대 2000 개로는 실제 위치 근처에 후보가 없을 수 있다. 2D Pose Estimate 는 위치와 공분산을 보내고 AMCL 은 그 Gaussian 에서
+        10 m × 10 m 만 해도 1 만 4 천 칸이 되어, 기본 최대 2000 개로는 실제 위치 근처에 후보가 없을 수 있다. 2D Pose Estimate 는 위치와 공분산을 보내고 AMCL 은 그 Gaussian 에서
         particle 을 뽑아 이후로 계속 고친다. LiDAR 는 초기 위치와 관계없이 동작한다.
     - question: |
         AMCL 의 recovery_alpha_slow 와 recovery_alpha_fast 는 무엇을 위한 parameter 인가?

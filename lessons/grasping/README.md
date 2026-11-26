@@ -87,7 +87,7 @@ Dex-Net 3.0 논문은 접촉 한 곳만으로 물체를 들 수 있는 vacuum �
 | 붙잡는 방식 | 접촉 두 곳을 양쪽에서 눌러 마찰로 버팀 | 한 면을 밀폐하고 압력 차이로 당김 | 여러 손가락으로 감싸거나 손끝으로 쥠 |
 | 잘 집는 물체 | 손가락 폭 안에 마주 보는 두 면이 있는 물체 | 평평하고 공기가 새지 않는 면 | 모양이 복잡한 물체, 손 안에서 돌려야 하는 작업 |
 | 못 집는 물체 | 손가락보다 넓거나 책상에 납작하게 붙은 물체 | 구멍이 났거나 거칠고 울퉁불퉁한 면 | 계획과 제어가 어려워 아직 연구 단계가 많음 |
-| 예 | Robotiq 2F-85: 폭 85 mm, 손가락이 누르는 힘(grip force) 20 ~ 235 N | Dex-Net 3.0: 지름 15 mm 실리콘 컵, 최대 약 0.9 kg | Allegro Hand V3(MuJoCo 용 로봇 모델 모음인 MuJoCo Menagerie 의 모델): 손가락 4 개 × 관절 4 개 = 16 관절 |
+| 예 | Robotiq 2F-85: 폭 85 mm, 손가락이 누르는 힘(grip force) 20 ~ 235 N | Dex-Net 3.0: 지름 15 mm 실리콘 컵, vacuum generator 의 payload 약 0.9 kg | Allegro Hand V3(MuJoCo 용 로봇 모델 모음인 MuJoCo Menagerie 의 모델): 손가락 4 개 × 관절 4 개 = 16 관절 |
 
 suction gripper 가 당기는 힘은 컵 안팎의 압력 차이 $\Delta P$ 에 컵 입구의 넓이 $A$ 를 곱한 값입니다. 압력은 1 m² 를 누르는 힘으로 재고, 1 Pa 은 1 m² 에 1 N 이 누르는 압력이며 1 kPa 은 1,000 Pa 입니다. 대기압은 약 101 kPa 이라서, 컵 안의 공기를 빼 대기압보다 60 kPa 낮추면 바깥 공기가 컵을 60 kPa 로 누릅니다.
 
@@ -324,7 +324,7 @@ Contact-GraspNet 은 관측한 point cloud 의 점 하나를 손가락이 닿을
 
 gripper 위치는 $t = c + \frac{w}{2} b + d a$ 로 계산합니다. $d$ 는 손가락이 닫히는 선(baseline)에서 gripper 몸체의 기준점까지 정해진 고정 거리입니다.
 
-학습에는 simulation 으로 만든 ACRONYM dataset 의 mesh 8,872 개, grasp 1,770 만 개를 썼습니다. 장면 하나를 처리하는 데 0.28 초가 걸립니다. Franka Panda 로 처음 보는 물체 51 개를 9 개 장면에서 집는 실험에서 성공률은 90.2%, 첫 시도 성공률은 84.3% 였고, 비교한 기존 방법은 각각 80.4% 와 68.6% 에 그쳤습니다.
+학습에는 simulation 으로 만든 ACRONYM dataset 의 mesh 8,872 개, grasp 1,770 만 개를 썼습니다. 장면 하나를 처리하는 데 0.28 초가 걸립니다. Franka Panda 로 처음 보는 물체 51 개를 9 개 장면에서 집는 실험에서 성공률은 90.2%, 첫 시도 성공률은 84.3% 였고, 비교한 기존 방법(6-DoF GraspNet 에 CollisionNet 을 더한 것)은 각각 80.4% 와 68.6% 에 그쳤습니다.
 
 AnyGrasp 는 값싼 depth 카메라의 noise 를 simulation 이 그대로 흉내 내기 어렵다고 보고 실제 카메라 데이터로 학습했습니다. 저자들은 같은 장면을 100 번 찍은 depth 의 평균을 구하고 한 장의 depth 가 그 평균에서 얼마나 벗어나는지를 noise 의 크기로 쟀습니다. D435 는 최대 ±5 mm 까지 벗어났습니다. AnyGrasp 는 이 noise 에서도 잘 집었습니다.
 
@@ -342,7 +342,7 @@ grasp 를 고르는 network 는 pipeline 의 한 단계일 뿐이라, 점수가 
 
 특정 물체만 집으려면 segmentation mask 로 그 물체 주변의 점만 남깁니다. 후보는 antipodal sampling 으로 뽑거나 Contact-GraspNet·AnyGrasp 처럼 network 가 직접 예측하고, 점수 순서대로 검사하다 통과하지 못한 후보는 버리고 다음 후보를 봅니다.
 
-카메라 image 에서 고른 grasp 는 camera frame 의 pose 라서, IK 를 풀기 전에 robot base frame 으로 옮겨야 합니다. AnyGrasp 는 grasp 를 approach 반대 방향으로 10 cm 옮긴 waypoint 를 먼저 UR5 에 보내고 이어서 grasp pose 를 보냈는데, 이 waypoint 가 classical-pick 에서 본 pre-grasp 에 해당합니다.
+카메라 image 에서 고른 grasp 는 camera frame 의 pose 라서, IK 를 풀기 전에 robot base frame 으로 옮겨야 합니다. AnyGrasp 는 UR5 실험에서 grasp 를 approach 반대 방향으로 10 cm 옮긴 waypoint 를 먼저 보내고 이어서 grasp pose 를 보냈는데, 이 waypoint 가 classical-pick 에서 본 pre-grasp 에 해당합니다.
 
 이 변환이 어긋나면 grasp 도 어긋납니다. [Hand-Eye Calibration](../hand-eye-calibration/README.md) 에서 본 것처럼 camera frame 에서 base frame 으로 바꾸는 변환의 회전이 1° 틀리면, 0.5 m 앞의 grasp 는 $0.5 \times \tan 1° \approx 8.7$ mm 어긋납니다.
 
@@ -424,7 +424,7 @@ pre-grasp 까지 다른 물체를 피해 가는 경로를 찾는 방법은 [Moti
 
 ## 참고 자료
 
-- C. Ferrari, J. Canny, [Planning Optimal Grasps](https://doi.org/10.1109/ROBOT.1992.219918) (ICRA 1992) — ε 을 정의한 논문. 4절의 grasp quality measure 를 봅니다
+- C. Ferrari, J. Canny, [Planning Optimal Grasps](https://doi.org/10.1109/ROBOT.1992.219918) (ICRA 1992) — ε 을 정의한 논문. grasp quality measure 를 봅니다
 - J. Mahler 외, [Dex-Net 2.0](https://arxiv.org/abs/1703.09312) (RSS 2017) — 합성 데이터와 GQ-CNN. Fig. 1, Table V·VI, 부록의 antipodal sampling 알고리즘을 봅니다
 - J. Mahler 외, [Dex-Net 3.0](https://arxiv.org/abs/1709.06670) (ICRA 2018) — suction 의 seal 과 wrench 모델. 4절을 봅니다
 - H.-S. Fang 외, [GraspNet-1Billion](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) (CVPR 2020) — 3절의 annotation pipeline 과 Table 2 의 실제 검증을 봅니다

@@ -241,7 +241,7 @@
         줄어든다. gradient 의 반대쪽으로 가는 것은 loss 를 줄일 때의 규칙이라, Q 를 키우는 actor 에 쓰면 Q 가 오히려 작아진다. 비율이 음수여도 0 이 아니면 Q 를 더 키울 방향이 있으므로 학습은 계속된다.
         음수 비율도 critic 이 알려 준 방향이라서 무작위로 바꿀 이유가 없다.
     - question: |
-        TD3 는 DDPG 의 critic 이 Q 를 크게 잡는 문제를 어떻게 고쳤는가?
+        TD3 는 DDPG 의 critic 이 Q 를 크게 잡고 추정값이 흔들리는 문제를 어떻게 고쳤는가?
       choices:
         - 'critic 을 둘 두어 작은 값을 쓰고, target action 에 noise 를 더하며, actor 를 덜 자주 고친다'
         - 'actor 를 없애고 action 을 촘촘히 넣어 보는 방식으로 target 의 max 를 직접 찾는다'
@@ -249,7 +249,7 @@
         - 'replay buffer 를 없애고, 지금 policy 로 모은 데이터만 써서 오래된 값의 영향을 끊는다'
       answer: 0
       explanation: |
-        TD3 는 clipped double Q, target policy smoothing, delayed policy update 세 가지로 DDPG 의 overestimation 과 불안정을 줄였다. actor 를 없애면
+        TD3 는 clipped double Q, target policy smoothing, delayed policy update 세 가지로 DDPG 의 overestimation(clipped double Q)과 불안정(나머지 둘)을 줄였다. actor 를 없애면
         연속 action 의 max 문제가 다시 생긴다. reward 를 자르는 것은 TD3 가 쓴 방법이 아니다. TD3 는 DDPG 처럼 replay buffer 를 쓰는 off-policy
         방법이다.
 

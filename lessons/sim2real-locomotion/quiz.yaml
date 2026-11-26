@@ -220,7 +220,7 @@
       answer: 2
       explanation: |
         noise 를 더하면 작은 흔들림에 세게 반응하는 policy 는 action 이 크게 뒤집혀 penalty 를 받으므로, PPO 는 덜 민감한 쪽으로 policy 를 고친다.
-        legged_gym 은 이 noise 크기를 실제 로봇에서 잰 데이터로 정했다. noise 는 계산량을 줄이지 않는다. noise 는 오히려 reward 를 받기 어렵게
+        Rudin 등은 이 noise 크기를 실제 로봇에서 잰 데이터로 정했다. noise 는 계산량을 줄이지 않는다. noise 는 오히려 reward 를 받기 어렵게
         만든다. observation 에 더한 noise 는 physics 계산과 관계없다.
     - question: |
         legged_gym 은 observation 에 noise 를 더하면서 속도 명령과 직전 action 에는 더하지 않는다. 이유는 무엇인가?
@@ -313,7 +313,7 @@
         - '학습할 필요 없이 teacher 의 weight 를 그대로 복사하고, 입력만 센서 값으로 바꿔 넣는다'
       answer: 2
       explanation: |
-        student 는 최근 2 초쯤의 센서 이력을 받는 network 이고, loss 는 teacher 와 student 의 action 차이 제곱과 latent 차이 제곱의 합이다. student 가
+        student 는 현재 센서 값과 최근 2 초쯤의 센서 이력을 받는 network 이고, loss 는 teacher 와 student 의 action 차이 제곱과 latent 차이 제곱의 합이다. student 가
         직접 움직여 데이터를 모으고 그 상태마다 teacher 가 정답을 알려 주는 DAgger 방식이다. privileged information 은 teacher 만 받는다. student 도
         simulation 안에서 학습하고, 실제 로봇의 데이터로 다시 학습하지 않는다. teacher 와 student 는 입력이 달라 weight 를 그대로 복사할 수 없다.
     - question: |

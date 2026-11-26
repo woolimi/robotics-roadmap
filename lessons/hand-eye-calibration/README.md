@@ -137,8 +137,8 @@ camera 의 움직임이고, 두 장의 사진에서 추정한 target pose 로 �
 calibration 문제로 처음 세웠습니다. 같은 해 Tsai 와 Lenz 가 빠른 풀이를 냈습니다.
 
 eye-to-hand 도 같은 꼴입니다. 고정된 값이 $T_{\text{grip,target}}$ 이 되므로 $T_{\text{base,grip}}$ 자리에 그 역행렬 $T_{\text{grip,base}}$ 를
-넣으면 $X = T_{\text{base,cam}}$ 을 미지수로 하는 $AX = XB$ 가 나옵니다. OpenCV 문서도 eye-to-hand 에서는 $T_{\text{base,grip}}$(gripper 좌표를 base 좌표로 바꾸는
-행렬) 대신 그 역행렬 $T_{\text{grip,base}}$ 를 넣으라고 적습니다. MoveIt Calibration 의 solver 는 eye-to-hand 를 고르면 FK 결과를 뒤집어서 같은 함수에 넣습니다.
+넣으면 $X = T_{\text{base,cam}}$ 을 미지수로 하는 $AX = XB$ 가 나옵니다. OpenCV 문서의 eye-to-hand 식도 $T_{\text{base,grip}}$(gripper 좌표를 base 좌표로 바꾸는
+행렬) 대신 그 역행렬 $T_{\text{grip,base}}$ 를 씁니다. MoveIt Calibration 의 solver 는 eye-to-hand 를 고르면 FK 결과를 뒤집어서 같은 함수에 넣습니다.
 
 $X$ 를 rotation $R_X$ 와 translation $t_X$ 로 나누면 식 하나가 둘로 나뉩니다.
 
@@ -353,9 +353,9 @@ Daniilidis 가 있습니다.
 | --- | --- | --- | --- |
 | Tsai-Lenz (1989) | rotation 을 축·각도 vector 의 선형 식으로 구한 뒤 translation 을 구합니다 | `CALIB_HAND_EYE_TSAI` | OpenCV, easy_handeye2 |
 | Park-Martin (1994) | rotation vector 의 least squares 를 closed form 으로 구한 뒤 translation 을 구합니다 | `CALIB_HAND_EYE_PARK` | |
-| Daniilidis (1999) | rotation 과 translation 을 숫자 8 개 한 묶음(dual quaternion)으로 적어 한 번에 구합니다 | `CALIB_HAND_EYE_DANIILIDIS` | MoveIt Calibration |
+| Daniilidis (1999) | rotation 과 translation 을 숫자 8 개 한 묶음(dual quaternion)으로 적어 한 번에 구합니다 | `CALIB_HAND_EYE_DANIILIDIS` | MoveIt Calibration(ROS 1 tutorial 의 기본) |
 
-Tsai 와 Lenz 는 IBM 의 Cartesian 로봇(Clean Room Robot) 손목에 카메라를 달아 실험했습니다. 자세마다 사진을 찍어 target 의 점들을 찾고 카메라
+Tsai 와 Lenz 는 IBM 의 Cartesian 로봇 손목에 카메라를 달아 실험했습니다. 자세마다 사진을 찍어 target 의 점들을 찾고 카메라
 pose 를 구하는 데 90 ms 가 걸렸고, 모든 자세를 모은 뒤 $X$ 를 구하는 데는 몇 ms 가 걸렸습니다. 논문은 당시 표준 해상도 카메라를 쓴 방법들보다
 rotation 이 10 배 정확하다고 보고했습니다. 계산이 빨라서 로봇이 카메라를 집었다 놓을 때마다 다시 calibration 할 수 있다는 것도 장점으로 들었습니다.
 
@@ -369,10 +369,10 @@ Daniilidis 는 rotation 과 translation 을 숫자 8 개 한 묶음(dual quatern
 이 방법은 둘을 함께 구합니다. 논문은 기존 방법들이 rotation 과 translation 을 하나로 묶어 다루지 않았다고 지적했고, 실제 실험과 합성 실험 모두에서 비교한 다른
 두 방법보다 나았다고 보고했습니다.
 
-실제 로봇으로 비교한 연구도 있습니다. Enebuse 등(2022)은 UR5e 손목에 Azure Kinect 를 달고 자세 101 개를 모아 여러 solver 를 비교했습니다. rotation 은 Park 가
-가장 정확했고 translation 은 Daniilidis 가 가장 정확했습니다.
+실제 로봇으로 비교한 연구도 있습니다. Enebuse 등(2022)은 UR5e 손목에 Azure Kinect 를 달고 자세 101 개를 모아 여러 solver 를 비교했습니다. solver 6 개 가운데 rotation 은 Park 가
+가장 정확했고 translation 은 Daniilidis 가 가장 정확했으며, Tsai 는 rotation 오차가 가장 컸습니다.
 
-같은 논문의 simulation 에서는 robot 이 옮겨 가는 거리(translation 범위)를 50 mm 로 고정하고 회전 범위를 5° 에서 60° 로 넓혔습니다. 이 조건에서 separable 방법은 정확해지고
+같은 논문의 simulation 에서는 robot 이 옮겨 가는 거리(translation 범위)를 50 mm 로 고정하고 회전 범위를 5° 에서 60° 로 넓혔습니다. 이 조건에서 separable 방법은 translation 오차가 줄고(rotation 은 Tsai 만 뚜렷하게 좋아졌습니다)
 simultaneous 방법은 오히려 나빠졌습니다. 반대로 회전 범위를 20° 로 고정하고 translation 범위를 40 mm 에서 450 mm 로 넓히면 simultaneous 방법이 정확해지고 separable 방법은 나빠졌습니다.
 실제 로봇 실험에서도 translation 범위를 약 301 mm 로 둔 채 회전 범위를 10.6° 에서 50.4° 로 넓히자 simultaneous 방법의 rotation 오차가 커졌습니다.
 
@@ -450,7 +450,7 @@ camera frame 사이의 static transform 으로 tf 에 publish 합니다.
 | 화면 | RViz 의 HandEyeCalibration panel (Target, Context, Calibrate 탭) | rqt 화면(sample 추가·삭제, 계산, 저장) |
 | 설치 설정 | Eye-in-hand / Eye-to-hand | `calibration_type`: `eye_in_hand` / `eye_on_base` |
 | target | 직접 만들어 인쇄하는 ArUco board, 기본 3 × 4 개 | tf 로 나오는 tracking 결과면 무엇이든 가능 |
-| 기본 solver | Daniilidis | Tsai-Lenz |
+| 기본 solver | ROS 1 tutorial 은 Daniilidis, ROS 2 plugin 은 목록 첫 항목이 Tsai1989 | Tsai-Lenz |
 | 결과 | static transform publisher 를 담은 launch file | yaml 저장, `publish.launch.py` 로 tf 에 publish |
 
 MoveIt Calibration 에서는 Target 탭에서 board 를 만들어 인쇄한 뒤, 인쇄된 marker 한 변의 길이와 marker 사이 간격을 재어 m 단위로 넣습니다. Context 탭에서는

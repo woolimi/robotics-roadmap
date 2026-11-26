@@ -270,13 +270,13 @@
     - question: |
         OpenCV calibrateHandEye 의 기본 method 와, MoveIt Calibration·easy_handeye2 의 기본 solver 는 각각 무엇인가?
       choices:
-        - 'OpenCV 는 Tsai 이고, MoveIt Calibration 은 Daniilidis 이며, easy_handeye2 는 Tsai-Lenz 다'
+        - 'OpenCV 는 Tsai, MoveIt Calibration 의 ROS 1 tutorial 은 Daniilidis, easy_handeye2 는 Tsai-Lenz 다'
         - '셋 다 Park 다. MoveIt Calibration 과 easy_handeye2 도 OpenCV 함수의 기본값을 그대로 쓴다'
         - 'OpenCV 는 Daniilidis 이고, MoveIt Calibration 과 easy_handeye2 는 둘 다 Tsai 를 기본으로 쓴다'
         - 'OpenCV 는 기본값이 없어 method 를 꼭 넣어야 하고, 나머지 둘은 Daniilidis 다'
       answer: 0
       explanation: |
-        calibrateHandEye 의 선언은 method=CALIB_HAND_EYE_TSAI 를 기본값으로 둔다. MoveIt Calibration tutorial 은 Daniilidis 가 기본이라고 적고,
+        calibrateHandEye 의 선언은 method=CALIB_HAND_EYE_TSAI 를 기본값으로 둔다. MoveIt Calibration 의 ROS 1 tutorial 은 Daniilidis 가 기본이라고 적고(ROS 2 plugin 은 Tsai1989 가 목록 첫 항목),
         easy_handeye2 의 OpenCV backend 는 algorithm 을 지정하지 않으면 'Tsai-Lenz' 를 쓴다.
 
 - topic: validation

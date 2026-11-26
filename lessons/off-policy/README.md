@@ -83,7 +83,7 @@ $0.5 + 0.1 \times (0.9 - 0.5) = 0.54$ 입니다. 이 update 로 바뀌는 칸은
 
 로봇의 state 는 칸 번호처럼 셀 수 있는 값이 아닙니다. 강화학습 환경 모음 Gymnasium 의 `CartPole-v1` 은 레일 위 수레를 왼쪽이나 오른쪽으로
 밀어 수레에 세운 막대가 쓰러지지 않게 하는 simulator 환경인데, state 가 수레 위치·수레 속도·막대 각도·막대 각속도 네 숫자입니다. 한 step 은
-0.02 초이고 막대가 서 있는 step 마다 reward 1 을 받습니다. 막대가 쓰러지면 episode(시작부터 끝까지의 step 묶음)가 끝나고, 500 step 을 버티면
+0.02 초이고 막대가 서 있는 step 마다 reward 1 을 받습니다. 막대가 쓰러지거나 수레가 레일 끝을 벗어나면 episode(시작부터 끝까지의 step 묶음)가 끝나고, 500 step 을 버티면
 시간 제한으로 끊깁니다.
 
 ![CartPole 의 state 숫자 네 개. 예로 든 값은 수레 위치 0.02 m, 수레 속도 0.10 m/s, 막대 각도 1.5°, 막대 각속도 −2.0°/s 다](figures/cartpole.svg)
@@ -293,7 +293,7 @@ $$
 $\mathcal D$ 는 replay buffer 이고 $\sim \mathcal D$ 는 buffer 에서 무작위로 뽑았다는 뜻이며, 기댓값 $\mathbb E[\cdot]$ 는 실제로는 뽑은 batch
 의 평균으로 계산합니다.
 
-episode 가 끝난 뒤에는 받을 reward 가 없으므로 $(1 - d)$ 는 끝난 transition 에서 미래 항을 지웁니다. 다만 막대가 쓰러져 진짜로 끝난
+episode 가 끝난 뒤에는 받을 reward 가 없으므로 $(1 - d)$ 는 끝난 transition 에서 미래 항을 지웁니다. 다만 막대가 쓰러지거나 수레가 레일을 벗어나 진짜로 끝난
 경우(terminated)와 500 step 시간 제한에 걸려 끊긴 경우(truncated)는 다릅니다. 시간 제한으로 끊긴 순간에도 막대는 서 있고 그 뒤의 미래가 남아
 있으므로, 이때는 $d = 0$ 으로 두어 미래 항을 지우지 않습니다. Gymnasium 은 두 경우를 `terminated` 와 `truncated` 로 나눠 알려 줍니다.
 
@@ -309,7 +309,8 @@ DQN 논문의 저자들은 batch 32, discount factor 0.99 로 게임마다 50,00
 저자들은 agent 가 화면 4 frame 마다 하나만 보고 action 을 고르게 하고 그 action 을 4 frame 동안 반복하게 했습니다(frame skip 4). 논문이 센 frame 이
 agent 가 본 화면이라면 게임기 화면(1 초에 60 frame)으로는 $50{,}000{,}000 \times 4 \div 60 \approx 3{,}333{,}333$ 초, 약 38.6 일이라 논문의 값과 맞습니다.
 
-두 장치를 하나씩 끈 비교 실험도 했는데, 게임 5 개를 10,000,000 frame 씩 학습한 최고 점수는 아래와 같습니다.
+두 장치를 하나씩 끈 비교 실험도 했는데, 게임 5 개를 10,000,000 frame 씩 학습한 점수는 아래와 같습니다. 표의 값은 learning rate 3 개로 각각 학습하고 250,000 frame 마다
+평가한 평균 점수 가운데 가장 높은 것입니다.
 
 | 게임 | replay ○, target ○ | replay ○, target ✕ | replay ✕, target ○ | replay ✕, target ✕ |
 | --- | --- | --- | --- | --- |
@@ -373,7 +374,7 @@ $\arg\max_{a'}$ 는 값이 가장 큰 action 자체를 고른다는 뜻입니다
 의 $Q$ 가 (4.4, 5.0) 이라고 해 봅시다. DQN 의 target 은 target network 가 가장 크게 본 5.2 를 쓰고, Double DQN 은 online network 가 고른 두 번째
 action 의 값을 target network 에서 읽어 4.6 을 씁니다. 두 network 는 잡음이 서로 다르게 섞이므로, 한쪽에서 잡음 때문에 높게 나와 고른 action 이 다른
 쪽에서도 높게 나올 가능성은 작습니다. 저자들은 DQN 과 같은 설정으로 게임 49 개를 학습해, 사람 점수에 견준 점수의 중앙값이 DQN 의 93.5% 에서
-114.7% 로 올랐다고 보고했습니다.
+114.7% 로 올랐다고 보고했습니다(게임을 아무 동작 없이 시작하고 최대 5 분 평가하는 기준, 논문 표 1).
 
 ### clipped double Q
 
@@ -425,7 +426,8 @@ critic 은 DQN 처럼 target 쪽으로 regression 하는데, target 의 $\max_{a
 ### DDPG 와 TD3
 
 action 하나를 정해서 출력하는 actor 와 critic 으로 연속 action 을 푼 방법이 2015 년 Lillicrap 등의 DDPG 입니다. 정해진 action 만 출력하면 탐색을 못 하므로
-actor 의 action 에 noise 를 더해 움직였습니다. 2018 년 Fujimoto 등의 TD3 는 DDPG 의 critic 이 $Q$ 를 크게 잡는 문제를 아래 세 가지로 고쳤습니다.
+actor 의 action 에 noise 를 더해 움직였습니다. 2018 년 Fujimoto 등의 TD3 는 DDPG 의 critic 이 $Q$ 를 크게 잡는 문제를 clipped double Q 로 줄이고, 추정값이 흔들리며 오차가 쌓이는 문제를
+나머지 둘로 줄였습니다.
 
 - clipped double Q: critic 을 둘 두고 작은 값을 씁니다
 - target policy smoothing: target 에 쓰는 다음 action 에 작은 noise 를 더해, critic 이 action 하나에서만 뾰족하게 높은 값을 배우지 못하게 합니다
@@ -613,7 +615,7 @@ $u = 2$ 이면 $-\log 0.071 \approx 2.65$ 가 더해집니다. action 이 숫자
 reward 가 0 ~ 1 인 환경과 0 ~ 1000 인 환경에서는 같은 $\alpha$ 라도 entropy 를 쳐주는 비중이 전혀 달라서, $\alpha$ 를 손으로 정하면 환경마다
 다시 맞춰야 합니다. 그래서 후속 논문 *Soft Actor-Critic Algorithms and Applications*(2018)에서는 원하는 entropy 를 목표값 $\bar{\mathcal H}$ 로
 정해 두고 $\alpha$ 도 학습합니다. 목표로는 $-\dim\mathcal A$ 를 쓰는데, $\dim\mathcal A$ 는 action 을 이루는 숫자의 개수라서 숫자 하나마다 −1 이 목표입니다.
-후속 논문은 이 값의 이유를 따로 적지 않고 설정 표(부록 D)에 $-\dim\mathcal A$ 로만 적었습니다. tanh 로 묶기 전의 Gaussian 이라면 숫자 하나의 목표 −1 은
+후속 논문은 이 값의 이유를 따로 적지 않고 설정 표(부록 D)에 $-\dim\mathcal A$(예: HalfCheetah 는 −6)로만 적었습니다. tanh 로 묶기 전의 Gaussian 이라면 숫자 하나의 목표 −1 은
 $\ln\sigma + 1.42 = -1$ 에서 $\sigma \approx 0.09$ 에 해당합니다. Pendulum 은 torque 하나라
 목표가 −1 이고, MuJoCo 의 HalfCheetah(관절 6 개인 두 다리 로봇)는 −6 입니다.
 
@@ -710,7 +712,7 @@ episode 약 400 번 만에 걷는 법을 배웠고, 논문은 이를 실제 시�
 SERL(Luo 등, 2024)과 HIL-SERL(Luo 등, 2024)의 학습 알고리즘은 SAC 를 고친 RLPD(Ball 등, 2023)입니다. RLPD 는 SAC 에서 세 가지를 바꿨고, 자동 조정의 목표 entropy 도 $-\dim\mathcal A / 2$ 로 다르게 둡니다.
 
 - batch 를 절반은 사람 시연처럼 미리 모은 데이터로, 절반은 로봇이 학습하며 모은 데이터로 채웁니다(기본 설정은 128 개씩 batch 256)
-- environment step 하나마다 gradient update 를 여러 번 합니다. step 당 update 횟수를 UTD(update-to-data) ratio 라고 하고, 기본값은 20 입니다
+- environment step 하나마다 gradient update 를 여러 번 합니다. step 당 update 횟수를 UTD(update-to-data) ratio 라고 하고, RLPD 논문의 기본값은 20 입니다(SERL 공개 코드의 기본값은 4 입니다)
 - update 를 많이 하면 critic 의 값이 실제보다 크게 부풀기 쉬워서, critic 에 layer normalization 을 넣고 critic 10 개 가운데 무작위로 고른 2 개 중
   작은 값을 target 에 씁니다
 

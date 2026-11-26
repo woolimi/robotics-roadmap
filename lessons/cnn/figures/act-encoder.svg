@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>ACT 의 image encoder. 카메라 한 대의 480×640×3 사진(숫자 921,600 개)을 ResNet-18 이 전체 stride 32 로 줄여 15×20×512 feature map(153,600 개)을 만들고, 위치 300 곳의 feature 512 개씩을 카메라 4 대 모아 1,200 곳으로 transformer 에 넣는다. 관절 각도 14 개도 함께 들어가 action chunk 를 낸다</title>
+  <title>ACT 의 image encoder. 카메라 한 대의 480×640×3 사진(숫자 921,600 개)을 ResNet-18 이 전체 stride 32 로 줄여 15×20×512 feature map(153,600 개)을 만들고, 위치 300 곳의 feature 512 개씩을 카메라 4 대 모아 1,200 곳으로 transformer 에 넣는다. 관절 각도 14 개와 style variable z 도 함께 들어가 action chunk 를 낸다</title>
   <defs><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
   <rect x="1" y="1" width="858" height="338" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <rect x="20" y="70" width="150" height="80" rx="8" fill="#111a2e" stroke="#7cb4d8" stroke-width="1.5"/>

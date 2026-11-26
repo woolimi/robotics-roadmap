@@ -254,9 +254,9 @@ $x$ 와 같고 $w$, $h$ 는 $l$ 과 같은 꼴입니다. 크기는 비율의 log
 
 항목마다 학습에 쓰는 loss 가 다릅니다.
 
-- 위치·크기: Smooth L1 loss 를 씁니다. 예측과 정답의 차이가 작을 때는 제곱처럼, 클 때는 절댓값처럼 늘어서 크게 틀린 상자 하나가 loss 를 지나치게
+- 위치·크기와 방향의 sin 차이: Smooth L1 loss 를 씁니다. 예측과 정답의 차이가 작을 때는 제곱처럼, 클 때는 절댓값처럼 늘어서 크게 틀린 상자 하나가 loss 를 지나치게
   키우지 않습니다
-- 방향: 방향을 구간으로 나눠 어느 구간에 속하는지 고르는 분류(방향 class)를 따로 학습합니다. sin 으로는 가리지 못하는 앞뒤를 이 분류가 가립니다
+- 앞뒤: 방향 class 를 고르는 분류를 따로 학습합니다. sin 으로는 가리지 못하는 앞뒤를 이 분류가 가립니다
 - class 점수: focal loss 를 씁니다. 격자 칸 대부분은 쉬운 배경이라서, 이미 잘 맞히는 칸의 loss 에 작은 값 $(1 - p)^\gamma$ 를 곱해($p$ 는 정답 class 에
   준 확률이고 논문은 $\gamma = 2$) 어려운 칸에 학습이 모이게 합니다
 
@@ -304,8 +304,8 @@ Hard(25 px 이상, 보기 어려움)로 나눠 AP 를 따로 내고, 순위는 M
 이 기준으로 PointPillars 논문은 KITTI test set 의 3D 차 검출 Moderate AP 를 비교했습니다. PointPillars 는 74.99, SECOND(VoxelNet 을 sparse convolution 으로
 빠르게 만든 같은 시기의 detector)는 73.66, VoxelNet 은 65.11 로 논문 표의 방법들 가운데 PointPillars 가 가장 높았습니다.
 
-nuScenes 는 보스턴과 싱가포르에서 모은 20 초짜리 장면 1,000 개로, 32-beam LiDAR 와 카메라 6 대, radar 5 대가 360° 를 봅니다. IoU 는 앞의 사람
-상자처럼 작은 물체에 너무 엄격해서, 위에서 본 중심 거리가 0.5, 1, 2, 4 m 안이면 맞힌 것으로 치는 네 기준의 AP 를 평균해 mAP 를 구합니다.
+nuScenes 는 보스턴과 싱가포르에서 모은 20 초짜리 장면 1,000 개로, 32-beam LiDAR 와 카메라 6 대, radar 5 대가 360° 를 봅니다. IoU 는 위치·크기·방향을 한꺼번에 묶어 재고 앞의 사람
+상자처럼 작은 물체에서 특히 크게 흔들려서, 위에서 본 중심 거리가 0.5, 1, 2, 4 m 안이면 맞힌 것으로 치는 네 기준의 AP 를 평균해 mAP 를 구합니다.
 
 mAP 는 물체를 찾았는지만 재므로, 맞힌 상자(중심 거리 2 m 기준)가 얼마나 정확한지를 재는 오차 다섯 가지를 더해 **NDS**(nuScenes Detection
 Score)를 만듭니다. 오차는 class 마다 구해 평균합니다.
@@ -362,7 +362,7 @@ scan 마다 예측 → 짝짓기 → 보정을 되풀이해 상자들을 이어 
 AB3DMOT(Weng 등, 2020)는 위치·크기·방향·속도 등 숫자 11 개를 상태로 둔 Kalman filter 와 Hungarian
 algorithm 만으로 만든 LiDAR tracker 로, KITTI 설정에서는 새 물체가 3 frame 연속 짝지어져야 track 을 만들고 짝을 잃은 track 은 2 frame
 동안 예측만으로 유지한 뒤 지웁니다. KITTI 는 10 Hz 라서 한 frame 에만 나온 잘못된 detection 은 track 이 되지 못하고, 0.2 초($2 \div 10$)까지 놓친 물체는
-번호를 지킵니다. 이 tracker 는 GPU 없이 1초에 207.4 frame 을 처리했습니다.
+번호를 지킵니다. detector 를 뺀 tracker 부분은 KITTI val set 에서 GPU 없이 1초에 207.4 frame 을 처리했습니다.
 
 Autoware 의 `multi_object_tracker` 는 [Kalman Filter](../kalman-filter/README.md) 에서 본 EKF(Extended Kalman Filter)를 쓰는데, class 마다 움직임 model 이 다릅니다.
 짝짓기는 그래프 위의 흐름 문제인 min-cost max-flow 로 풉니다. 가능한 짝마다 점수를 두고, 짝을 되도록 많이 만들면서 전체 비용이 가장 작은 조합을 찾습니다.
@@ -402,7 +402,7 @@ $(x, y, z)$ 는 camera 의 $(X, Y, Z) = (-y, -z, x)$ 로 바뀝니다. 위 그�
 
 LiDAR 와 카메라는 찍는 시각이 달라서(nuScenes 는 LiDAR 20 Hz, 카메라 12 Hz), PointPainting 은 두 시각의 차량 위치로 점을 옮긴 뒤 투영합니다. 지금 scan 에
 가장 최근 사진의 결과를 쓰면 segmentation 이 끝나기를 기다려야 하므로, 저자들은 직전 사진의 결과를 대신 썼습니다. 이때도 같은 보정으로 점을 옮기고,
-기다림이 없어서 처리 시간이 0.75 ms 만 늘었습니다. Autoware 에는 같은 방식의 `pointpainting_fusion` 과, 사진의 2D 검출 상자로 LiDAR 무리에 class 를
+기다림이 없어서 처리 시간이 0.75 ms 만 늘었습니다. Autoware 에는 비슷한 방식이되 2D 검출 결과의 class 점수를 쓰는 `pointpainting_fusion` 과, 사진의 2D 검출 상자로 LiDAR 무리에 class 를
 붙이는 `roi_cluster_fusion` 이 있습니다.
 
 fusion 은 두 센서가 같은 곳을 같은 시각에 본다고 가정하는데, 이 가정이 어긋나면 점이 엉뚱한 pixel 로 투영됩니다.
@@ -413,8 +413,8 @@ fusion 은 두 센서가 같은 곳을 같은 시각에 본다고 가정하는�
 | 시각 차이 50 ms | $20 \text{ m/s} \times 0.05 \text{ s} = 1$ m | 마주 오는 차의 점이 1 m 어긋난 자리의 pixel 점수를 받음 |
 
 extrinsic 이 1° 만 틀려도 사람의 점이 배경의 점수를 받아 오히려 detector 를 헷갈리게 합니다. 시각 차이는 앞의 PointPainting 처럼 두 시각의 차량 위치로
-점을 옮겨 줄입니다. Autoware 의 fusion node 는 카메라마다 LiDAR 와의 시각 차이를 설정값으로 정하고, 0.05 초 안에 들어온
-메시지끼리 짝짓습니다.
+점을 옮겨 줄입니다. Autoware 의 fusion node 는 naive 모드에서는 threshold(예: 0.05 초) 안에 들어온 메시지끼리 짝짓고, 기본인 advanced 모드에서는
+카메라마다 LiDAR 와의 시각 차이(offset)를 설정값으로 둡니다.
 
 ## 핵심 질문
 
