@@ -505,8 +505,8 @@ function Amcl({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '점으로 위치를 기억하는 이 방법을 particle filter 라고 부릅니다' },
-          { from: 1 * BEAT, text: 'Nav2 는 점 수를 알아서 바꾸는 이 방법을 AMCL 이라는 이름으로 씁니다' },
+          { from: 0 * BEAT, text: '점으로 위치를 기억하는 방법을 particle filter 라고 부릅니다' },
+          { from: 1 * BEAT, text: 'Nav2 는 점 수를 상황에 맞춰 조절하는 방법을 AMCL 이라는 이름으로 씁니다' },
           { from: 2 * BEAT, text: '넣어 주는 것은 지도, 센서가 본 것, 바퀴가 움직인 양입니다' },
           { from: 3 * BEAT, text: '그러면 점이 한곳으로 모이며 지도 위 로봇의 위치가 나옵니다' },
           { from: 4 * BEAT, text: '시작할 때는 사람이 지도에서 대략적인 위치를 짚어 줍니다' },
@@ -520,7 +520,7 @@ const CHAPTERS = [
   { title: '두 후보', beats: CAND_BEATS, Scene: Candidates },
   { title: '산 하나로 기억', beats: HUMP_BEATS, Scene: OneHump },
   { title: '점으로 기억', beats: DOTS_BEATS, Scene: Dots },
-  { title: '점 다루기', beats: TUNE_BEATS, Scene: Tuning },
+  { title: '점 관리', beats: TUNE_BEATS, Scene: Tuning },
   { title: '로봇 AMCL', beats: ROBOT_BEATS, Scene: Amcl },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

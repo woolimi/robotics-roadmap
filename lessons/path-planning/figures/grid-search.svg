@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>8 × 6 grid 에서 Dijkstra 와 A* 비교. 가운데 벽을 돌아 S 에서 G 로 가는 최단 경로는 9 칸이다. Dijkstra 는 출발점에서 가까운 칸부터 40 칸을 꺼내 보고, A* 는 f = g + h 가 작은 칸부터 17 칸만 꺼내 보고 같은 경로를 찾는다</title>
+  <title>8 × 6 grid 에서 Dijkstra 와 A* 비교. 가운데 벽을 돌아 S 에서 G 로 가는 최단 경로는 9 칸이다. Dijkstra 는 출발점에서 가까운 칸부터 40 칸을 확장하고, A* 는 f = g + h 가 작은 칸부터 17 칸만 확장하고 같은 경로를 찾는다</title>
   <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker></defs>
   <rect x="1" y="1" width="718" height="328" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <rect x="40.0" y="70.0" width="30" height="30" fill="#123049" stroke="#475569" stroke-width="0.6"/>
@@ -94,7 +94,7 @@
   <circle cx="235.0" cy="175.0" r="11" fill="#7fc4a2"/>
   <text x="235.0" y="179.0" fill="#0b1220" font-size="12" text-anchor="middle" font-weight="700">G</text>
   <text x="160.0" y="45.0" fill="#7cb4d8" font-size="13" text-anchor="middle" font-weight="600">Dijkstra: 칸 안의 숫자는 g</text>
-  <text x="160.0" y="274.0" fill="#e2e8f0" font-size="12" text-anchor="middle">꺼내 본 칸 40 개, 경로 9 칸</text>
+  <text x="160.0" y="274.0" fill="#e2e8f0" font-size="12" text-anchor="middle">확장한 칸 40 개, 경로 9 칸</text>
   <rect x="400.0" y="70.0" width="30" height="30" fill="#0f172a" stroke="#475569" stroke-width="0.6"/>
   <rect x="430.0" y="70.0" width="30" height="30" fill="#0f172a" stroke="#475569" stroke-width="0.6"/>
   <rect x="460.0" y="70.0" width="30" height="30" fill="#0f172a" stroke="#475569" stroke-width="0.6"/>
@@ -164,6 +164,6 @@
   <circle cx="595.0" cy="175.0" r="11" fill="#7fc4a2"/>
   <text x="595.0" y="179.0" fill="#0b1220" font-size="12" text-anchor="middle" font-weight="700">G</text>
   <text x="520.0" y="45.0" fill="#d6aa62" font-size="13" text-anchor="middle" font-weight="600">A*: 칸 안의 숫자는 f = g + h</text>
-  <text x="520.0" y="274.0" fill="#e2e8f0" font-size="12" text-anchor="middle">꺼내 본 칸 17 개, 경로 9 칸</text>
+  <text x="520.0" y="274.0" fill="#e2e8f0" font-size="12" text-anchor="middle">확장한 칸 17 개, 경로 9 칸</text>
   <text x="360.0" y="312.0" fill="#94a3b8" font-size="11" text-anchor="middle">h 는 G 까지의 Manhattan 거리(가로 칸 수 + 세로 칸 수). 두 방법 모두 같은 9 칸짜리 최단 경로를 찾는다</text>
 </svg>

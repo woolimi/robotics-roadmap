@@ -210,10 +210,10 @@ function Hide({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '한 줄의 글에는 칸마다 연습 문제가 하나씩 들어 있습니다' },
+          { from: 0 * BEAT, text: '한 줄의 글에는 단어 위치마다 연습 문제가 하나씩 들어 있습니다' },
           { from: 1 * BEAT, text: '그런데 맞힐 말이 바로 옆에 보이면 베끼기만 하면 됩니다' },
           { from: 2 * BEAT, text: '그래서 자기 뒤에 있는 말은 가리고 풉니다' },
-          { from: 3 * BEAT, text: '이렇게 가려 두면 한 줄로 모든 칸을 한꺼번에 연습할 수 있습니다' },
+          { from: 3 * BEAT, text: '이렇게 가려 두면 한 줄로 모든 위치를 한꺼번에 연습할 수 있습니다' },
           { from: 4 * BEAT, text: '정답에 준 막대가 짧았다면 길어지도록 고치며 아주 많은 글로 되풀이합니다' },
         ]}
       />
@@ -223,7 +223,7 @@ function Hide({ f }: { f: number }) {
 
 // ---------- chapter 4: writing ----------
 
-const WRITE_BEATS = 5
+const WRITE_BEATS = 6
 const SLOT = [50, 160, 270, 380]
 const SLOT_W = 90
 const TBL = { x: 520, y: 62, w: 240 }
@@ -274,11 +274,12 @@ function Write({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '글을 쓰려면 첫 말만 알려 줍니다. "빨간" 으로 시작해 봅시다' },
+          { from: 0 * BEAT, text: '글을 쓰려면 첫 말만 주면 됩니다. "빨간" 으로 시작해 봅시다' },
           { from: 1 * BEAT, text: '막대 표에서 하나를 뽑으면 "컵" 이 나옵니다' },
           { from: 2 * BEAT, text: '뽑은 말을 뒤에 붙이고, 늘어난 글로 막대 표를 다시 만듭니다' },
           { from: 3 * BEAT, text: '이번에는 "집어" 가 뽑힙니다' },
-          { from: 4 * BEAT, text: '끝 표시가 뽑히면 글이 끝납니다. 한 번에 한 말씩 이어 쓰는 방법입니다' },
+          { from: 4 * BEAT, text: '끝 표시가 뽑히면 글이 끝납니다' },
+          { from: 5 * BEAT, text: '한 번에 한 말씩 이어 쓰는 방법입니다' },
         ]}
       />
     </>
@@ -383,7 +384,7 @@ function Pick({ f }: { f: number }) {
 
 // ---------- chapter 6: size, and a robot's moves written the same way ----------
 
-const ROBOT_BEATS = 5
+const ROBOT_BEATS = 6
 const BINS = 8
 
 function Robot({ f }: { f: number }) {
@@ -461,10 +462,11 @@ function Robot({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '모델이 크고 읽은 글이 많을수록 다음 말을 더 잘 맞힙니다' },
-          { from: 1 * BEAT, text: '이렇게 다음 말 맞히기로 배운 모델을 language model 이라고 부릅니다' },
-          { from: 2 * BEAT, text: '로봇 팔의 움직임도 칸으로 나누고 칸마다 이름표를 붙이면 말처럼 쓸 수 있습니다' },
+          { from: 1 * BEAT, text: '다음 말 맞히기로 배운 모델을 language model 이라고 부릅니다' },
+          { from: 2 * BEAT, text: '로봇 팔의 움직임도 구간으로 나눠 이름표를 붙이면 말처럼 쓸 수 있습니다' },
           { from: 3 * BEAT, text: '그러면 사진과 말 뒤에 움직임을 이어 쓰게 만들 수 있습니다' },
-          { from: 4 * BEAT, text: '움직임도 막대 표에서 하나씩 뽑아 이어 씁니다. OpenVLA 가 이 방법을 씁니다' },
+          { from: 4 * BEAT, text: '움직임도 막대 표에서 하나씩 뽑아 이어 씁니다' },
+          { from: 5 * BEAT, text: 'OpenVLA 가 이 방법을 씁니다' },
         ]}
       />
     </>
@@ -472,10 +474,10 @@ function Robot({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '다음 말 맞히기', beats: GUESS_BEATS, Scene: Guess },
-  { title: '정답이 글 안에 있다', beats: TEXT_BEATS, Scene: Answer },
-  { title: '뒤를 가리고 풀기', beats: HIDE_BEATS, Scene: Hide },
-  { title: '글 쓰기', beats: WRITE_BEATS, Scene: Write },
+  { title: '다음 말 예측', beats: GUESS_BEATS, Scene: Guess },
+  { title: '글 안에 있는 정답', beats: TEXT_BEATS, Scene: Answer },
+  { title: '뒤쪽 마스킹', beats: HIDE_BEATS, Scene: Hide },
+  { title: '글 생성', beats: WRITE_BEATS, Scene: Write },
   { title: '고르는 방법', beats: PICK_BEATS, Scene: Pick },
   { title: '크기와 로봇', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>OpenVLA 의 action token 생성. 카메라 영상은 DINOv2 와 SigLIP 과 projector 를 거쳐, 지시문은 token 으로 Llama 2 7B 에 들어가고, 모델은 위치 변화 3 개, 회전 변화 3 개, 집게 1 개의 action token 7 개를 forward 7 번으로 하나씩 고른다. 각 token 은 256 개 bin 중 하나를 가리키고 연속된 값으로 되돌려 로봇 팔에 보낸다. RTX 4090 한 장에서 1초에 약 6 번 행동을 낸다</title>
+  <title>OpenVLA 의 action token 생성. 카메라 영상은 DINOv2 와 SigLIP 과 projector 를 거쳐, 지시문은 token 으로 Llama 2 7B 에 들어가고, 모델은 위치 변화 3 개, 회전 변화 3 개, 집게 1 개의 action token 7 개를 forward 7 번으로 하나씩 고른다. 각 token 은 256 개 bin 중 하나를 가리키고 연속된 값으로 되돌려 로봇 팔에 보낸다. RTX 4090 한 장에서 1초에 약 6 번 행동을 만든다</title>
   <defs><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker></defs>
   <rect x="1" y="1" width="678" height="398" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="340.0" y="32.0" fill="#94a3b8" font-size="14" text-anchor="middle">OpenVLA: 영상과 지시문 뒤에 action token 7 개를 하나씩 생성한다</text>
@@ -15,7 +15,7 @@
   <rect x="372.0" y="56.0" width="284.0" height="112.0" rx="8" fill="#111a2e" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="514.0" y="98.0" fill="#e2e8f0" font-size="16" text-anchor="middle" font-weight="600">Llama 2 7B</text>
   <text x="514.0" y="120.0" fill="#94a3b8" font-size="13" text-anchor="middle">decoder-only Transformer</text>
-  <text x="514.0" y="140.0" fill="#94a3b8" font-size="13" text-anchor="middle">다음 token 의 확률표를 낸다</text>
+  <text x="514.0" y="140.0" fill="#94a3b8" font-size="13" text-anchor="middle">다음 token 의 확률표를 만든다</text>
   <line x1="340.0" y1="80.0" x2="368.0" y2="80.0" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
   <line x1="340.0" y1="144.0" x2="368.0" y2="144.0" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
   <rect x="40.0" y="232.0" width="76.0" height="44.0" rx="6" fill="#111a2e" stroke="#7fc4a2" stroke-width="1.5"/>

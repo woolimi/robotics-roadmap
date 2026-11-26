@@ -317,7 +317,7 @@ function Slow({ f }: { f: number }) {
           },
           {
             from: 1 * BEAT,
-            text: "사람의 시연에는 상자를 왼쪽으로 돌아간 길도, 오른쪽으로 돌아간 길도 있습니다",
+            text: "시연에는 상자를 왼쪽으로 돌아간 길도 오른쪽으로 돌아간 길도 있습니다",
           },
           {
             from: 2 * BEAT,
@@ -593,7 +593,7 @@ function Straight({ f }: { f: number }) {
         items={[
           {
             from: 0 * BEAT,
-            text: "배우는 방법은 이렇습니다. 낙서 하나와 정답 길 하나를 짝지어 놓습니다",
+            text: "낙서 하나와 정답 길 하나를 짝지어 놓고 배웁니다",
           },
           { from: 1 * BEAT, text: "짝이 된 점끼리 곧은 선으로 잇습니다" },
           {
@@ -606,7 +606,7 @@ function Straight({ f }: { f: number }) {
           },
           {
             from: 4 * BEAT,
-            text: "모델에게 섞인 길을 보여 주고, 점마다 어느 쪽으로 얼마나 빨리 갈지 묻습니다",
+            text: "모델에 섞인 길을 보여 주고 점마다 가야 할 방향과 속도를 맞히게 합니다",
           },
           {
             from: 5 * BEAT,
@@ -732,11 +732,11 @@ function Walk({ f }: { f: number }) {
           },
           {
             from: 1 * BEAT,
-            text: "모델이 알려 준 방향과 빠르기대로 한 걸음 갑니다",
+            text: "모델이 낸 방향과 속도대로 한 걸음 갑니다",
           },
           {
             from: 2 * BEAT,
-            text: "도착한 자리에서 다시 물어보고, 알려 준 대로 또 걷습니다",
+            text: "도착한 자리에서 다시 방향을 구하고, 그대로 또 걷습니다",
           },
           {
             from: 3 * BEAT,
@@ -744,7 +744,7 @@ function Walk({ f }: { f: number }) {
           },
           {
             from: 4 * BEAT,
-            text: "걸음마다 모델을 한 번씩 부르니, 걸음이 적을수록 길이 빨리 나옵니다",
+            text: "걸음마다 모델을 한 번씩 계산하니, 걸음이 적을수록 길이 빨리 나옵니다",
           },
         ]}
       />
@@ -1029,7 +1029,7 @@ function Cross({ f }: { f: number }) {
           },
           {
             from: 4 * BEAT,
-            text: "그래서 모델이 만든 길은 엇갈리지 않고, 가운데 근처에서 휘어 한쪽으로 갈립니다",
+            text: "그래서 모델이 만든 길은 가운데 근처에서 휘어 한쪽으로 갈립니다",
           },
           {
             from: 5 * BEAT,
@@ -1047,7 +1047,7 @@ function Cross({ f }: { f: number }) {
 
 // ---------- chapter 5: the robot ----------
 
-const ROBOT_BEATS = 7;
+const ROBOT_BEATS = 8;
 const GRID = { x: 50, y: 100, cols: 4, rows: 3, cell: 30 };
 const ROUTE: View = { cx: 600, cy: 185, sx: 1.7, sy: 0.9 };
 
@@ -1231,9 +1231,9 @@ function Robot({ f }: { f: number }) {
             lit={1}
           />
           {[
-            { x: 140, text: "낙서와 정답을 곧은 선으로 잇고" },
-            { x: 400, text: "그 위의 속도를 맞히게 배워" },
-            { x: 660, text: "몇 걸음만 걸어 길을 만든다" },
+            { x: 140, text: "낙서와 정답을 곧은 선으로 잇습니다" },
+            { x: 400, text: "그 위의 속도를 맞히게 배웁니다" },
+            { x: 660, text: "몇 걸음만 걸어 길을 만듭니다" },
           ].map((item, i) => (
             <g
               key={item.x}
@@ -1272,7 +1272,7 @@ function Robot({ f }: { f: number }) {
           },
           {
             from: 2 * BEAT,
-            text: "출발은 낙서 같은 동작 묶음이고, 방향과 빠르기는 모델이 알려 줍니다",
+            text: "출발은 낙서 같은 동작 묶음이고, 방향과 속도는 모델이 계산합니다",
           },
           {
             from: 3 * BEAT,
@@ -1280,7 +1280,7 @@ function Robot({ f }: { f: number }) {
           },
           {
             from: 4 * BEAT,
-            text: "로봇은 이 동작대로 움직이고, 다 가기 전에 새 사진으로 다음 동작을 만듭니다",
+            text: "로봇은 이 동작대로 움직이다가 새 사진으로 다음 동작을 만듭니다",
           },
           {
             from: 5 * BEAT,
@@ -1288,7 +1288,7 @@ function Robot({ f }: { f: number }) {
           },
           {
             from: 6 * BEAT,
-            text: "낙서와 정답을 곧은 선으로 잇고 그 속도를 맞히는 방법을 flow matching 이라 부릅니다",
+            text: "낙서와 정답을 곧은 선으로 잇고 그 속도를 맞힙니다" }, { from: 7 * BEAT, text: "이 방법을 flow matching 이라고 부릅니다",
           },
         ]}
       />
@@ -1299,7 +1299,7 @@ function Robot({ f }: { f: number }) {
 const CHAPTERS = [
   { title: "느린 방법", beats: SLOW_BEATS, Scene: Slow },
   { title: "곧은 선", beats: LINE_BEATS, Scene: Straight },
-  { title: "걸어서 만들기", beats: WALK_BEATS, Scene: Walk },
+  { title: "단계별 생성", beats: WALK_BEATS, Scene: Walk },
   { title: "엇갈리는 선", beats: CROSS_BEATS, Scene: Cross },
   { title: "로봇 모델", beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<

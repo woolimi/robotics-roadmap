@@ -35,7 +35,7 @@
   <rect x="516.0" y="70.0" width="18.0" height="18.0" rx="0" fill="#000000" stroke="#334155" stroke-width="1"/>
   <rect x="534.0" y="70.0" width="18.0" height="18.0" rx="0" fill="#000000" stroke="#334155" stroke-width="1"/>
   <text x="480.0" y="108.0" fill="#7fc4a2" font-size="13" text-anchor="middle">예측한 다음 이미지 (칸 2)</text>
-  <text x="320.0" y="140.0" fill="#94a3b8" font-size="13" text-anchor="middle">행동을 받는다 · 미래를 낸다</text>
+  <text x="320.0" y="140.0" fill="#94a3b8" font-size="13" text-anchor="middle">입력은 행동 · 출력은 미래</text>
   <line x1="24.0" y1="158.0" x2="616.0" y2="158.0" stroke="#1e293b" stroke-width="1.5"/>
   <text x="24.0" y="186.0" fill="#a99ad6" font-size="15" text-anchor="start">물체 인식 모델 (YOLO-World)</text>
   <rect x="30.0" y="210.0" width="110.0" height="80.0" rx="4" fill="#0e1628" stroke="#334155" stroke-width="1"/>

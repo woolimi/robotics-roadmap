@@ -144,7 +144,7 @@ function PhotoScene({ f }: { f: number }) {
           { from: 1 * BEAT, text: '사진은 아주 작은 점이 빽빽하게 모인 그림입니다' },
           { from: 2 * BEAT, text: '글은 단어 단위로 나누어 읽었는데요, 사진은 무엇으로 나눌까요?' },
           { from: 3 * BEAT, text: '점 하나에는 색 하나뿐이라 컵인지 사과인지 알 수 없습니다' },
-          { from: 4 * BEAT, text: '점마다 서로 묻기에는 점이 너무 많습니다' },
+          { from: 4 * BEAT, text: '점마다 서로 비교하기에는 점이 너무 많습니다' },
           { from: 5 * BEAT, text: '그래서 점 여러 개를 묶은 조각으로 자릅니다' },
         ]}
       />
@@ -252,7 +252,7 @@ function Pieces({ f }: { f: number }) {
           { from: 1 * BEAT, text: '조각 하나에는 점 하나와 달리 색뿐 아니라 작은 모양이 담겨 있습니다' },
           { from: 2 * BEAT, text: '조각 안의 점을 한 줄로 펼칩니다' },
           { from: 3 * BEAT, text: '펼친 줄을 규칙 하나로 짧은 꾸러미에 담습니다' },
-          { from: 4 * BEAT, text: '모든 조각에 같은 규칙을 씁니다. 규칙은 학습으로 정해집니다' },
+          { from: 4 * BEAT, text: '모든 조각에 같은 규칙을 씁니다. 규칙은 학습으로 정합니다' },
           { from: 5 * BEAT, text: '이제 사진도 단어처럼 조각 꾸러미의 줄이 되었습니다' },
         ]}
       />
@@ -334,7 +334,7 @@ function Order({ f }: { f: number }) {
           { from: 1 * BEAT, text: '두 조각의 자리를 바꾼 사진도 모델에게는 같은 줄입니다' },
           { from: 2 * BEAT, text: '그래서 조각마다 자리 표시를 더해 줍니다. 이제 두 줄은 다릅니다' },
           { from: 3 * BEAT, text: '사진 전체를 대표할 빈 조각도 맨 앞에 하나 붙입니다' },
-          { from: 4 * BEAT, text: '이 빈 조각이 다른 조각의 정보를 가져와 사진 전체를 요약합니다' },
+          { from: 4 * BEAT, text: '이 빈 조각에 다른 조각의 정보를 반영해 사진 전체를 요약합니다' },
         ]}
       />
     </>
@@ -407,9 +407,9 @@ function VitStack({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '줄 선 조각들은 글의 단어와 똑같이 Transformer 에 들어갑니다' },
-          { from: 1 * BEAT, text: '조각마다 다른 조각이 얼마나 관련 있는지 묻고 정보를 가져옵니다' },
+          { from: 1 * BEAT, text: '조각마다 다른 조각이 얼마나 관련 있는지 계산해 정보를 반영합니다' },
           { from: 2 * BEAT, text: '예전 방식은 가까운 곳만 보지만, 이 구조는 처음부터 먼 조각도 봅니다' },
-          { from: 3 * BEAT, text: '사진을 조각으로 잘라 Transformer 에 넣는 이 방법을 ViT 라고 부릅니다' },
+          { from: 3 * BEAT, text: '사진을 조각으로 잘라 Transformer 에 넣는 방법을 ViT 라고 부릅니다' },
         ]}
       />
     </>
@@ -502,8 +502,9 @@ function Cost({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '조각을 작게 자르면 사진을 더 자세히 볼 수 있습니다' },
-          { from: 1 * BEAT, text: '대신 조각이 많아져서, 서로 묻는 횟수는 훨씬 더 빨리 늘어납니다' },
-          { from: 2 * BEAT, text: '예전 방식은 사진의 성질을 미리 알고 시작하지만, 이 구조는 모두 새로 배워야 해서 처음에는 더딥니다' },
+          { from: 1 * BEAT, text: '대신 조각이 많아져서, 서로 비교하는 횟수는 훨씬 더 빨리 늘어납니다' },
+          { from: 2 * BEAT, text: '예전 방식은 사진의 성질을 미리 알고 시작합니다' },
+          { from: 2 * BEAT + 60, text: '이 구조는 모두 새로 배워야 해서 처음에는 더딥니다' },
           { from: 3 * BEAT, text: '하지만 사진을 아주 많이 보여 주면 이 구조가 앞서 갑니다' },
         ]}
       />
@@ -576,7 +577,7 @@ function Robot({ f }: { f: number }) {
           { from: 0 * BEAT, text: '로봇 팔은 사진 조각과 "빨간 컵 집어" 라는 말을 함께 읽습니다' },
           { from: 1 * BEAT, text: '사진 전체를 요약 하나로 줄이면 컵이 어디 있는지가 흐려집니다' },
           { from: 2 * BEAT, text: '그래서 요약 하나 대신 조각을 전부 언어 모델에 넘깁니다' },
-          { from: 3 * BEAT, text: '말 속의 "컵" 이 컵이 찍힌 조각에서 정보를 가져옵니다' },
+          { from: 3 * BEAT, text: '말 속의 "컵" 에 컵이 찍힌 조각의 정보가 반영됩니다' },
           { from: 4 * BEAT, text: 'OpenVLA 와 π0 같은 로봇 모델이 이 방식으로 사진을 읽습니다' },
         ]}
       />

@@ -130,7 +130,7 @@ function Names({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇에게 "파란 머그컵을 집어" 라고 말합니다' },
           { from: 1 * BEAT, text: '예전 방법은 정해진 이름표 목록에서 물체를 고릅니다' },
-          { from: 2 * BEAT, text: '그런데 목록에는 그냥 "컵" 만 있어서 "파란 머그컵" 을 고를 수 없습니다' },
+          { from: 2 * BEAT, text: '그런데 목록에는 "컵" 뿐이라 "파란 머그컵" 을 고를 수 없습니다' },
           { from: 3 * BEAT, text: '이름이 하나 늘 때마다 사진을 모아 다시 가르쳐야 합니다' },
           { from: 4 * BEAT, text: '사진과 글을 직접 비교할 수 있다면 목록이 필요 없습니다' },
         ]}
@@ -299,7 +299,7 @@ function SharedMap({ f }: { f: number }) {
           { from: 3 * BEAT, text: '배우면서 짝인 사진과 글의 점을 가깝게 끌어당깁니다' },
           { from: 4 * BEAT, text: '짝이 아닌 것은 멀리 밀어냅니다. 고양이 사진과 자동차 설명처럼요' },
           { from: 5 * BEAT, text: '고양이와 개는 뜻이 비슷하니 자연스럽게 서로 가까이 놓입니다' },
-          { from: 6 * BEAT, text: '두 점이 가까운 정도가 곧 사진과 글이 잘 맞는 정도입니다' },
+          { from: 6 * BEAT, text: '두 점이 가까울수록 사진과 글이 잘 맞습니다' },
         ]}
       />
     </>
@@ -407,9 +407,10 @@ function Weak({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '약한 점도 있습니다. 글에 잘 적히지 않는 것은 지도에 잘 담기지 않습니다' },
-          { from: 1 * BEAT, text: '고양이 두 마리와 세 마리는 거의 같은 점수를 받습니다' },
-          { from: 2 * BEAT, text: '순서만 다른 두 문장도 같은 점수를 받습니다' },
+          { from: 0 * BEAT, text: '약한 점도 있습니다' },
+          { from: 0 * BEAT + 60, text: '글에 잘 적히지 않는 것은 지도에 잘 담기지 않습니다' },
+          { from: 1 * BEAT, text: '고양이 두 마리와 세 마리는 거의 같은 점수가 나옵니다' },
+          { from: 2 * BEAT, text: '순서만 다른 두 문장도 같은 점수가 나옵니다' },
           { from: 3 * BEAT, text: '참새와 박새처럼 겉모습이 닮은 새는 구별이 어렵습니다' },
         ]}
       />
@@ -481,10 +482,10 @@ function RobotPick({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '이름표의 한계', beats: LIST_BEATS, Scene: Names },
   { title: '사진과 글의 짝', beats: PAIRS_BEATS, Scene: Pairs },
-  { title: '같은 지도에 놓기', beats: SHARED_BEATS, Scene: SharedMap },
-  { title: '문장으로 묻기', beats: ASK_BEATS, Scene: Ask },
+  { title: '공통 지도', beats: SHARED_BEATS, Scene: SharedMap },
+  { title: '문장 질의', beats: ASK_BEATS, Scene: Ask },
   { title: '약한 점', beats: WEAK_BEATS, Scene: Weak },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: RobotPick },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: RobotPick },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

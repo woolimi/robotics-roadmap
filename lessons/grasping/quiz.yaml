@@ -39,7 +39,7 @@
       answer: 3
       explanation: |
         a 는 손이 다가가는 방향이고 b 는 두 손가락이 닫히는 방향인데, 둘은 서로 직각이다. 둘을 정하면 둘에 직각인 셋째 축도 따라 나오므로
-        gripper 의 rotation 이 하나로 정해진다. 힘의 크기와 무게중심은 방향 vector 로 정해지지 않고, 폭과 성공 확률은 network 가 따로 내는 값이다.
+        gripper 의 rotation 이 하나로 정해진다. 힘의 크기와 무게중심은 방향 vector 로 정해지지 않고, 폭과 성공 확률은 network 가 따로 예측하는 값이다.
 
 - topic: friction-cone
   title: friction cone
@@ -158,7 +158,7 @@
       answer: 2
       explanation: |
         손가락이 낼 수 있는 wrench 는 primitive wrench 를 양수 비율로 섞은 것이다. 이들의 convex hull 이 원점을 안쪽에 품으면 모든 방향의
-        wrench 를 낼 수 있어 force closure 다. 모두 같은 방향을 가리키면 오히려 반대 방향을 못 내고, 크기가 같은지나 접촉 개수만으로는 판단할 수 없다.
+        wrench 를 만들 수 있어 force closure 다. 모두 같은 방향을 가리키면 오히려 반대 방향을 만들지 못하고, 크기가 같은지나 접촉 개수만으로는 판단할 수 없다.
 
 - topic: grip-force
   title: grip force
@@ -198,7 +198,7 @@
       explanation: |
         무게중심이 grasp 축에서 d 만큼 떨어지면 gravity 가 m g d 의 torque 를 만든다. point contact 는 이 축을 도는 torque 를 막지 못하고, 패드
         접촉면 안의 torsional friction 만 버틴다. 둥근 패드 전체에 압력이 고르게 퍼진다고 가정하면 그 한계는 패드 하나에 (2/3)μFR 로 작아서
-        물체가 돈다. 아래로 떨어지지
+        물체가 회전한다. 아래로 떨어지지
         않았으니 마찰 2μF 는 충분하고, antipodal 이나 μ 의 변화와는 관계없다. 그래서 무게중심 가까이를 쥔다.
 
 - topic: epsilon-quality
@@ -246,13 +246,13 @@
     - question: |
         Dex-Net 2.0 의 GQ-CNN 은 무엇을 입력받아 무엇을 내는가?
       choices:
-        - 'RGB 사진 한 장을 받아 IK 를 거치지 않고 팔의 관절 각도를 바로 낸다'
-        - '후보 grasp 에 맞춰 자르고 돌린 depth image 조각을 받아 그 grasp 의 성공 확률을 낸다'
+        - 'RGB 사진 한 장을 받아 IK 를 거치지 않고 팔의 관절 각도를 바로 예측한다'
+        - '후보 grasp 에 맞춰 자르고 돌린 depth image 조각을 받아 그 grasp 의 성공 확률을 예측한다'
         - '물체 이름을 받아, database 에서 그 물체에 미리 계산해 둔 grasp 를 꺼낸다'
         - 'point cloud 를 받아 물체의 3D mesh 를 복원하고, 그 mesh 위에서 grasp 를 계산한다'
       answer: 1
       explanation: |
-        GQ-CNN 은 후보마다 depth image 를 grasp 중심에 맞춰 자르고 grasp 축 방향으로 돌린 조각과 gripper depth 를 받아 성공 확률을 낸다. 후보에
+        GQ-CNN 은 후보마다 depth image 를 grasp 중심에 맞춰 자르고 grasp 축 방향으로 돌린 조각과 gripper depth 를 받아 성공 확률을 예측한다. 후보에
         모두 점수를 매긴 뒤 도달·충돌 조건을 통과한 최고 점수 후보를 실행한다. 관절 각도는 IK 로 구하고, database 에서 grasp 를 꺼내는 것은
         registration 기반 방법이며, GQ-CNN 은 mesh 를 복원하지 않는다.
     - question: |
@@ -272,11 +272,11 @@
       choices:
         - 'grasp 를 위에서 내려가는 planar grasp 로 바꿔, 숫자 4 개만 내도록 줄였다'
         - '물체마다 class 를 먼저 인식하고, class 별로 미리 저장한 grasp 를 꺼내 썼다'
-        - '점 하나를 접촉점으로 삼아, 점마다 점수·approach·baseline 방향·폭만 낸다'
+        - '점 하나를 접촉점으로 삼아, 점마다 점수·approach·baseline 방향·폭만 예측한다'
         - 'grasp 의 rotation 행렬 숫자 9 개와 위치 3 개를 그대로 regression 했다'
       answer: 2
       explanation: |
-        Contact-GraspNet 은 point cloud 의 점을 손가락이 닿을 접촉점 c 로 삼고, 점마다 점수와 방향 a·b, 폭 w 를 낸다. gripper 위치는 t = c +
+        Contact-GraspNet 은 point cloud 의 점을 손가락이 닿을 접촉점 c 로 삼고, 점마다 점수와 방향 a·b, 폭 w 를 예측한다. gripper 위치는 t = c +
         (w ÷ 2) b + d a 로 계산하므로 점 위에서 4 자유도만 맞히면 된다. planar grasp 로 줄이지 않고 6-DoF 를 유지했고 class 를 인식하지도
         않으며, rotation 행렬을 그대로 regression 하는 방식도 아니다.
 

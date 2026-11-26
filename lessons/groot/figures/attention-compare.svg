@@ -37,6 +37,6 @@
   <line x1="630" y1="180" x2="630" y2="268" stroke="#7cb4d8" stroke-width="2"/>
   <line x1="630" y1="268" x2="666" y2="268" stroke="#7cb4d8" stroke-width="2" marker-end="url(#arrow-b)"/>
   <line x1="630" y1="180" x2="666" y2="180" stroke="#7cb4d8" stroke-width="2" marker-end="url(#arrow-b)"/>
-  <text x="645" y="330" fill="#94a3b8" font-size="12" text-anchor="middle">φ 하나를 cross-attention block 마다 다시 읽는다</text>
+  <text x="645" y="330" fill="#94a3b8" font-size="12" text-anchor="middle">φ 하나를 cross-attention block 마다 다시 참조한다</text>
   <text x="645" y="350" fill="#94a3b8" font-size="12" text-anchor="middle">→ 두 부분의 층 구조를 맞출 필요가 없다</text>
 </svg>

@@ -63,7 +63,7 @@ const dot = (i: number, opacity = 1, lit = 0, r = 8) => (
 
 // ---------- chapter 1: the planned points ----------
 
-const PLAN_BEATS = 4
+const PLAN_BEATS = 5
 
 function Plan({ f }: { f: number }) {
   const chip = beat(f, 0, 30)
@@ -101,7 +101,8 @@ function Plan({ f }: { f: number }) {
           { from: 0 * BEAT, text: '로봇 팔이 움직일 길을 계획하는 담당이 있습니다' },
           { from: 1 * BEAT, text: '계획의 결과는 듬성듬성 찍은 점 목록입니다' },
           { from: 2 * BEAT, text: '그런데 팔은 점과 점 사이에서도 계속 새 명령을 기다립니다' },
-          { from: 3 * BEAT, text: '점 사이를 채우는 일과 팔이 계획대로 가는지 지켜보는 일은 아직 맡은 곳이 없습니다' },
+          { from: 3 * BEAT, text: '점 사이를 채우는 일은 아직 맡은 곳이 없습니다' },
+          { from: 4 * BEAT, text: '팔이 계획대로 가는지 지켜보는 일도 맡은 곳이 없습니다' },
         ]}
       />
     </>
@@ -129,7 +130,7 @@ function Join({ f }: { f: number }) {
           <Arrow d={toPath(DOTS)} t={straight} color={ANIM.object} width={2} head={false} />
         </g>
         <text x={DOTS[3][0]} y={DOTS[3][1] - 20} textAnchor="middle" fill={ANIM.object} fontSize={15} fontWeight={600} opacity={kink * (1 - curve)}>
-          덜컥
+          갑자기 꺾임
         </text>
         <Arrow d={toPath(CURVE)} t={curve} color={ANIM.accent} width={2.5} head={false} />
         {curve > 0.3 &&
@@ -165,8 +166,8 @@ function Join({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '점 사이를 이어 주는 담당을 두면 됩니다' },
-          { from: 1 * BEAT, text: '점만 직선으로 이으면 꺾이는 자리에서 팔이 덜컥합니다' },
-          { from: 2 * BEAT, text: '점마다 움직이는 방향과 빠르기까지 알려 주면 매끄럽게 이을 수 있습니다' },
+          { from: 1 * BEAT, text: '점만 직선으로 이으면 꺾이는 자리에서 팔이 갑자기 꺾입니다' },
+          { from: 2 * BEAT, text: '점마다 움직이는 방향과 속도까지 정해 주면 매끄럽게 이을 수 있습니다' },
           { from: 3 * BEAT, text: '매끄러운 길 위에서 아주 잘게 나눈 명령을 하나씩 꺼냅니다' },
           { from: 4 * BEAT, text: '점 하나 사이에도 명령이 아주 많이 들어갑니다' },
         ]}
@@ -320,7 +321,7 @@ function Watch({ f }: { f: number }) {
 
 // ---------- chapter 5: keeping the beat ----------
 
-const BEAT_BEATS = 5
+const BEAT_BEATS = 6
 const TICK_X = Array.from({ length: 17 }, (_, i) => 60 + i * 42)
 const JITTER = [0, 7, -9, 11, -6, 13, -10, 8, -12, 9, -7, 12, -9, 6, -11, 10, -5]
 const GAP = [8, 9, 10, 11]
@@ -379,10 +380,11 @@ function Rhythm({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '이 모든 일은 일정한 박자에 맞춰 되풀이됩니다' },
-          { from: 1 * BEAT, text: '박자가 들쭉날쭉하면 팔의 움직임도 거칠어집니다' },
+          { from: 1 * BEAT, text: '박자가 불규칙하면 팔의 움직임도 거칠어집니다' },
           { from: 2 * BEAT, text: '보통 컴퓨터는 다른 일에 밀려 제시간에 깨어나지 못할 때가 있습니다' },
           { from: 3 * BEAT, text: '밀려서 놓친 박자에는 팔에 새 명령이 가지 않습니다' },
-          { from: 4 * BEAT, text: '그래서 제어 담당에게 먼저 일할 권리를 주고, 기다리는 코드는 넣지 않습니다' },
+          { from: 4 * BEAT, text: '그래서 제어 담당에게 먼저 일할 권리를 줍니다' },
+          { from: 5 * BEAT, text: '제어 안에는 대기하는 계산을 넣지 않습니다' },
         ]}
       />
     </>
@@ -391,7 +393,7 @@ function Rhythm({ f }: { f: number }) {
 
 // ---------- chapter 6: practice arms, then the names ----------
 
-const SWAP_BEATS = 6
+const SWAP_BEATS = 8
 
 function Swap({ f }: { f: number }) {
   const lefts = fade(f, 0, 30)
@@ -437,11 +439,13 @@ function Swap({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '진짜 팔이 없어도 같은 설정을 미리 시험해 볼 수 있습니다' },
-          { from: 1 * BEAT, text: '통역 부분만 바꿔 끼우면 시뮬레이터 속 팔도, 가짜 팔도 움직일 수 있습니다' },
+          { from: 1 * BEAT, text: '통역 부분만 바꿔 끼우면 시뮬레이터 속 팔도 가짜 팔도 움직일 수 있습니다' },
           { from: 2 * BEAT, text: '가짜 팔은 받은 명령을 그대로 자기 위치로 돌려줍니다' },
           { from: 3 * BEAT, text: '그래서 어긋나는 일이 전혀 없고, 연결이 맞는지만 확인됩니다' },
           { from: 4 * BEAT, text: '벗어남과 밀림은 시뮬레이터나 진짜 팔에서 다시 확인해야 합니다' },
-          { from: 5 * BEAT, text: '점 잇는 담당은 controller, 통역은 hardware interface 라고 부릅니다. 관리자는 controller_manager 입니다' },
+          { from: 5 * BEAT, text: '점 잇는 담당은 controller 라고 부릅니다' },
+          { from: 6 * BEAT, text: '통역은 hardware interface 입니다' },
+          { from: 7 * BEAT, text: '관리자는 controller_manager 입니다' },
         ]}
       />
     </>
@@ -450,10 +454,10 @@ function Swap({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '계획한 점', beats: PLAN_BEATS, Scene: Plan },
-  { title: '점 사이 잇기', beats: JOIN_BEATS, Scene: Join },
+  { title: '점 사이 연결', beats: JOIN_BEATS, Scene: Join },
   { title: '로봇과 연결', beats: LINK_BEATS, Scene: Link },
-  { title: '벗어남 확인', beats: WATCH_BEATS, Scene: Watch },
-  { title: '박자 지키기', beats: BEAT_BEATS, Scene: Rhythm },
+  { title: '이탈 확인', beats: WATCH_BEATS, Scene: Watch },
+  { title: '주기 유지', beats: BEAT_BEATS, Scene: Rhythm },
   { title: '바꿔 끼우기와 이름', beats: SWAP_BEATS, Scene: Swap },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

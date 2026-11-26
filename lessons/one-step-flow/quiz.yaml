@@ -6,7 +6,7 @@
   section: 순간-속도와-평균-속도
   variants:
     - question: |
-        flow matching 으로 학습한 network 는 위치 $x$ 와 시각 $t$ 에서의 순간 속도를 낸다. 생성 경로가 휘어 있을 때 Euler step 한 번
+        flow matching 으로 학습한 network 는 위치 $x$ 와 시각 $t$ 에서의 순간 속도를 출력한다. 생성 경로가 휘어 있을 때 Euler step 한 번
         ($t = 0$ 에서 1 까지)으로는 도착점에 닿지 못하는 이유는 무엇인가?
       choices:
         - 'Euler step 은 network 를 한 번 쓸 때마다 새 noise 를 더해서 경로가 무작위로 흔들리기 때문이다'
@@ -141,7 +141,7 @@
         - '경로 위의 이웃한 두 점의 순간 속도가 같아서, 경로가 어디서나 직선이 되게 하는 조건이다'
       answer: 1
       explanation: |
-        consistency model 은 경로 위의 어느 점을 받든 그 경로의 끝을 낸다. 같은 경로 위의 점은 끝이 같으므로 시각이 달라도 출력이 같아야
+        consistency model 은 경로 위의 어느 점을 넣어도 그 경로의 끝을 출력한다. 같은 경로 위의 점은 끝이 같으므로 시각이 달라도 출력이 같아야
         한다. 같은 시각의 다른 점은 다른 경로 위에 있을 수 있어서 끝이 다르다. 끝에 가까운 점일수록 입력이 이미 경로의 끝에 가까우므로 출력이
         입력에서 멀어지지 않는다. 경로를 직선으로 만드는 것은 reflow 의 목표에 가깝고, consistency model 의 조건은 끝 값이 같다는 것이다.
     - question: |
@@ -153,7 +153,7 @@
         - 'CD 는 boundary condition 이 필요 없고, CT 만 경로의 끝에서 입력을 그대로 내도록 출력을 고정한다'
       answer: 2
       explanation: |
-        CD 는 학습된 모델(teacher)로 solver step 을 한 번 밟아 같은 경로 위의 이웃한 점을 만들기 때문에 teacher 를 먼저 학습해야
+        CD 는 학습된 모델(teacher)로 solver step 을 한 번 가서 같은 경로 위의 이웃한 점을 만들기 때문에 teacher 를 먼저 학습해야
         하는 두 단계 학습이다. CT 는 같은 데이터와 같은 noise 를 두 시각으로 섞어 두 점을 만들므로 teacher 가 필요 없다. 두 방법 모두 1 step sampling 을
         할 수 있다. CD 도 데이터를 쓴다. boundary condition 은 두 방법 모두 network 출력 식으로 지킨다.
     - question: |
@@ -271,17 +271,17 @@
         step 수와 상관없이 남아서 3.3 배만 빨라졌다. 1 step 모델의 network 를 10 배로 키우지 않았다. chunk 길이는 바뀌지 않았다. GPU 를
         깨우는 시간이 주된 원인이라는 근거는 없고, 남은 시간은 VLM 계산이다.
     - question: |
-        Diffusion Policy 를 아무 추가 학습 없이 1 step 으로 sampling 하면 Push-T 성공률이 0.12 였고, 1 step 용으로 학습한 shortcut model 은
-        0.87 이었다. 이 결과가 보여 주는 것은 무엇인가?
+        Diffusion Policy 를 아무 추가 학습 없이 1 step 으로 sampling 하면 Push-T 점수가 12% 였고, 1 step 용으로 학습한 shortcut model 은
+        87% 였다. 이 결과가 보여 주는 것은 무엇인가?
       choices:
-        - 'Push-T 는 1 step 으로는 풀 수 없는 과제라서, 어떤 방법으로 학습해도 성공률이 크게 떨어진다'
+        - 'Push-T 는 1 step 으로는 풀 수 없는 과제라서, 어떤 방법으로 학습해도 점수가 크게 떨어진다'
         - 'shortcut model 의 network 가 Diffusion Policy 보다 훨씬 커서, 같은 1 step 에서 더 잘 맞힌다'
         - '여러 step 용으로 학습한 모델을 1 step 으로 쓰면 크게 떨어지고, 1 step 에 맞는 학습을 해야 한다'
         - 'Diffusion Policy 는 1 step 에서 새 noise 를 더하지 못해서, 같은 action 만 반복해 실패한다'
       answer: 2
       explanation: |
-        같은 과제에서 여러 step 용 모델을 그대로 1 step 으로 쓰면 성공률이 0.12 였고, 1 step 에 맞게 학습한 모델은 0.87 이었다. 그래서 1 step
-        으로 쓰려면 그에 맞는 학습이 필요하다. shortcut model 이 0.87 을 냈으므로 Push-T 는 1 step 으로도 풀 수 있다. 결과의 차이는
+        같은 과제에서 여러 step 용 모델을 그대로 1 step 으로 쓰면 점수가 12% 였고, 1 step 에 맞게 학습한 모델은 87% 였다. 그래서 1 step
+        으로 쓰려면 그에 맞는 학습이 필요하다. shortcut model 이 87% 를 기록했으므로 Push-T 는 1 step 으로도 풀 수 있다. 결과의 차이는
         network 의 크기가 아니라 학습 방법에서 온다. Diffusion Policy 는 여러 step 을 전제로 학습한 모델이라 1 step 으로 크게 건너뛰면
         결과가 크게 나빠진다. 같은 action 만 반복한다는 근거는 없다.
     - question: |

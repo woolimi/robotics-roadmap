@@ -68,10 +68,10 @@ function Seen({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇 팔 손목에 카메라가 달려 있습니다' },
           { from: 1 * BEAT, text: '카메라가 컵을 찾았습니다' },
-          { from: 2 * BEAT, text: '카메라는 컵이 자기 앞 어디쯤인지 알려 줍니다' },
+          { from: 2 * BEAT, text: '카메라로는 컵이 자기 앞 어디쯤인지 알 수 있습니다' },
           { from: 3 * BEAT, text: '그런데 팔이 손을 뻗으려면 몸통에서 본 컵 자리가 필요합니다' },
-          { from: 4 * BEAT, text: '같은 컵인데 어디서 재느냐에 따라 말이 달라집니다' },
-          { from: 5 * BEAT, text: '카메라의 말을 몸통의 말로 옮기는 계산이 필요합니다' },
+          { from: 4 * BEAT, text: '같은 컵인데 어디서 재느냐에 따라 위치 값이 달라집니다' },
+          { from: 5 * BEAT, text: '카메라 기준의 위치를 몸통 기준의 위치로 바꾸는 계산이 필요합니다' },
         ]}
       />
     </>
@@ -143,8 +143,8 @@ function Order({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '카메라는 몸통에서 떨어진 곳에 달려 있습니다' },
           { from: 1 * BEAT, text: '게다가 카메라는 방향도 돌아 있습니다' },
-          { from: 2 * BEAT, text: '카메라가 본 컵은 카메라의 방향으로 적은 말입니다' },
-          { from: 3 * BEAT, text: '그 말을 방향 그대로 붙이면 엉뚱한 곳을 가리킵니다' },
+          { from: 2 * BEAT, text: '카메라가 본 컵 위치는 카메라의 방향으로 적은 값입니다' },
+          { from: 3 * BEAT, text: '그 값을 방향 그대로 붙이면 엉뚱한 곳을 가리킵니다' },
           { from: 4 * BEAT, text: '먼저 화살표를 몸통의 방향에 맞게 돌립니다' },
           { from: 5 * BEAT, text: '그다음 떨어진 만큼 옮기면 컵 자리에 닿습니다' },
         ]}
@@ -250,7 +250,7 @@ const AVERAGED = [
   { deg: 90, len: 1 },
 ]
 const EVEN = [0, 22.5, 45, 67.5, 90]
-const DIRECTION_BEATS = 8
+const DIRECTION_BEATS = 9
 
 function Direction({ f }: { f: number }) {
   const ways = WAYS.map((_, i) => fade(f, i * 8, i * 8 + 14))
@@ -316,7 +316,7 @@ function Direction({ f }: { f: number }) {
             <Arrow key={i} d={seg(PIVOT, dirOf(a.deg, STICK * a.len))} t={avg} color={ANIM.object} width={3} head={false} />
           ))}
           <text x={650} y={170} textAnchor="middle" fill={ANIM.object} fontSize={14}>
-            간격이 들쭉날쭉하고 쪼그라듦
+            간격이 고르지 않고 줄어듦
           </text>
         </g>
         <g opacity={even}>
@@ -334,12 +334,13 @@ function Direction({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇의 방향을 컴퓨터에 적는 방법은 여러 가지입니다' },
           { from: 1 * BEAT, text: '비행기처럼 기울이고 숙이고 틀어서 적으면 읽기 쉽습니다' },
-          { from: 2 * BEAT, text: '그런데 코를 완전히 들면 두 동작이 같은 일을 해서 하나를 잃습니다' },
+          { from: 2 * BEAT, text: '그런데 코를 완전히 들면 두 회전축이 겹쳐 회전 한 가지를 쓸 수 없게 됩니다' },
           { from: 3 * BEAT, text: '어떤 방향이든 축 하나를 중심으로 한 번 돌린 것으로 적을 수 있습니다' },
           { from: 4 * BEAT, text: '이 축과 돌린 양을 짝지은 숫자 묶음은 잃는 것이 없습니다' },
-          { from: 5 * BEAT, text: '두 방향 사이를 숫자 평균으로 이으면 간격이 고르지 않고 쪼그라듭니다' },
+          { from: 5 * BEAT, text: '두 방향 사이를 숫자 평균으로 이으면 간격이 고르지 않고 줄어듭니다' },
           { from: 6 * BEAT, text: '묶음 위에서 일정하게 움직이면 간격도 크기도 고릅니다' },
-          { from: 7 * BEAT, text: '이 묶음이 quaternion 이고, 이 방법이 slerp 입니다' },
+          { from: 7 * BEAT, text: '이 묶음이 quaternion 입니다' },
+          { from: 8 * BEAT, text: '이 방법이 slerp 입니다' },
         ]}
       />
     </>
@@ -427,8 +428,10 @@ function Frames({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇 안에는 이런 자리가 여럿이고, 하나하나가 frame 입니다. 자리의 위치와 방향을 묶어 pose 라 합니다' },
-          { from: 1 * BEAT, text: '이웃한 frame 사이마다 표를 하나씩 저장해 둡니다. ROS 2 에서는 tf2 가 맡습니다' },
+          { from: 0 * BEAT, text: '로봇 안에는 이런 자리가 여럿이고, 하나하나가 frame 입니다' },
+          { from: 0 * BEAT + 60, text: '자리의 위치와 방향을 묶어 pose 라고 합니다' },
+          { from: 1 * BEAT, text: '이웃한 frame 사이마다 표를 하나씩 저장해 둡니다' },
+          { from: 1 * BEAT + 60, text: 'ROS 2 에서는 tf2 가 맡습니다' },
           { from: 2 * BEAT, text: '카메라가 본 컵을 몸통으로, 지도로 옮길 때 tf2 가 표를 이어 곱해 줍니다' },
           { from: 3 * BEAT, text: '바퀴 로봇은 바퀴가 돈 만큼 출발점에서 몸통까지의 표를 계속 고칩니다' },
           { from: 4 * BEAT, text: '지도와 맞춘 몸통 자리에서 거꾸로 계산해, 지도와 출발점 사이의 표를 고칩니다' },
@@ -440,8 +443,8 @@ function Frames({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '카메라가 본 컵', beats: SEEN_BEATS, Scene: Seen },
-  { title: '방향 먼저, 옮기기는 나중', beats: ORDER_BEATS, Scene: Order },
-  { title: '단계 이어 붙이기', beats: CHAIN_BEATS, Scene: Chain },
+  { title: '회전 후 이동', beats: ORDER_BEATS, Scene: Order },
+  { title: '단계의 연결', beats: CHAIN_BEATS, Scene: Chain },
   { title: '방향을 적는 법', beats: DIRECTION_BEATS, Scene: Direction },
   { title: '로봇 안의 frame', beats: FRAMES_BEATS, Scene: Frames },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

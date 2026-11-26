@@ -121,7 +121,7 @@ function Reading({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '로봇 팔 관절에는 각도를 재는 센서가 있습니다' },
-          { from: 1 * BEAT, text: '센서가 알려 주는 것은 속도가 아니라 각도뿐입니다' },
+          { from: 1 * BEAT, text: '센서가 읽은 것은 속도가 아니라 각도뿐입니다' },
           { from: 2 * BEAT, text: '그래서 일정한 시간마다 각도를 읽어 둡니다' },
           { from: 3 * BEAT, text: '두 번 읽은 각도의 차이는 그 사이에 움직인 양입니다' },
           { from: 4 * BEAT, text: '움직인 양을 걸린 시간으로 나누면 속도가 나옵니다' },
@@ -247,7 +247,7 @@ function Faster({ f }: { f: number }) {
           { from: 1 * BEAT, text: '아주 천천히 도는 관절을 아주 자주 읽어 봅시다' },
           { from: 2 * BEAT, text: '대부분의 순간은 눈금이 그대로라서 속도가 멈춘 것으로 나옵니다' },
           { from: 3 * BEAT, text: '눈금이 바뀌는 순간에는 속도가 크게 튑니다' },
-          { from: 4 * BEAT, text: '더 자주 읽을수록 나누는 시간이 짧아져 튐도 더 커집니다' },
+          { from: 4 * BEAT, text: '더 자주 읽을수록 나누는 시간이 짧아져 튀는 정도도 더 커집니다' },
           { from: 5 * BEAT, text: '최근 값 여러 개를 평균하면 매끄러워집니다' },
           { from: 6 * BEAT, text: '대신 평균은 지난 값이라 실제 움직임보다 늦게 따라옵니다' },
         ]}
@@ -319,7 +319,7 @@ function Adding({ f }: { f: number }) {
         <g opacity={noise}>
           <Arrow d={poly(noisePts)} t={noise} color={ANIM.muted} width={2.5} head={false} />
           <text x={700} y={BASE_E - 34} textAnchor="end" fill={ANIM.muted} fontSize={14}>
-            들쭉날쭉한 오차
+            불규칙한 오차
           </text>
         </g>
       </svg>
@@ -330,7 +330,7 @@ function Adding({ f }: { f: number }) {
           { from: 1 * BEAT, text: '로봇은 회전 속도 센서의 값을 더해 바라보는 방향을 압니다' },
           { from: 2 * BEAT, text: '그런데 멈춰 있어도 센서는 한쪽으로 조금 치우친 값을 냅니다' },
           { from: 3 * BEAT, text: '치우친 값을 계속 더하면 오차가 시간에 비례해 쌓입니다' },
-          { from: 4 * BEAT, text: '들쭉날쭉한 오차는 서로 상쇄되어 천천히 커집니다' },
+          { from: 4 * BEAT, text: '불규칙한 오차는 서로 지워져서 천천히 커집니다' },
         ]}
       />
     </>
@@ -435,8 +435,8 @@ function Chain({ f }: { f: number }) {
           { from: 0 * BEAT, text: '모터와 관절 사이에는 감속기가 있습니다' },
           { from: 1 * BEAT, text: '모터가 많이 돌아도 관절은 조금만 돕니다' },
           { from: 2 * BEAT, text: '관절이 돌 때 손끝 높이가 변하는 비율은 팔을 든 정도에 따라 다릅니다' },
-          { from: 3 * BEAT, text: '단계마다의 비율을 곱하면 모터에서 손끝 높이까지의 비율이 나옵니다' },
-          { from: 4 * BEAT, text: '인공지능 모델을 학습시킬 때도 층마다의 비율을 이렇게 곱합니다' },
+          { from: 3 * BEAT, text: '단계마다 구한 비율을 곱하면 모터에서 손끝 높이까지의 비율이 나옵니다' },
+          { from: 4 * BEAT, text: '인공지능 모델을 학습시킬 때도 층마다 구한 비율을 이렇게 곱합니다' },
         ]}
       />
     </>
@@ -459,7 +459,7 @@ const CUP = pose(GOAL.a1, GOAL.a2)
 const ring = (cx: number, cy: number, r: number, a0: number, a1: number) =>
   `M ${cx + r * Math.cos(rad(a0))} ${cy - r * Math.sin(rad(a0))} A ${r} ${r} 0 0 0 ${cx + r * Math.cos(rad(a1))} ${cy - r * Math.sin(rad(a1))}`
 
-const ARM_BEATS = 9
+const ARM_BEATS = 10
 
 function Reach({ f }: { f: number }) {
   const move = fade(f, 4 * BEAT + 20, 4 * BEAT + 100)
@@ -551,14 +551,15 @@ function Reach({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '관절이 둘인 팔이 컵 쪽으로 손을 뻗어야 합니다' },
-          { from: 1 * BEAT, text: '관절마다 "조금 돌리면 컵에 얼마나 가까워져?" 하고 묻습니다' },
+          { from: 1 * BEAT, text: '관절마다 조금 돌렸을 때 컵에 얼마나 가까워지는지 계산합니다' },
           { from: 2 * BEAT, text: '답은 관절마다 하나씩이고, 막대가 길수록 효과가 큽니다' },
           { from: 3 * BEAT, text: '두 답을 합하면 관절을 얼마씩 돌려야 가장 빨리 가까워지는지 나옵니다' },
-          { from: 4 * BEAT, text: '조금 돌리고 다시 묻기를 되풀이하면 손끝이 컵에 닿습니다' },
+          { from: 4 * BEAT, text: '조금 돌리고 다시 계산하기를 되풀이하면 손끝이 컵에 닿습니다' },
           { from: 5 * BEAT, text: '반대로 관절 속도를 정하면 손끝이 갈 방향과 빠르기가 나옵니다' },
           { from: 6 * BEAT, text: '이렇게 변하는 비율을 구하는 계산을 미분(derivative)이라 합니다' },
           { from: 7 * BEAT, text: '단계마다 비율을 곱하는 방법은 chain rule 입니다' },
-          { from: 8 * BEAT, text: '관절마다 모은 답이 gradient, 손끝과 잇는 표가 Jacobian 입니다' },
+          { from: 8 * BEAT, text: '관절마다 모은 답을 gradient 라고 부릅니다' },
+          { from: 9 * BEAT, text: '손끝과 관절을 잇는 표는 Jacobian 입니다' },
         ]}
       />
     </>
@@ -566,10 +567,10 @@ function Reach({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '속도 구하기', beats: READ_BEATS, Scene: Reading },
-  { title: '자주 읽으면', beats: FAST_BEATS, Scene: Faster },
-  { title: '더하면', beats: SUM_BEATS, Scene: Adding },
-  { title: '비율 곱하기', beats: CHAIN_BEATS, Scene: Chain },
+  { title: '속도의 계산', beats: READ_BEATS, Scene: Reading },
+  { title: '읽는 간격의 영향', beats: FAST_BEATS, Scene: Faster },
+  { title: '속도 누적', beats: SUM_BEATS, Scene: Adding },
+  { title: '비율의 곱', beats: CHAIN_BEATS, Scene: Chain },
   { title: '관절 두 개', beats: ARM_BEATS, Scene: Reach },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

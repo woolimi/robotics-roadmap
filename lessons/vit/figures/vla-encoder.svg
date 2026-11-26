@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>PaliGemma 를 바탕으로 한 VLA 의 사진 입력 처리. 224×224 사진을 14×14 pixel patch 256 개로 잘라 SigLIP(ViT 구조)에 넣고, 나온 256 개 vector 를 모두 image token 으로 언어 모델에 넘긴다. 지시문 token 과 함께 읽은 뒤 로봇 행동을 낸다</title>
+  <title>PaliGemma 를 바탕으로 한 VLA 의 사진 입력 처리. 224×224 사진을 14×14 pixel patch 256 개로 잘라 SigLIP(ViT 구조)에 넣고, 나온 256 개 vector 를 모두 image token 으로 언어 모델에 넘긴다. 지시문 token 과 함께 읽은 뒤 로봇 행동을 정한다</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
@@ -68,5 +68,5 @@
   <line x1="492" y1="182" x2="446" y2="232" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
   <rect x="320" y="236" width="130" height="40" rx="8" fill="#111a2e" stroke="#d88b8b" stroke-width="2"/>
   <text x="385" y="261" fill="#d88b8b" font-size="14" text-anchor="middle">로봇 행동</text>
-  <text x="350" y="316" fill="#94a3b8" font-size="12" text-anchor="middle">π0 는 PaliGemma(SigLIP + Gemma)의 weight 에서 출발하고, 행동은 따로 붙인 action expert 가 낸다</text>
+  <text x="350" y="316" fill="#94a3b8" font-size="12" text-anchor="middle">π0 는 PaliGemma(SigLIP + Gemma)의 weight 에서 출발하고, 행동은 따로 붙인 action expert 가 정한다</text>
 </svg>

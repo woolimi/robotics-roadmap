@@ -168,8 +168,9 @@ function Model({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇이 보는 것은 카메라 사진입니다. 사진에 로봇의 자리가 찍혀 있습니다' },
           { from: 1 * BEAT, text: '사진을 요약으로 줄입니다. 이 예에서는 로봇의 자리만 남깁니다' },
-          { from: 2 * BEAT, text: '요약과 행동을 넣으면 다음 요약을 내놓는 모형입니다. 움직여 본 기록으로 배웁니다' },
-          { from: 3 * BEAT, text: '다음 자리가 충전기에 얼마나 가까운지도 함께 말해 줍니다' },
+          { from: 2 * BEAT, text: '이 모형은 요약과 행동을 넣으면 다음 요약을 내놓습니다' },
+          { from: 2 * BEAT + 60, text: '움직여 본 기록으로 배웁니다' },
+          { from: 3 * BEAT, text: '다음 자리가 충전기에 얼마나 가까운지도 함께 내놓습니다' },
           { from: 4 * BEAT, text: '행동의 결과를 미리 내다보는 이 모형을 world model 이라고 부릅니다' },
         ]}
       />
@@ -316,7 +317,8 @@ function Wrong({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '그런데 모형이 조금 틀렸다고 해 봅시다. 한 걸음을 실제보다 멀리 예측합니다' },
+          { from: 0 * BEAT, text: '그런데 모형이 조금 틀렸다고 해 봅시다' },
+          { from: 0 * BEAT + 60, text: '한 걸음을 실제보다 멀리 예측합니다' },
           { from: 1 * BEAT, text: '예측 위에 예측을 쌓으면 어긋남이 점점 커집니다' },
           { from: 2 * BEAT, text: '그래서 한 걸음만 실제로 움직인 뒤, 카메라로 다시 보고 다시 계획합니다' },
           { from: 3 * BEAT, text: '모형이 틀려도 걸음마다 바로잡으니 충전기에 닿습니다' },
@@ -338,7 +340,7 @@ const PRACTICE = [
   { y: 166, to: 2, good: false },
   { y: 220, to: 4, good: true },
 ]
-const DREAM_BEATS = 4
+const DREAM_BEATS = 5
 
 function Dream({ f }: { f: number }) {
   const cxL = (c: number) => cellX(LEFT, R5.cell, c)
@@ -399,7 +401,8 @@ function Dream({ f }: { f: number }) {
           { from: 0 * BEAT, text: '그런데 걸음마다 후보를 다시 비교하면 계산이 많이 듭니다' },
           { from: 1 * BEAT, text: '대신 모형 안에서 연습을 미리 많이 해 둘 수도 있습니다' },
           { from: 2 * BEAT, text: '연습으로 익힌 요령이 있으면 실제로는 보고 바로 움직입니다' },
-          { from: 3 * BEAT, text: '이 방법이 Dreamer 입니다. 다리 달린 실제 로봇도 이렇게 걷기를 배웠습니다' },
+          { from: 3 * BEAT, text: '이 방법이 Dreamer 입니다' },
+          { from: 4 * BEAT, text: '다리 달린 실제 로봇도 이렇게 걷기를 배웠습니다' },
         ]}
       />
     </>
@@ -481,7 +484,7 @@ function Video({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '직접 해 보기', beats: TRY_BEATS, Scene: Try },
+  { title: '직접 시도', beats: TRY_BEATS, Scene: Try },
   { title: '머릿속 모형', beats: MODEL_BEATS, Scene: Model },
   { title: '상상으로 비교', beats: PLAN_BEATS, Scene: Plan },
   { title: '틀린 모형', beats: WRONG_BEATS, Scene: Wrong },

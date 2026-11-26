@@ -6,7 +6,7 @@
   section: 자율주행-stack-의-module
   variants:
     - question: |
-        자율주행 stack 에서 LiDAR 는 1초에 10 번 scan 을 내는데 localization 은 50 Hz 로 pose 를 낸다. 어떻게 가능한가?
+        자율주행 stack 에서 LiDAR 는 1초에 10 번 scan 을 발행하는데 localization 은 50 Hz 로 pose 를 발행한다. 어떻게 가능한가?
       choices:
         - 'scan 사이를 IMU·바퀴 속도로 예측해 채우고, scan matching 결과가 오면 filter 로 보정하기 때문이다'
         - 'LiDAR scan 하나를 다섯 조각으로 나눠, 조각마다 따로 지도와 matching 해 pose 를 다섯 번 내기 때문이다'
@@ -18,9 +18,9 @@
         그래서 예측한 pose 를 50 Hz 로 낼 수 있다. 같은 값을 되풀이하는 것이 아니라 매번 새로 예측한 값이고, scan 을 쪼개 matching 하는 방식도
         아니다. GNSS 만으로는 오차가 10 m 쯤이라 차로 안에서 달리기에 부족하다.
     - question: |
-        planning 은 10 Hz 로 trajectory 를 내고 control 은 30 ms 마다 명령을 낸다. 새 trajectory 가 오기 전까지 control 은 무엇을 하는가?
+        planning 은 10 Hz 로 trajectory 를 만들고 control 은 30 ms 마다 명령을 보낸다. 새 trajectory 가 오기 전까지 control 은 무엇을 하는가?
       choices:
-        - 'planning 을 기다리는 동안 직전에 낸 steering 과 가속도 명령을 그대로 되풀이해 보낸다'
+        - 'planning 을 기다리는 동안 직전에 보낸 steering 과 가속도 명령을 그대로 되풀이해 보낸다'
         - 'trajectory 가 없는 동안에는 steering 을 고정하고, 지금 속도만 유지하도록 명령한다'
         - '가장 최근 trajectory 를 따라가도록, 매번 지금 자세에서 steering 과 가속도를 다시 계산한다'
         - 'planning 에 새 trajectory 를 요청하고, 받을 때까지 계산을 멈춰 낡은 명령을 내지 않는다'
@@ -141,7 +141,7 @@
     - question: |
         planning 에 주변 물체의 지금 위치만 주지 않고 예측 경로까지 주는 이유는?
       choices:
-        - 'perception 은 물체의 종류만 내고 위치는 내지 않아서, prediction 이 위치를 대신 넘기기 때문이다'
+        - 'perception 은 물체의 종류만 출력하고 위치는 출력하지 않아서, prediction 이 위치를 대신 넘기기 때문이다'
         - '내 차가 어떤 지점을 지날 때 그 물체가 어디 있을지 알아야 충돌과 양보를 판단할 수 있기 때문이다'
         - '예측 경로가 차로 모양을 담고 있어서, 그것을 받으면 planning 이 HD map 을 읽을 필요가 없기 때문이다'
         - 'control 이 예측 경로로 PID gain 을 정해, 물체가 가까워질수록 브레이크를 더 세게 걸기 때문이다'
@@ -175,7 +175,7 @@
         - '둘은 같은 trajectory 를 계산하고, behavior 는 1초에 한 번, motion 은 0.03 초마다 계산한다는 점만 다르다'
       answer: 0
       explanation: |
-        behavior planning 은 교통 규칙과 예측을 보고 차로를 바꿀지, 어디서 설지 같은 결정을 내리고 path 와 멈출 곳을 낸다. motion planning 은 그
+        behavior planning 은 교통 규칙과 예측을 보고 차로를 바꿀지, 어디서 설지 같은 결정을 내리고 path 와 멈출 곳을 만든다. motion planning 은 그
         path 위에서 승차감과 장애물 거리를 고려해 속도를 정한 trajectory 를 만든다. steering 각과 브레이크는 control 이, route 는 mission planning
         이, 신호등 색은 perception 이 맡는다.
     - question: |

@@ -1,41 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>속도가 v = 2t 로 커지는 점의 경로 x = t² 에서, 출발점 t = 0 의 순간 속도는 0 이고(주황) 끝 t = 1 의 순간 속도는 2 다(파랑). 0 부터 1 까지의 평균 속도는 이동량 1 ÷ 시간 1 = 1 이다(초록). 출발 시각 s 를 늦추면 평균 속도 1 + s 가 1 만큼의 비율로 커지고, MeanFlow identity 는 0 + (1 − 0) × 1 = 1 로 평균 속도를 맞힌다</title>
-  <defs><marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="arrow-text" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/></marker><marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker><marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf96b8"/></marker></defs>
+  <title>+2 와 −2 반반 데이터에서 ε = 0.5 로 출발한 점의 경로. 출발점 (0, 0.5) 의 순간 속도는 −0.5 (주황) 이고 끝 (1, 2) 에 닿는다. 0 부터 1 까지의 평균 속도는 이동량 1.5 ÷ 시간 1 = 1.5 다(초록). 출발 시각을 0.1 늦추면 점은 경로 위의 (0.1, 0.46) 으로 옮겨 가고 평균 속도는 1.54 ÷ 0.9 ≈ 1.71 이 되어(옅은 초록), 변하는 비율은 약 2.0 이다. MeanFlow identity 로 계산하면 −0.5 + 1 × 2.0 = 1.5 로 평균 속도와 같다</title>
+  <defs><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker></defs>
   <rect x="1" y="1" width="718" height="338" rx="12" fill="#0b1220" stroke="#1e293b"/>
-  <rect x="90.0" y="40.0" width="380.0" height="240.0" rx="0" fill="#0e1628" stroke="#1e293b" stroke-width="1.5"/>
-  <line x1="90.0" y1="245.7" x2="470.0" y2="245.7" stroke="#1e293b" stroke-width="1"/>
-  <text x="82.0" y="249.7" fill="#94a3b8" font-size="12" text-anchor="end">0</text>
-  <line x1="90.0" y1="160.0" x2="470.0" y2="160.0" stroke="#1e293b" stroke-width="1"/>
-  <text x="82.0" y="164.0" fill="#94a3b8" font-size="12" text-anchor="end">0.5</text>
-  <line x1="90.0" y1="74.3" x2="470.0" y2="74.3" stroke="#1e293b" stroke-width="1"/>
-  <text x="82.0" y="78.3" fill="#94a3b8" font-size="12" text-anchor="end">1</text>
-  <line x1="90.0" y1="280.0" x2="90.0" y2="285.0" stroke="#475569" stroke-width="1.5"/>
-  <text x="90.0" y="299.0" fill="#94a3b8" font-size="11" text-anchor="middle">0</text>
-  <line x1="185.0" y1="280.0" x2="185.0" y2="285.0" stroke="#475569" stroke-width="1.5"/>
-  <text x="185.0" y="299.0" fill="#94a3b8" font-size="11" text-anchor="middle">0.25</text>
-  <line x1="280.0" y1="280.0" x2="280.0" y2="285.0" stroke="#475569" stroke-width="1.5"/>
-  <text x="280.0" y="299.0" fill="#94a3b8" font-size="11" text-anchor="middle">0.5</text>
-  <line x1="375.0" y1="280.0" x2="375.0" y2="285.0" stroke="#475569" stroke-width="1.5"/>
-  <text x="375.0" y="299.0" fill="#94a3b8" font-size="11" text-anchor="middle">0.75</text>
-  <line x1="470.0" y1="280.0" x2="470.0" y2="285.0" stroke="#475569" stroke-width="1.5"/>
-  <text x="470.0" y="299.0" fill="#94a3b8" font-size="11" text-anchor="middle">1</text>
-  <text x="280.0" y="318.0" fill="#94a3b8" font-size="12" text-anchor="middle">시각 t</text>
-  <text x="40.0" y="160.0" fill="#94a3b8" font-size="12" text-anchor="middle">x</text>
-  <polyline points="90.0,245.7 93.8,245.7 97.6,245.6 101.4,245.6 105.2,245.4 109.0,245.3 112.8,245.1 116.6,244.9 120.4,244.6 124.2,244.3 128.0,244.0 131.8,243.6 135.6,243.2 139.4,242.8 143.2,242.4 147.0,241.9 150.8,241.3 154.6,240.8 158.4,240.2 162.2,239.5 166.0,238.9 169.8,238.2 173.6,237.4 177.4,236.6 181.2,235.8 185.0,235.0 188.8,234.1 192.6,233.2 196.4,232.3 200.2,231.3 204.0,230.3 207.8,229.2 211.6,228.2 215.4,227.0 219.2,225.9 223.0,224.7 226.8,223.5 230.6,222.2 234.4,221.0 238.2,219.6 242.0,218.3 245.8,216.9 249.6,215.5 253.4,214.0 257.2,212.5 261.0,211.0 264.8,209.4 268.6,207.8 272.4,206.2 276.2,204.6 280.0,202.9 283.8,201.1 287.6,199.4 291.4,197.6 295.2,195.7 299.0,193.9 302.8,192.0 306.6,190.0 310.4,188.0 314.2,186.0 318.0,184.0 321.8,181.9 325.6,179.8 329.4,177.7 333.2,175.5 337.0,173.3 340.8,171.0 344.6,168.8 348.4,166.4 352.2,164.1 356.0,161.7 359.8,159.3 363.6,156.8 367.4,154.4 371.2,151.8 375.0,149.3 378.8,146.7 382.6,144.1 386.4,141.4 390.2,138.7 394.0,136.0 397.8,133.2 401.6,130.4 405.4,127.6 409.2,124.8 413.0,121.9 416.8,118.9 420.6,116.0 424.4,113.0 428.2,109.9 432.0,106.9 435.8,103.8 439.6,100.6 443.4,97.4 447.2,94.2 451.0,91.0 454.8,87.7 458.6,84.4 462.4,81.1 466.2,77.7 470.0,74.3" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-dasharray="4 3"/>
-  <polyline points="90.0,245.7 261.0,245.7" fill="none" stroke="#d6aa62" stroke-width="2.3" marker-end="url(#arrow-amber)"/>
-  <polyline points="386.4,149.7 470.0,74.3" fill="none" stroke="#7cb4d8" stroke-width="2.3"/>
-  <polyline points="90.0,245.7 470.0,74.3" fill="none" stroke="#7fc4a2" stroke-width="2.3"/>
-  <circle cx="90.0" cy="245.7" r="3.5" fill="#e2e8f0"/>
-  <circle cx="470.0" cy="74.3" r="3.5" fill="#7fc4a2"/>
-  <text x="105.2" y="266.9" fill="#d6aa62" font-size="12" text-anchor="start">v(0) = 0</text>
-  <text x="446.8" y="125.7" fill="#7cb4d8" font-size="12" text-anchor="middle">v(1) = 2</text>
-  <text x="249.6" y="148.0" fill="#7fc4a2" font-size="12" text-anchor="middle">평균 1</text>
-  <text x="495.0" y="70.0" fill="#7fc4a2" font-size="13" text-anchor="start">평균 속도 (0 → 1)</text>
-  <text x="495.0" y="90.0" fill="#7fc4a2" font-size="13" text-anchor="start">이동량 1 ÷ 시간 1 = 1</text>
-  <text x="495.0" y="130.0" fill="#e2e8f0" font-size="13" text-anchor="start">출발 시각 s 의 평균 속도</text>
-  <text x="495.0" y="150.0" fill="#e2e8f0" font-size="13" text-anchor="start">(1 − s²) ÷ (1 − s) = 1 + s</text>
-  <text x="495.0" y="170.0" fill="#94a3b8" font-size="12" text-anchor="start">s 를 늦추면 1 의 비율로 커짐</text>
-  <text x="495.0" y="210.0" fill="#e2e8f0" font-size="13" text-anchor="start">MeanFlow identity (s = 0)</text>
-  <text x="495.0" y="230.0" fill="#94a3b8" font-size="12" text-anchor="start">순간 속도 + 남은 시간 × 비율</text>
-  <text x="495.0" y="250.0" fill="#e2e8f0" font-size="13" text-anchor="start">0 + (1 − 0) × 1 = 1</text>
+  <rect x="90" y="40" width="380" height="240" fill="#0e1628" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="90" y1="280.0" x2="470" y2="280.0" stroke="#1e293b" stroke-width="1"/><text x="82" y="284.0" fill="#94a3b8" font-size="12" text-anchor="end">0</text><line x1="90" y1="225.5" x2="470" y2="225.5" stroke="#1e293b" stroke-width="1"/><text x="82" y="229.5" fill="#94a3b8" font-size="12" text-anchor="end">0.5</text><line x1="90" y1="170.9" x2="470" y2="170.9" stroke="#1e293b" stroke-width="1"/><text x="82" y="174.9" fill="#94a3b8" font-size="12" text-anchor="end">1</text><line x1="90" y1="116.4" x2="470" y2="116.4" stroke="#1e293b" stroke-width="1"/><text x="82" y="120.4" fill="#94a3b8" font-size="12" text-anchor="end">1.5</text><line x1="90" y1="61.8" x2="470" y2="61.8" stroke="#1e293b" stroke-width="1"/><text x="82" y="65.8" fill="#94a3b8" font-size="12" text-anchor="end">2</text>
+  <line x1="90.0" y1="280" x2="90.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="90.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">0</text><line x1="128.0" y1="280" x2="128.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="128.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">0.1</text><line x1="185.0" y1="280" x2="185.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="185.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">0.25</text><line x1="280.0" y1="280" x2="280.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="280.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">0.5</text><line x1="375.0" y1="280" x2="375.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="375.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">0.75</text><line x1="470.0" y1="280" x2="470.0" y2="285" stroke="#475569" stroke-width="1.5"/><text x="470.0" y="299" fill="#94a3b8" font-size="11" text-anchor="middle">1</text>
+  <text x="280.0" y="318" fill="#94a3b8" font-size="12" text-anchor="middle">시각 t</text>
+  <text x="40" y="160.0" fill="#94a3b8" font-size="12" text-anchor="middle">위치</text>
+  <polyline points="90.0,225.5 93.8,226.0 97.6,226.5 101.4,227.0 105.2,227.5 109.0,227.9 112.8,228.3 116.6,228.7 120.4,229.1 124.2,229.4 128.0,229.7 131.8,230.0 135.6,230.2 139.4,230.4 143.2,230.6 147.0,230.7 150.8,230.8 154.6,230.8 158.4,230.8 162.2,230.7 166.0,230.6 169.8,230.5 173.6,230.2 177.4,230.0 181.2,229.6 185.0,229.2 188.8,228.7 192.6,228.1 196.4,227.4 200.2,226.7 204.0,225.8 207.8,224.8 211.6,223.7 215.4,222.5 219.2,221.2 223.0,219.8 226.8,218.2 230.6,216.5 234.4,214.7 238.2,212.8 242.0,210.8 245.8,208.7 249.6,206.5 253.4,204.2 257.2,201.9 261.0,199.5 264.8,197.1 268.6,194.6 272.4,192.1 276.2,189.6 280.0,187.2 283.8,184.7 287.6,182.1 291.4,179.6 295.2,177.1 299.0,174.6 302.8,172.1 306.6,169.6 310.4,167.1 314.2,164.6 318.0,162.1 321.8,159.6 325.6,157.1 329.4,154.6 333.2,152.1 337.0,149.6 340.8,147.1 344.6,144.5 348.4,142.0 352.2,139.5 356.0,137.0 359.8,134.5 363.6,132.0 367.4,129.5 371.2,127.0 375.0,124.5 378.8,122.0 382.6,119.5 386.4,117.0 390.2,114.5 394.0,112.0 397.8,109.5 401.6,106.9 405.4,104.4 409.2,101.9 413.0,99.4 416.8,96.9 420.6,94.4 424.4,91.9 428.2,89.4 432.0,86.9 435.8,84.4 439.6,81.9 443.4,79.4 447.2,76.9 451.0,74.4 454.8,71.8 458.6,69.3 462.4,66.8 466.2,64.3 470.0,61.8" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-dasharray="4 3"/>
+  <line x1="128.0" y1="229.7" x2="470.0" y2="61.8" stroke="#7fc4a2" stroke-width="1.8" stroke-opacity="0.55" stroke-dasharray="6 4"/>
+  <line x1="90.0" y1="225.5" x2="470.0" y2="61.8" stroke="#7fc4a2" stroke-width="2.3"/>
+  <line x1="90.0" y1="225.5" x2="204.0" y2="241.8" stroke="#d6aa62" stroke-width="2.3" marker-end="url(#arrow-amber)"/>
+  <circle cx="90.0" cy="225.5" r="3.5" fill="#e2e8f0"/>
+  <circle cx="128.0" cy="229.7" r="3.5" fill="#7fc4a2" fill-opacity="0.7"/>
+  <circle cx="470.0" cy="61.8" r="3.5" fill="#7fc4a2"/>
+  <text x="210.0" y="255.8" fill="#d6aa62" font-size="12" text-anchor="start">순간 속도 −0.5</text>
+  <text x="128.0" y="255.7" fill="#7fc4a2" font-size="11" text-anchor="middle">(0.1, 0.46)</text>
+  <text x="299.0" y="100.9" fill="#7fc4a2" font-size="12" text-anchor="end">평균 1.5</text>
+  <text x="363.6" y="156.2" fill="#7fc4a2" fill-opacity="0.8" font-size="12" text-anchor="start">평균 1.71</text>
+  <text x="495" y="70" fill="#7fc4a2" font-size="13" text-anchor="start">평균 속도 (0 → 1)</text>
+  <text x="495" y="90" fill="#7fc4a2" font-size="13" text-anchor="start">(2 − 0.5) ÷ 1 = 1.5</text>
+  <text x="495" y="130" fill="#e2e8f0" font-size="13" text-anchor="start">출발을 0.1 늦춘 평균 속도</text>
+  <text x="495" y="150" fill="#e2e8f0" font-size="13" text-anchor="start">(2 − 0.46) ÷ 0.9 ≈ 1.71</text>
+  <text x="495" y="170" fill="#94a3b8" font-size="12" text-anchor="start">변하는 비율 ≈ 2.0</text>
+  <text x="495" y="210" fill="#e2e8f0" font-size="13" text-anchor="start">MeanFlow identity</text>
+  <text x="495" y="230" fill="#94a3b8" font-size="12" text-anchor="start">순간 속도 + 남은 시간 × 비율</text>
+  <text x="495" y="250" fill="#e2e8f0" font-size="13" text-anchor="start">−0.5 + 1 × 2.0 = 1.5</text>
 </svg>

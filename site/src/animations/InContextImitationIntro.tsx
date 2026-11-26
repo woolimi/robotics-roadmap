@@ -112,7 +112,7 @@ function Post({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇에게 "컵을 접시에 놓기" 를 가르친다고 해 봅시다' },
           { from: 1 * BEAT, text: '먼저 사람이 하는 모습을 여러 번 모읍니다. 이것이 시연입니다' },
-          { from: 2 * BEAT, text: '그 시연으로 로봇의 머릿속을 오랫동안 고칩니다' },
+          { from: 2 * BEAT, text: '그 시연으로 로봇을 오래 학습시킵니다' },
           { from: 3 * BEAT, text: '그러면 이제 컵을 접시에 놓을 수 있습니다' },
           { from: 4 * BEAT, text: '서랍 열기를 시키려면 처음부터 다시 모으고 다시 고쳐야 합니다' },
         ]}
@@ -181,9 +181,9 @@ function Input({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '사람은 남이 한 번 하는 것을 보면 바로 따라 합니다' },
           { from: 1 * BEAT, text: '로봇도 시연을 학습 데이터가 아니라 입력으로 넣으면 어떨까요?' },
-          { from: 2 * BEAT, text: '새 과제가 생기면 머릿속은 그대로 두고 시연만 바꿔 끼웁니다' },
+          { from: 2 * BEAT, text: '새 과제가 생기면 모델은 그대로 두고 시연만 바꿔 끼웁니다' },
           { from: 3 * BEAT, text: '예시 몇 개만 붙여 주면 규칙을 따라 답하는 언어 모델도 같은 방식입니다' },
-          { from: 4 * BEAT, text: '그러려면 머릿속에는 과제가 아니라 "시연 읽는 법" 이 들어 있어야 합니다' },
+          { from: 4 * BEAT, text: '그러려면 모델에는 과제가 아니라 "시연 읽는 법" 이 들어 있어야 합니다' },
         ]}
       />
     </>
@@ -330,11 +330,12 @@ function Read({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '시연은 순간 장면 여러 장이 이어진 것입니다' },
-          { from: 1 * BEAT, text: '장면 하나하나를 점과 선으로 적습니다. 컵의 점, 집게의 점, 그 사이의 선입니다' },
+          { from: 1 * BEAT, text: '장면 하나하나를 점과 선으로 적습니다' },
+          { from: 1 * BEAT + 60, text: '컵의 점, 집게의 점, 그 사이의 선입니다' },
           { from: 2 * BEAT, text: '장면들을 시간 순서대로 이으면 시연 전체가 한 장의 그림이 됩니다' },
           { from: 3 * BEAT, text: '지금 장면도 같은 방식으로 적어서 시연에 잇습니다' },
-          { from: 4 * BEAT, text: '지금과 닮은 단계에서는 많이, 먼 단계에서는 조금 가져옵니다' },
-          { from: 5 * BEAT, text: '선에는 상대 위치만 적으니, 컵이 다른 자리에 있어도 같은 단계로 읽힙니다' },
+          { from: 4 * BEAT, text: '지금과 닮은 단계의 정보는 많이, 먼 단계의 정보는 조금 가져옵니다' },
+          { from: 5 * BEAT, text: '선에는 상대 위치만 적어서 컵이 다른 자리에 있어도 같은 단계로 읽습니다' },
         ]}
       />
     </>
@@ -450,7 +451,7 @@ function Move({ f }: { f: number }) {
           { from: 1 * BEAT, text: '처음에는 아무 자리에나 점을 흩뿌려 놓습니다' },
           { from: 2 * BEAT, text: '그 점들을 조금씩 알맞은 자리로 옮겨 갑니다' },
           { from: 3 * BEAT, text: '그런데 점마다 따로 옮기면 집게의 모양이 찌그러집니다' },
-          { from: 4 * BEAT, text: '집게는 휘지 않으니, 모양을 지키는 움직임 하나로 맞춥니다' },
+          { from: 4 * BEAT, text: '집게는 휘지 않으니 모양이 변하지 않게 집게 전체를 한 움직임으로 옮깁니다' },
           { from: 5 * BEAT, text: '몇 걸음을 실행하면 새로 본 장면으로 처음부터 다시 정합니다' },
         ]}
       />
@@ -463,7 +464,7 @@ function Move({ f }: { f: number }) {
 const CARD = { x: 55, y: 82, w: 150, h: 84, gapX: 180, gapY: 106, cols: 4, rows: 2 }
 const KINDS = [0, 1, 2, 1, 2, 0, 0, 1]
 const KINDS_B = [1, 0, 1, 2, 0, 2, 1, 0]
-const PRACTICE_BEATS = 7
+const PRACTICE_BEATS = 8
 
 /** a small shape: circle, square, or triangle centred at (x, y) */
 function Shape({ kind, x, y, color }: { kind: number; x: number; y: number; color: string }) {
@@ -591,12 +592,13 @@ function Practice({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '시연을 읽는 법을 배우려면 서로 다른 과제가 아주 많이 필요합니다' },
-          { from: 1 * BEAT, text: '실제 작업을 그만큼 모을 수 없으니, 컴퓨터 속에서 무작위로 연습 과제를 만듭니다' },
+          { from: 1 * BEAT, text: '실제 작업은 그만큼 모을 수 없어 컴퓨터에서 연습 과제를 무작위로 만듭니다' },
           { from: 2 * BEAT, text: '과제 하나마다 같은 일을 하는 시연을 여러 개씩 만듭니다' },
           { from: 3 * BEAT, text: '시연 몇 개를 넣고, 남은 시연 하나의 동작을 맞히게 합니다' },
           { from: 4 * BEAT, text: '이렇게 연습한 로봇은 처음 보는 과제도 시연 하나를 보면 따라 합니다' },
           { from: 5 * BEAT, text: '모양이 다른 컵이어도 따라 하고, 모양이 다른 시연을 보여 줄수록 잘합니다' },
-          { from: 6 * BEAT, text: '이 방식을 in-context imitation learning 이라 부르고, 본문에서 볼 모델은 Instant Policy 입니다' },
+          { from: 6 * BEAT, text: '이 방식을 in-context imitation learning 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '이 방식으로 만든 모델이 Instant Policy 입니다' },
         ]}
       />
     </>
@@ -607,7 +609,7 @@ const CHAPTERS = [
   { title: '과제마다 학습', beats: POST_BEATS, Scene: Post },
   { title: '시연을 입력으로', beats: INPUT_BEATS, Scene: Input },
   { title: '시연 읽는 법', beats: READ_BEATS, Scene: Read },
-  { title: '움직임 만들기', beats: MOVE_BEATS, Scene: Move },
+  { title: '움직임 생성', beats: MOVE_BEATS, Scene: Move },
   { title: '연습 과제와 새 과제', beats: PRACTICE_BEATS, Scene: Practice },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

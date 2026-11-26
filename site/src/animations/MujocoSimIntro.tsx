@@ -94,7 +94,7 @@ const L2 = 135
 const ARM_BASE_Y = 262
 const ELBOW_ANGLE = { before: 70, after: 88 } // elbow bend, measured from the upper arm
 const SHOULDER_ANGLE = { before: -60, after: -78 } // upper arm direction, up is negative
-const ARM_BEATS = 5
+const ARM_BEATS = 6
 
 /** shoulder (bx, by), elbow and fingertip of the arm for a shoulder angle t1 and an elbow bend t2, in degrees */
 function armPoints(bx: number, by: number, t1: number, t2: number) {
@@ -193,9 +193,11 @@ function Joints({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '이번에는 관절이 두 개인 팔입니다. 끝마다 무거운 추가 하나씩 달려 있습니다' },
           { from: 1 * BEAT, text: '어깨 관절만 돌려 봅시다' },
-          { from: 2 * BEAT, text: '그런데 팔꿈치가 어깨와 반대쪽으로 꺾입니다. 손끝은 제자리에 남으려 하기 때문입니다' },
+          { from: 2 * BEAT, text: '그런데 팔꿈치가 어깨와 반대쪽으로 꺾입니다' },
+          { from: 2 * BEAT + 60, text: '손끝이 제자리에 남으려 하기 때문입니다' },
           { from: 3 * BEAT, text: '관절은 서로 얽혀 있어서, 하나씩 따로 계산하면 틀린 답이 나옵니다' },
-          { from: 4 * BEAT, text: '그래서 팔의 생김새를 파일에 적어 두고, 자세가 바뀔 때마다 이 파일로 새로 계산합니다' },
+          { from: 4 * BEAT, text: '그래서 팔의 생김새를 파일에 적어 둡니다' },
+          { from: 5 * BEAT, text: '자세가 바뀔 때마다 이 파일로 새로 계산합니다' },
         ]}
       />
     </>
@@ -280,9 +282,10 @@ function Touch({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '상자가 바닥에 놓여 있으면, 바닥이 중력만큼 위로 받쳐 줍니다' },
-          { from: 1 * BEAT, text: '컴퓨터는 상자가 바닥에 아주 조금 파고든 것을 보고서야 닿았다는 것을 압니다' },
+          { from: 1 * BEAT, text: '컴퓨터는 상자가 바닥에 조금 파고들면 닿았다고 판정합니다' },
           { from: 2 * BEAT, text: '그래서 파고든 만큼 말랑한 용수철처럼 위로 밀어 냅니다' },
-          { from: 3 * BEAT, text: '옆으로 밀면 마찰이 버팁니다. 버티는 힘에는 한계가 있어서, 세게 밀면 미끄러집니다' },
+          { from: 3 * BEAT, text: '옆으로 밀면 마찰이 버팁니다' },
+          { from: 3 * BEAT + 60, text: '버티는 힘에는 한계가 있어서 세게 밀면 미끄러집니다' },
           { from: 4 * BEAT, text: '손가락 두 개가 큐브를 양옆에서 누르면, 마찰이 큐브를 받쳐 듭니다' },
           { from: 5 * BEAT, text: '큐브 표면이 매끈하면 같은 힘으로 눌러도 빠져 버립니다' },
         ]}
@@ -354,7 +357,7 @@ function Blowup({ f }: { f: number }) {
           { from: 0 * BEAT, text: '용수철 위의 상자를 두 가지 간격으로 계산해 봅시다' },
           { from: 1 * BEAT, text: '시간을 촘촘히 자르면 흔들림이 점점 작아지며 가라앉습니다' },
           { from: 2 * BEAT, text: '성기게 자르면 계산할 때마다 점점 더 멀리 튀어 나갑니다' },
-          { from: 3 * BEAT, text: '접촉이 단단하고 부품이 가벼울수록 더 촘촘히 잘라야 하고, 그만큼 계산은 오래 걸립니다' },
+          { from: 3 * BEAT, text: '접촉이 단단하고 부품이 가벼울수록 더 촘촘히 잘라야 하고 계산이 오래 걸립니다' },
         ]}
       />
     </>
@@ -421,9 +424,10 @@ function Motor({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '팔을 수평으로 뻗으면 중력이 끝의 추를 아래로 당깁니다' },
-          { from: 1 * BEAT, text: '모터는 목표와 어긋난 만큼만 밀어서, 어긋나야 팔을 받치게 됩니다. 그래서 팔이 처집니다' },
-          { from: 2 * BEAT, text: '중력이 당기는 힘을 미리 계산해 모터에 더해 주면, 처지지 않고 목표에 머뭅니다' },
-          { from: 3 * BEAT, text: '모터가 낼 수 있는 힘에는 한계가 있어서, 목표가 멀어도 그 이상은 밀지 못합니다' },
+          { from: 1 * BEAT, text: '모터는 목표와 어긋난 만큼만 밀어서 어긋나야 팔을 받칩니다' },
+          { from: 1 * BEAT + 60, text: '그래서 팔이 처집니다' },
+          { from: 2 * BEAT, text: '중력이 당기는 힘을 미리 계산해 모터에 더하면 처지지 않고 목표에 머뭅니다' },
+          { from: 3 * BEAT, text: '모터가 낼 수 있는 힘에는 한계가 있어 목표가 멀어도 그 이상 밀지 못합니다' },
         ]}
       />
     </>
@@ -527,12 +531,12 @@ function Gap({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '시간 자르기', beats: SLICE_BEATS, Scene: Slice },
+  { title: '시간 분할', beats: SLICE_BEATS, Scene: Slice },
   { title: '얽힌 관절', beats: ARM_BEATS, Scene: Joints },
-  { title: '닿기와 마찰', beats: TOUCH_BEATS, Scene: Touch },
+  { title: '접촉과 마찰', beats: TOUCH_BEATS, Scene: Touch },
   { title: '너무 긴 조각', beats: 4, Scene: Blowup },
   { title: '중력과 모터', beats: 4, Scene: Motor },
-  { title: '실제 로봇으로', beats: GAP_BEATS, Scene: Gap },
+  { title: '실제 로봇 적용', beats: GAP_BEATS, Scene: Gap },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

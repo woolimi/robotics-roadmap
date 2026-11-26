@@ -247,7 +247,7 @@ function OneStep({ f }: { f: number }) {
 
 // ---------- chapter 3: many steps at once ----------
 
-const CHUNK_BEATS = 6
+const CHUNK_BEATS = 7
 
 function Chunks({ f }: { f: number }) {
   const first = beat(f, 1, 30)
@@ -294,7 +294,8 @@ function Chunks({ f }: { f: number }) {
           { from: 2 * BEAT, text: '로봇은 그 묶음을 차례로 실행합니다' },
           { from: 3 * BEAT, text: '묶음을 다 쓰면 다시 보고, 다음 묶음을 정합니다' },
           { from: 4 * BEAT, text: '보고 정하는 횟수가 적으니, 어긋남이 덜 쌓입니다' },
-          { from: 5 * BEAT, text: '이 묶음을 action chunk, 이렇게 정하는 방식을 action chunking 이라고 부릅니다' },
+          { from: 5 * BEAT, text: '이 묶음을 action chunk 라고 부릅니다' },
+          { from: 6 * BEAT, text: '이렇게 정하는 방식은 action chunking 입니다' },
         ]}
       />
     </>
@@ -395,9 +396,10 @@ function Styles({ f }: { f: number }) {
           { from: 0 * BEAT, text: '큐브를 집으러 내려가는 움직임을 사람이 시연합니다' },
           { from: 1 * BEAT, text: '같은 일인데도 어떤 때는 바로, 어떤 때는 잠깐 기다렸다 내려갑니다' },
           { from: 2 * BEAT, text: '그런데 모델이 보는 사진은 세 번 모두 거의 같습니다' },
-          { from: 3 * BEAT, text: '정답을 하나만 내야 하니, 셋의 평균 같은 어정쩡한 움직임이 나올 수 있습니다' },
+          { from: 3 * BEAT, text: '정답이 하나뿐이라 셋의 평균 같은 어정쩡한 움직임이 나올 수 있습니다' },
           { from: 4 * BEAT, text: '그래서 배울 때는 시연마다 "이번엔 이렇게 했다" 는 쪽지를 함께 줍니다' },
-          { from: 5 * BEAT, text: '쪽지가 다르면 사진이 같아도 정답이 겹치지 않습니다. 이 쪽지를 z 라고 부릅니다' },
+          { from: 5 * BEAT, text: '쪽지가 다르면 사진이 같아도 정답이 겹치지 않습니다' },
+          { from: 5 * BEAT + 60, text: '이 쪽지를 z 라고 부릅니다' },
           { from: 6 * BEAT, text: '로봇이 움직일 때는 시연이 없어서, z 를 정해 둔 값 하나로 고정합니다' },
           { from: 7 * BEAT, text: '그러면 로봇은 늘 한 가지 방식으로 움직입니다' },
         ]}
@@ -498,8 +500,8 @@ function Act({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: 'ACT 는 카메라 사진과 팔의 지금 자세를 읽습니다' },
-          { from: 1 * BEAT, text: 'Transformer 의 여러 층을 지나며 사진 조각과 자세가 서로 정보를 주고받습니다' },
-          { from: 2 * BEAT, text: '그다음 앞으로의 걸음마다 "이 걸음은 어떻게 할까?" 하는 질문을 한꺼번에 넣습니다' },
+          { from: 1 * BEAT, text: 'Transformer 층을 지나며 조각마다 다른 조각의 정보를 반영합니다' },
+          { from: 2 * BEAT, text: '그다음 앞으로 할 걸음마다 "이 걸음은 어떻게 할까?" 질문을 한꺼번에 넣습니다' },
           { from: 3 * BEAT, text: '질문마다 답을 가져오고, 그 답들이 한 묶음의 동작이 됩니다' },
           { from: 4 * BEAT, text: '로봇은 이 묶음을 차례로 실행하다가, 다 쓰면 다시 보고 새 묶음을 정합니다' },
         ]}
@@ -510,9 +512,9 @@ function Act({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '시연', beats: DEMO_BEATS, Scene: Demo },
-  { title: '한 걸음씩 정하면', beats: SLIP_BEATS, Scene: OneStep },
-  { title: '여러 걸음을 한꺼번에', beats: CHUNK_BEATS, Scene: Chunks },
-  { title: '시연이 갈릴 때', beats: STYLE_BEATS, Scene: Styles },
+  { title: '한 걸음씩 정하는 방식', beats: SLIP_BEATS, Scene: OneStep },
+  { title: '여러 걸음의 묶음', beats: CHUNK_BEATS, Scene: Chunks },
+  { title: '갈라진 시연', beats: STYLE_BEATS, Scene: Styles },
   { title: '로봇 ACT', beats: ACT_BEATS, Scene: Act },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>ACT 의 구조: 학습 때만 쓰는 CVAE encoder 가 시연 action chunk 를 style 변수 z 로 압축하고, policy 는 카메라 token·관절 token·z token 을 Transformer encoder 에, 고정 query 100 개를 decoder 에 넣어 (100, 14) action chunk 를 낸다</title>
+  <title>ACT 의 구조: 학습 때만 쓰는 CVAE encoder 가 시연 action chunk 를 style 변수 z 로 압축하고, policy 는 카메라 token·관절 token·z token 을 Transformer encoder 에, 고정 query 100 개를 decoder 에 넣어 (100, 14) action chunk 를 출력한다</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>

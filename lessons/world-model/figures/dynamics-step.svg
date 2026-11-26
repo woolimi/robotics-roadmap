@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>dynamics model 의 계산 흐름. z_t = 1 과 a_t = +1 이 들어가 w × a_t = 1 을 더해 다음 latent 예측 2 가 되고, reward model 이 그 latent 에서 reward 예측 −2 를 낸다</title>
+  <title>dynamics model 의 계산 흐름. z_t = 1 과 a_t = +1 이 들어가 w × a_t = 1 을 더해 다음 latent 예측 2 가 되고, reward model 이 그 latent 에서 reward 예측 −2 를 출력한다</title>
   <defs>
     <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
     <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker>

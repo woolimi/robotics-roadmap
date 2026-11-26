@@ -170,7 +170,7 @@ function Rnn({ f }: { f: number }) {
           { from: 1 * BEAT, text: '읽은 내용은 기억 하나에 계속 덮어쓰는데요' },
           { from: 2 * BEAT, text: '그래서 문장이 길어지면 앞 단어는 점점 잊힙니다' },
           { from: 3 * BEAT, text: '게다가 하나씩 차례로 읽으니 오래 걸리지요' },
-          { from: 4 * BEAT, text: 'attention 은 다릅니다. 모든 단어가 서로를 한 번에 봅니다' },
+          { from: 4 * BEAT, text: '새 방법은 모든 단어가 서로 얼마나 관련 있는지 한 번에 계산합니다' },
         ]}
       />
     </>
@@ -181,7 +181,7 @@ function Rnn({ f }: { f: number }) {
 
 // how related each word is to "집어", as the lesson's query·key·value example ranks them: "컵" most, then "빨간", itself least
 const RELATED = [0.5, 1, 0.25]
-const ATTN_BEATS = 7
+const ATTN_BEATS = 8
 
 function Attention({ f }: { f: number }) {
   const colX = [60, 190, 320]
@@ -265,13 +265,15 @@ function Attention({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '"집어" 가 다른 단어의 도움을 받는 방법을 봅시다' },
-          { from: 1 * BEAT, text: '"집어" 는 단어마다 "너는 나와 얼마나 관련 있어?" 하고 묻습니다' },
+          { from: 0 * BEAT, text: '"집어" 에 다른 단어의 정보를 반영하는 방법을 봅시다' },
+          { from: 1 * BEAT, text: '"집어" 와 각 단어가 얼마나 관련 있는지 계산합니다' },
           { from: 2 * BEAT, text: '답은 관련도라는 숫자 하나입니다. 관련이 클수록 막대가 길지요' },
           { from: 3 * BEAT, text: '관련이 큰 단어에서는 많이, 작은 단어에서는 조금 가져옵니다' },
-          { from: 4 * BEAT, text: '가져온 것을 자기 정보에 섞습니다. 이제 "집어" 는 "컵을 집어" 라는 뜻을 품습니다' },
+          { from: 4 * BEAT, text: '가져온 것을 자기 정보에 섞습니다' },
+          { from: 4 * BEAT + 60, text: '이제 "집어" 는 "컵을 집어" 라는 뜻을 품습니다' },
           { from: 5 * BEAT, text: '이 계산을 attention 이라고 부릅니다' },
-          { from: 6 * BEAT, text: '모든 단어가 같은 일을 동시에 합니다. RNN 처럼 차례를 기다리지 않습니다' },
+          { from: 6 * BEAT, text: '모든 단어가 같은 일을 동시에 합니다' },
+          { from: 7 * BEAT, text: 'RNN 처럼 차례를 기다리지 않습니다' },
         ]}
       />
     </>
@@ -280,7 +282,7 @@ function Attention({ f }: { f: number }) {
 
 // ---------- chapter 4: stacking into blocks ----------
 
-const STACK_BEATS = 5
+const STACK_BEATS = 6
 
 function Stack({ f }: { f: number }) {
   const second = beat(f, 1, 50)
@@ -340,11 +342,15 @@ function Stack({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '한 번으로는 "집어" 가 "컵" 까지만 압니다. "빨간 컵" 인지는 아직 모르지요' },
-          { from: 1 * BEAT, text: '"컵" 은 같은 시간에 "빨간" 을 가져왔으니, 한 번 더 하면 "집어" 에 "빨간" 까지 들어옵니다' },
+          { from: 0 * BEAT, text: '한 번으로는 "집어" 가 "컵" 까지만 압니다' },
+          { from: 0 * BEAT + 60, text: '"빨간 컵" 인지는 아직 모르지요' },
+          { from: 1 * BEAT, text: '"컵" 은 같은 시간에 "빨간" 을 가져왔습니다' },
+          { from: 1 * BEAT + 60, text: '한 번 더 하면 "집어" 에 "빨간" 까지 들어옵니다' },
           { from: 2 * BEAT, text: '그래서 같은 계산을 여러 번 겹쳐 쌓습니다' },
-          { from: 3 * BEAT, text: '한 번 계산하는 묶음이 Transformer block 입니다. 안에 작은 부품이 몇 개 더 있는데, 본문에서 하나씩 봅니다' },
-          { from: 4 * BEAT, text: 'block 을 쌓은 것이 Transformer 입니다. ChatGPT 도 이 구조입니다' },
+          { from: 3 * BEAT, text: '한 번 계산하는 묶음이 Transformer block 입니다' },
+          { from: 3 * BEAT + 60, text: '안에 작은 부품이 몇 개 더 있습니다' },
+          { from: 4 * BEAT, text: 'block 을 쌓은 것이 Transformer 입니다' },
+          { from: 5 * BEAT, text: 'ChatGPT 도 이 구조입니다' },
         ]}
       />
     </>
@@ -353,7 +359,7 @@ function Stack({ f }: { f: number }) {
 
 // ---------- chapter 5: ACT ----------
 
-const ACT_BEATS = 5
+const ACT_BEATS = 6
 
 function Act({ f }: { f: number }) {
   const tokensIn = beat(f, 0, 40)
@@ -420,11 +426,14 @@ function Act({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇 ACT 도 같은 구조입니다. 입력은 카메라 사진 조각과 지금 관절 각도' },
-          { from: 1 * BEAT, text: 'block 을 지나며 조각끼리 정보를 주고받습니다. 집게 조각은 큐브 조각에서 가져오지요' },
-          { from: 2 * BEAT, text: '그다음 "첫 번째 동작은?", "두 번째 동작은?" 하고 질문 100 개를 넣습니다' },
+          { from: 0 * BEAT, text: '로봇 ACT 도 같은 구조입니다' },
+          { from: 0 * BEAT + 60, text: '입력은 카메라 사진 조각과 지금 관절 각도입니다' },
+          { from: 1 * BEAT, text: 'block 을 지나며 조각마다 다른 조각의 정보를 반영합니다' },
+          { from: 1 * BEAT + 60, text: '집게 조각은 큐브 조각의 정보를 반영합니다' },
+          { from: 2 * BEAT, text: '그다음 "첫 번째 동작은?" 같은 질문 100 개를 넣습니다' },
           { from: 3 * BEAT, text: '질문마다 사진 조각에서 답을 가져옵니다. 방법은 attention 그대로입니다' },
-          { from: 4 * BEAT, text: '답이 앞으로 100 걸음의 관절 목표값입니다. 로봇은 이것을 따라 팔을 움직입니다' },
+          { from: 4 * BEAT, text: '답이 앞으로 100 걸음의 관절 목표값입니다' },
+          { from: 5 * BEAT, text: '로봇은 이것을 따라 팔을 움직입니다' },
         ]}
       />
     </>
@@ -435,7 +444,7 @@ const CHAPTERS = [
   { title: '입력', beats: PIECES_BEATS, Scene: Pieces },
   { title: '예전 방법', beats: RNN_BEATS, Scene: Rnn },
   { title: 'attention', beats: ATTN_BEATS, Scene: Attention },
-  { title: '쌓기 → block', beats: STACK_BEATS, Scene: Stack },
+  { title: 'block 적층', beats: STACK_BEATS, Scene: Stack },
   { title: '로봇 ACT', beats: ACT_BEATS, Scene: Act },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

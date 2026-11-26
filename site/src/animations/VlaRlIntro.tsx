@@ -196,7 +196,7 @@ function Demo({ f }: { f: number }) {
           { from: 2 * BEAT, text: '대부분은 컵의 가운데를 잡았고, 몇 개는 가장자리를 잡았습니다' },
           { from: 3 * BEAT, text: '로봇은 이 시연을 정답으로 보고 따라 합니다' },
           { from: 4 * BEAT, text: '그래서 사람이 하던 대로 가운데를 자주, 가장자리를 가끔 잡습니다' },
-          { from: 5 * BEAT, text: '가장자리를 잡은 시연도 똑같이 정답으로 쓰입니다' },
+          { from: 5 * BEAT, text: '가장자리를 잡은 시연도 똑같이 정답으로 씁니다' },
         ]}
       />
     </>
@@ -308,7 +308,7 @@ function Limits({ f }: { f: number }) {
 
 const TRY_KINDS = [MID, EDGE, MID, MID, EDGE, MID]
 const TRY_OK = [true, false, true, true, false, true]
-const TRY_BEATS = 6
+const TRY_BEATS = 7
 
 function Tries({ f }: { f: number }) {
   const tryIn = (i: number) => fade(f, 10 + i * 14, 30 + i * 14)
@@ -392,7 +392,8 @@ function Tries({ f }: { f: number }) {
           { from: 2 * BEAT, text: '성공인지 아닌지는 영상을 보는 모델이나 사람이 판정합니다' },
           { from: 3 * BEAT, text: '성공한 행동은 더 자주 하고, 실패한 행동은 덜 하게 고칩니다' },
           { from: 4 * BEAT, text: '컵이 미끄러진 뒤 우연히 다시 잡아 성공한 시도가 있으면, 그 행동도 늘어납니다' },
-          { from: 5 * BEAT, text: '다만 성공이 하나도 없으면 배울 것이 없어서, 시연으로 먼저 어느 정도 익혀 둡니다' },
+          { from: 5 * BEAT, text: '다만 성공이 하나도 없으면 배울 것이 없습니다' },
+          { from: 6 * BEAT, text: '그래서 시연으로 먼저 어느 정도 익혀 둡니다' },
         ]}
       />
     </>
@@ -401,7 +402,7 @@ function Tries({ f }: { f: number }) {
 
 // ---------- chapter 4: the probability problem ----------
 
-const PROB_BEATS = 6
+const PROB_BEATS = 7
 const BIN_HEIGHTS = [40, 100, 60, 24, 72, 32]
 
 function Probability({ f }: { f: number }) {
@@ -525,9 +526,11 @@ function Probability({ f }: { f: number }) {
           { from: 0 * BEAT, text: '행동을 더 자주 하게 고치려면, 그 행동을 고를 확률을 알아야 합니다' },
           { from: 1 * BEAT, text: '후보 중에서 하나를 고르는 로봇은 후보마다 확률이 바로 나옵니다' },
           { from: 2 * BEAT, text: '무작위 값에서 출발해 조금씩 다듬어 행동을 만드는 로봇도 있습니다' },
-          { from: 3 * BEAT, text: '이 로봇은 출발이 같으면 행동이 같아서, 한 행동의 확률을 구하기가 어렵습니다' },
-          { from: 4 * BEAT, text: '그래서 돌아갑니다. 다듬는 단계마다 조금 흔들어 확률을 만들거나, 성공한 시도만 골라 다시 배웁니다' },
-          { from: 5 * BEAT, text: '출발점을 고르는 작은 모델만 따로 배우거나, 시도마다 좋음·나쁨 표시를 붙여 배웁니다' },
+          { from: 3 * BEAT, text: '이 로봇은 출발이 같으면 행동이 같아 한 행동의 확률을 구하기 어렵습니다' },
+          { from: 4 * BEAT, text: '그래서 다른 방법을 씁니다' },
+          { from: 4 * BEAT + 60, text: '다듬는 단계마다 조금 흔들어 확률을 만들거나 성공한 시도만 다시 배웁니다' },
+          { from: 5 * BEAT, text: '출발점을 고르는 작은 모델만 따로 배웁니다' },
+          { from: 6 * BEAT, text: '또는 시도마다 좋음·나쁨 표시를 붙여 배웁니다' },
         ]}
       />
     </>
@@ -631,7 +634,8 @@ function RealRobot({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '가상 세계에서는 로봇 수십 대가 동시에 시도하고, 성공 판정도 프로그램이 합니다' },
+          { from: 0 * BEAT, text: '가상 세계에서는 로봇 수십 대가 동시에 시도합니다' },
+          { from: 0 * BEAT + 60, text: '성공 판정도 프로그램이 합니다' },
           { from: 1 * BEAT, text: '실물 로봇은 한 대이고, 시도마다 사람이 컵을 되돌려 놓아야 합니다' },
           { from: 2 * BEAT, text: '그래서 지난 시도 기록을 쌓아 두고, 여러 번 다시 꺼내 씁니다' },
           { from: 3 * BEAT, text: '위험해지면 사람이 넘겨받아 컵을 다시 잡아 줍니다' },
@@ -650,9 +654,9 @@ function RealRobot({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '시연으로 배우기', beats: DEMO_BEATS, Scene: Demo },
+  { title: '시연 기반 학습', beats: DEMO_BEATS, Scene: Demo },
   { title: '시연의 한계', beats: LIMIT_BEATS, Scene: Limits },
-  { title: '성공으로 배우기', beats: TRY_BEATS, Scene: Tries },
+  { title: '성공 기반 학습', beats: TRY_BEATS, Scene: Tries },
   { title: '확률 문제', beats: PROB_BEATS, Scene: Probability },
   { title: '실물 로봇', beats: REAL_BEATS, Scene: RealRobot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

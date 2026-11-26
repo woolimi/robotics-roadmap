@@ -120,7 +120,7 @@ function TwoPhotos({ f }: { f: number }) {
           { from: 1 * BEAT, text: '로봇이 사진을 한 장 찍습니다. 사진에 책상이 보입니다' },
           { from: 2 * BEAT, text: '사진에는 책상이 어느 방향인지만 있고, 얼마나 먼지는 알 수 없습니다' },
           { from: 3 * BEAT, text: '그래서 로봇은 옆으로 조금 움직여 한 장 더 찍습니다' },
-          { from: 4 * BEAT, text: '책상이 사진 속에서 옆으로 밀려 보입니다. 이 밀림이 단서입니다' },
+          { from: 4 * BEAT, text: '책상이 사진 속에서 옆으로 밀려 보입니다. 밀려 보이는 정도가 단서입니다' },
         ]}
       />
     </>
@@ -229,7 +229,8 @@ function FindPoints({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '두 사진에서 책상과 창문의 모서리를 찾습니다. 모서리는 주변과 달라서 다시 찾기 쉽습니다' },
+          { from: 0 * BEAT, text: '두 사진에서 책상과 창문의 모서리를 찾습니다' },
+          { from: 0 * BEAT + 60, text: '모서리는 주변과 달라서 다시 찾기 쉽습니다' },
           { from: 1 * BEAT, text: '하얀 벽은 어디를 봐도 똑같아서 찍어 둘 점이 없습니다' },
           { from: 2 * BEAT, text: '점마다 주변 모습을 짧은 암호로 적어 둡니다. 같은 점은 암호도 비슷합니다' },
           { from: 3 * BEAT, text: '암호가 가장 비슷한 점끼리 짝을 짓습니다' },
@@ -248,7 +249,7 @@ const PANEL = [
 ]
 const ROBOT_Y = 250
 const HALF = 50
-const LINES_BEATS = 5
+const LINES_BEATS = 6
 
 function Meet({ f }: { f: number }) {
   const draw = beat(f, 0, 60)
@@ -314,7 +315,8 @@ function Meet({ f }: { f: number }) {
           { from: 1 * BEAT, text: '두 직선이 만나는 곳이 그 점의 위치입니다' },
           { from: 2 * BEAT, text: '옮긴 거리와 두 방향을 알면 점까지 얼마나 먼지 계산할 수 있습니다' },
           { from: 3 * BEAT, text: '그런데 먼 점은 두 방향이 거의 나란해서 만나는 자리가 흐려집니다' },
-          { from: 4 * BEAT, text: '먼 점은 조금만 틀려도 위치가 크게 흔들려서, 가까운 점이 더 믿을 만합니다' },
+          { from: 4 * BEAT, text: '먼 점은 조금만 틀려도 위치가 크게 흔들립니다' },
+          { from: 5 * BEAT, text: '그래서 가까운 점이 더 믿을 만합니다' },
         ]}
       />
     </>
@@ -391,8 +393,8 @@ function Refine({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇은 계속 움직이며 사진을 찍습니다. 이웃한 사진은 거의 같은 장면입니다' },
           { from: 1 * BEAT, text: '장면이 충분히 바뀐 사진만 골라 지도에 남깁니다' },
-          { from: 2 * BEAT, text: '남긴 사진들이 함께 본 점이 지도의 점이 됩니다' },
-          { from: 3 * BEAT, text: '점의 위치와 로봇의 자리에는 오차가 있어서, 사진 속 자리와 조금씩 어긋납니다' },
+          { from: 2 * BEAT, text: '남긴 사진 여러 장에 공통으로 찍힌 점이 지도에 올라갑니다' },
+          { from: 3 * BEAT, text: '점의 위치와 로봇의 자리에 오차가 있어 사진 속 자리와 조금씩 어긋납니다' },
           { from: 4 * BEAT, text: '어긋남이 가장 작아지도록 점과 로봇의 자리를 한꺼번에 조금씩 옮깁니다' },
         ]}
       />
@@ -472,7 +474,7 @@ function Size({ f }: { f: number }) {
           { from: 1 * BEAT, text: '두 방에서 찍은 사진을 나란히 놓아 봅시다' },
           { from: 2 * BEAT, text: '사진은 한 점도 다르지 않습니다' },
           { from: 3 * BEAT, text: '그래서 카메라 한 대로는 지도의 실제 크기를 알 수 없습니다' },
-          { from: 4 * BEAT, text: '몸의 움직임을 재는 센서는 실제 길이로 재므로, 어느 방인지 정해 줍니다' },
+          { from: 4 * BEAT, text: '몸의 움직임을 재는 센서는 실제 길이를 재므로 어느 방인지 구별합니다' },
         ]}
       />
     </>
@@ -620,7 +622,8 @@ function OnRobot({ f }: { f: number }) {
           { from: 1 * BEAT, text: '빠르게 돌면 사진이 번져서 모서리가 뭉개집니다' },
           { from: 2 * BEAT, text: '그래도 움직임 센서는 사진이 끊긴 사이를 계속 이어 줍니다' },
           { from: 3 * BEAT, text: '길이 조금 어긋나도, 전에 왔던 곳을 알아보면 바로잡을 수 있습니다' },
-          { from: 4 * BEAT, text: '이 센서가 IMU 이고, 사진과 IMU 를 합쳐 위치를 구하는 방법이 VIO 입니다' },
+          { from: 4 * BEAT, text: '이 센서가 IMU 입니다' },
+          { from: 4 * BEAT + 60, text: '사진과 IMU 를 합쳐 위치를 구하는 방법이 VIO 입니다' },
           { from: 5 * BEAT, text: '카메라로 위치와 지도를 함께 만드는 이 방법이 Visual SLAM 입니다' },
         ]}
       />
@@ -630,11 +633,11 @@ function OnRobot({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '사진 두 장', beats: TWO_BEATS, Scene: TwoPhotos },
-  { title: '같은 점 찾기', beats: FIND_BEATS, Scene: FindPoints },
-  { title: '거리 구하기', beats: LINES_BEATS, Scene: Meet },
-  { title: '지도 다듬기', beats: REFINE_BEATS, Scene: Refine },
+  { title: '대응점 탐색', beats: FIND_BEATS, Scene: FindPoints },
+  { title: '거리 계산', beats: LINES_BEATS, Scene: Meet },
+  { title: '지도 보정', beats: REFINE_BEATS, Scene: Refine },
   { title: '크기 문제', beats: SCALE_BEATS, Scene: Size },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: OnRobot },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: OnRobot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

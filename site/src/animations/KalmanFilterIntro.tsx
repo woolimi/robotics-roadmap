@@ -134,8 +134,8 @@ function Two({ f }: { f: number }) {
           { from: 0 * BEAT, text: '공원 길을 달리는 배달 로봇이 있습니다' },
           { from: 1 * BEAT, text: '바퀴가 몇 바퀴 굴렀는지 세면 얼마나 왔는지 알 수 있습니다' },
           { from: 2 * BEAT, text: '그런데 바퀴가 미끄러지면 센 거리와 실제 거리가 어긋납니다' },
-          { from: 3 * BEAT, text: '하늘의 위성으로 위치를 알려 주는 GPS 도 있습니다' },
-          { from: 4 * BEAT, text: '하지만 GPS 는 잴 때마다 조금씩 다른 자리를 알려 줍니다' },
+          { from: 3 * BEAT, text: '하늘의 위성으로 위치를 재는 GPS 도 있습니다' },
+          { from: 4 * BEAT, text: '하지만 GPS 는 잴 때마다 조금씩 다른 위치가 나옵니다' },
           { from: 5 * BEAT, text: '둘 다 틀린 값인데, 섞으면 어느 쪽보다 정확해질 수 있을까요?' },
         ]}
       />
@@ -195,14 +195,16 @@ function Loop({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇은 자기 위치를 "이쯤" 하고 알고 있습니다. 이것을 종 모양으로 그려 봅시다' },
+          { from: 0 * BEAT, text: '로봇은 자기 위치를 "이쯤" 하고 알고 있습니다' },
+          { from: 0 * BEAT + 60, text: '이것을 종 모양으로 그려 봅시다' },
           { from: 1 * BEAT, text: '종이 좁을수록 확신이 크고, 넓게 퍼질수록 확신이 작습니다' },
           { from: 2 * BEAT, text: '바퀴로 앞으로 가면 종이 그만큼 앞으로 옮겨 갑니다' },
           { from: 3 * BEAT, text: '바퀴가 미끄러졌을 수 있으니 종은 조금 넓어집니다' },
           { from: 4 * BEAT, text: '밖을 보지 않고 움직이기만 하면 종은 계속 넓어집니다' },
-          { from: 5 * BEAT, text: '이때 GPS 가 "나는 여기쯤이라고 봐" 하며 자기 종을 내놓습니다' },
-          { from: 6 * BEAT, text: '두 종을 합치면 사이에 더 좁은 종이 나옵니다. 둘 중 어느 쪽보다 확실합니다' },
-          { from: 7 * BEAT, text: '움직여 짐작하는 예측과 바깥 정보로 고치는 보정을 번갈아 되풀이합니다' },
+          { from: 5 * BEAT, text: '이때 GPS 도 자기 위치를 종 모양으로 나타냅니다' },
+          { from: 6 * BEAT, text: '두 종을 합치면 사이에 더 좁은 종이 나옵니다' },
+          { from: 6 * BEAT + 60, text: '둘 중 어느 쪽보다 확실합니다' },
+          { from: 7 * BEAT, text: '예측과 보정을 번갈아 되풀이합니다' },
         ]}
       />
     </>
@@ -354,7 +356,7 @@ function Curve({ f }: { f: number }) {
 
 // ---------- chapter 5: many sensors, a tunnel, and the names ----------
 
-const FUSION_BEATS = 7
+const FUSION_BEATS = 8
 const CHIPS = [
   { x: 80, label: '바퀴' },
   { x: 335, label: '움직임 센서' },
@@ -430,13 +432,14 @@ function Fusion({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '실제 로봇에는 바퀴, 움직임 센서, GPS 처럼 센서가 여러 개 달려 있습니다' },
+          { from: 0 * BEAT, text: '실제 로봇에는 바퀴, 움직임 센서, GPS 같은 센서가 여러 개 있습니다' },
           { from: 1 * BEAT, text: '바퀴와 움직임 센서는 한동안은 매끄럽지만 오차가 점점 쌓입니다' },
           { from: 2 * BEAT, text: 'GPS 는 오차가 쌓이지는 않지만 순간순간 튑니다' },
-          { from: 3 * BEAT, text: '약점이 서로 달라서 합치면 서로를 받쳐 줍니다' },
+          { from: 3 * BEAT, text: '약점이 서로 달라서 합치면 서로 보완합니다' },
           { from: 4 * BEAT, text: '터널에서 GPS 가 끊기면 예측만 되풀이하니 종이 계속 넓어집니다' },
-          { from: 5 * BEAT, text: 'GPS 가 돌아오면 넓은 종은 측정을 크게 믿고 위치를 크게 고칩니다' },
-          { from: 6 * BEAT, text: '이 방법을 Kalman filter, 휘어진 움직임까지 다루는 것을 EKF 라고 부릅니다' },
+          { from: 5 * BEAT, text: 'GPS 가 돌아오면 넓은 종은 측정값을 더 크게 반영해 위치를 크게 고칩니다' },
+          { from: 6 * BEAT, text: '이 방법을 Kalman filter 라고 부릅니다' },
+          { from: 7 * BEAT, text: '휘어진 움직임까지 다루는 방법은 EKF 입니다' },
         ]}
       />
     </>
@@ -446,9 +449,9 @@ function Fusion({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '믿을 수 없는 둘', beats: TWO_BEATS, Scene: Two },
   { title: '예측과 보정', beats: LOOP_BEATS, Scene: Loop },
-  { title: '누구를 더 믿을까', beats: GAIN_BEATS, Scene: Gain },
+  { title: '신뢰도의 비교', beats: GAIN_BEATS, Scene: Gain },
   { title: '휘어진 움직임', beats: CURVE_BEATS, Scene: Curve },
-  { title: '여러 센서 합치기', beats: FUSION_BEATS, Scene: Fusion },
+  { title: '센서 융합', beats: FUSION_BEATS, Scene: Fusion },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

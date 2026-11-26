@@ -43,14 +43,16 @@ sim2real-locomotion-intro
 ```
 
 simulation 에서 넘어지지 않고 잘 걷던 보행 policy 를 실제 4족 로봇에 올리면 한 걸음도 못 떼고 넘어지는 일이 흔합니다. Hwangbo 등(2019)이
-motor 를 이상적인 PD 식으로 흉내 낸 simulation 에서 학습한 policy 를 실제 ANYmal 에 올렸을 때도 다리가 심하게 떨리며 한 걸음도 내딛지
-못했습니다. 로봇도 policy 도 그대로인데, 실물에서 한 번도 학습하지 않은 policy 를 실물에서 걷게 하려면 simulation 을 어떻게 바꿔야
-할까요?
+motor 를 이상적인 PD 식으로 근사한 simulation 에서 학습한 policy 를 실제 ANYmal 에 올렸을 때도 다리가 심하게 떨리며 한 걸음도 내딛지
+못했습니다. simulation 에서만 학습한 policy 를 실제 로봇에서 걷게 하려면 simulation 을 어떻게 바꿔야 할까요?
 
 simulation 과 실물 사이의 이런 차이를 **reality gap**(sim-to-real gap)이라고 합니다. 보행 학습에서는 실제 motor 의 반응을 neural network 로
-배워 simulation 에 넣고, 마찰과 질량 같은 숫자를 episode 마다 바꿔 이 차이를 메웁니다. 센서 값에 noise 를 더하고 쉬운 지형에서 어려운 지형으로
-옮겨 가며 학습하는 것도 같은 목적입니다. Rudin 등(2021)은 이렇게 꾸민 simulation 에서 GPU 한 장으로 ANYmal 의 평지 보행은 4 분 안에 학습했고,
-계단과 경사가 있는 지형의 보행은 20 분 안에 학습해 실제 로봇에 옮겼습니다. 이 논문의 코드가 legged_gym 입니다.
+배워 simulation 에 넣고, 마찰과 질량 같은 숫자를 episode 마다 바꾸고, 센서 값에 noise 를 더해 이 차이를 메웁니다. 여기에 쉬운 지형에서 어려운 지형으로
+옮겨 가며 학습하는 curriculum 을 더하면, 처음부터 어려운 지형에서 시작해 학습이 풀리지 않는 문제를 피할 수 있습니다.
+
+Rudin 등(2021)은 이런 방법을 넣은 simulation 을 NVIDIA 의 Isaac Gym(GPU 에서 simulation 과 학습을 함께 돌려 로봇 수천 대를 동시에 움직이는 simulator)에서
+돌렸습니다. GPU 한 장으로 ANYmal 의 평지 보행은 4 분 안에 학습했고, 계단과 경사가 있는 지형의 보행은 20 분 안에 학습해 실제 로봇에 옮겼습니다.
+이 논문의 코드가 legged_gym 입니다.
 
 ## 보행 policy 의 observation 과 action
 
@@ -61,37 +63,39 @@ observation 48 개를 씁니다.
 
 | 숫자 묶음 | 개수 | 실제 로봇에서 얻는 곳 |
 | --- | --- | --- |
-| 몸통 속도 | 3 | 센서 값을 합쳐 몸통의 속도와 자세를 추정하는 state estimator |
+| 몸통 속도 | 3 | 관절 센서와 IMU 값을 합쳐 속도를 계산하는 프로그램(state estimator) |
 | 몸통 회전 속도 | 3 | 몸통 안의 IMU(회전 속도와 가속도를 재는 센서) |
 | 중력 방향 | 3 | IMU 로 계산한, 몸통에서 본 중력의 방향 |
-| 속도 명령 | 3 | 조종기가 주는 앞뒤 속도, 옆 속도, 회전 속도 |
-| 관절 각도 | 12 | 관절마다 motor 의 각도 센서. 기본 자세에서 벗어난 양으로 적는다 |
+| 속도 명령 | 3 | 조종기가 보내는 앞뒤 속도, 옆 속도, 회전 속도 |
+| 관절 각도 | 12 | 관절마다 motor 의 각도 센서. 기본 자세에서 벗어난 양 |
 | 관절 속도 | 12 | 관절 각도가 1초에 변하는 양 |
-| 직전 action | 12 | policy 가 바로 앞 step 에 낸 값 |
+| 직전 action | 12 | policy 가 바로 앞 step 에 출력한 값 |
 
-다리 넷에 관절이 셋씩이라 관절은 12 개입니다. 계단 지형용 설정은 몸통 주변 지형 높이 187 개를 더 읽는데, 실제 로봇에서는 LiDAR 로 만든 높이
-지도에서 이 값을 가져옵니다(Rudin 등 2021).
+다리 넷에 관절이 셋씩이라 관절은 12 개입니다. 계단 지형용 설정은 몸통 주변 지형 높이 187 개를 더 읽습니다. 실제 로봇에서는 LiDAR(레이저로 거리를 재는
+센서)로 바닥 높이를 재어 만든 높이 지도에서 이 값을 가져옵니다(Rudin 등 2021).
 
 > **오해** simulator 에 있는 마찰 계수를 policy 의 observation 에 넣어 주면 더 잘 걷습니다.
 >
-> **사실** simulation 에서는 실제로 더 잘 걷지만, 실제 로봇에는 마찰 계수를 재는 센서가 없어서 그 policy 는 옮길 수 없다. 그 숫자를 학습에만 쓰는 방법은 [teacher-student
+> **사실** simulation 에서는 실제로 더 잘 걷지만, 실제 로봇에는 마찰 계수를 재는 센서가 없어서 그 policy 는 옮길 수 없습니다. 그 숫자를 학습에만 쓰는 방법은 [teacher-student
 > 학습](#teacher-student-학습) 에서 다룹니다.
 
-policy 의 **action** 은 관절 12 개의 목표 각도입니다. policy 가 $-1$ 에서 $1$ 근처의 작은 숫자 $a$ 를 내면, 여기에 배율 $s$ 를 곱해 기본
+policy 의 **action** 은 관절 12 개의 목표 각도입니다. policy 가 $-1$ 에서 $1$ 근처의 작은 숫자 $a$ 를 출력하면, 여기에 배율 $s$ 를 곱해 기본
 자세의 각도에 더한 값이 목표 각도가 됩니다.
 
 $$
 q_{\text{목표}} = q_{\text{기본}} + s \times a
 $$
 
-그 목표와 지금 각도 $q$ 의 차이로 torque $\tau$ 를 계산하는 것이 PD controller 입니다. $K_p$ 는 각도 차이 1 rad 당 낼 torque(N·m)이고, $K_d$ 는
-관절의 각속도 $\dot q$ 에 비례해 움직임을 늦추는 힘의 세기입니다.
+그 목표와 지금 각도 $q$ 의 차이로 torque $\tau$ 를 계산하는 것이 PD controller 입니다.
+
+torque 는 관절을 돌리는 세기로 단위는 N·m 입니다([PID Control](../pid-control/README.md)). 각도는 radian(rad)으로 쓰고 1 rad 은 약 57.3° 입니다([Derivatives](../derivatives/README.md)).
+$K_p$ 는 각도 차이 1 rad 당 낼 torque(N·m)이고, $K_d$ 는 관절의 각속도 $\dot q$ 에 비례해 움직임을 늦추는 힘의 세기입니다.
 
 $$
 \tau = K_p\,(q_{\text{목표}} - q) - K_d\,\dot q
 $$
 
-legged_gym 의 Unitree A1 설정값은 배율 $s = 0.25$, $K_p = 20$, $K_d = 0.5$ 이고 무릎의 기본 각도는 $-1.5$ rad 입니다. policy 가 $a = 0.4$ 를 내고
+legged_gym 의 Unitree A1 설정값은 배율 $s = 0.25$, $K_p = 20$, $K_d = 0.5$ 이고 무릎의 기본 각도는 $-1.5$ rad 입니다. policy 가 $a = 0.4$ 를 출력하고
 무릎이 $-1.45$ rad 에 멈춰 있다면 아래처럼 계산합니다.
 
 | 단계 | 계산 | 값 |
@@ -102,20 +106,23 @@ legged_gym 의 Unitree A1 설정값은 배율 $s = 0.25$, $K_p = 20$, $K_d = 0.5
 | D 항 | $0.5 \times 0$ (멈춰 있음) | 0 |
 | torque | $1.0 - 0$ | 1.0 N·m |
 
-![action 에서 torque 까지. 목표 −1.5 + 0.25 × 0.4 = −1.4 rad 와 지금 각도 −1.45 rad 의 차이 0.05 에 K_p 20 을 곱해 torque 1.0 N·m 를 낸다](figures/action-to-torque.svg)
+![action 에서 torque 까지. 목표 −1.5 + 0.25 × 0.4 = −1.4 rad 와 지금 각도 −1.45 rad 의 차이 0.05 에 K_p 20 을 곱해 torque 1.0 N·m 를 만든다](figures/action-to-torque.svg)
 
-policy 는 0.02 초마다(1초에 50 번) action 을 내고 simulation 은 0.005 초마다 torque 를 다시 계산하므로, action 하나가 physics step 4 번 동안
-쓰입니다. policy 가 torque 대신 목표 각도를 내는 것은 더 자주 계산하는 PD controller 가 그사이에도 관절을 목표 쪽으로 계속 당겨 주기 때문입니다.
+policy 는 0.02 초마다(1초에 50 번) action 을 출력하고 simulation 은 0.005 초마다 torque 를 다시 계산하므로, action 하나가 physics step 4 번 동안
+쓰입니다.
+
+policy 가 torque 를 직접 출력하면 그 값이 0.02 초 동안 그대로 힘이 됩니다. 목표 각도를 출력하면 더 자주 계산하는 PD controller 가 0.005 초마다 지금 각도와
+각속도를 보고 torque 를 고쳐서, 그사이에도 관절을 목표 쪽으로 당기면서 너무 빨리 돌면 D 항으로 늦춥니다.
 
 ![보행 학습의 한 step. observation 48 개로 policy 가 목표 각도 12 개를 내고, 0.005 초마다 torque 를 계산하며 physics step 4 번 뒤 새 observation 과 reward 가 돌아온다](figures/walking-loop.svg)
 
 Rudin 등에 따르면 실제 ANYmal 에서는 목표 각도를 motor 에 그대로 보내고 motor 안의 PD controller 가 torque 를 만듭니다. simulation 에서는 A1
-처럼 위의 PD 식을 그대로 계산하는 로봇도 있지만, legged_gym 의 ANYmal C 는 실제 motor 의 반응을 흉내 내도록 학습한
+처럼 위의 PD 식을 그대로 계산하는 로봇도 있지만, legged_gym 의 ANYmal C 는 실제 motor 의 반응을 근사하도록 학습한
 [actuator network](#actuator-network) 로 torque 를 계산합니다.
 
 <details><summary><b>심화: D 항의 브레이크와 학습·실행의 action</b></summary>
 
-policy 가 $a = -0.8$ 을 내면 목표는 $-1.5 + 0.25 \times (-0.8) = -1.7$ rad 입니다. 무릎이 지금 $-1.6$ rad 에 있고 $-2$ rad/s 로 돌고 있으면 P 항은
+policy 가 $a = -0.8$ 을 출력하면 목표는 $-1.5 + 0.25 \times (-0.8) = -1.7$ rad 입니다. 무릎이 지금 $-1.6$ rad 에 있고 $-2$ rad/s 로 돌고 있으면 P 항은
 $20 \times (-1.7 - (-1.6)) = -2$ N·m 이고 D 항은 $0.5 \times (-2) = -1$ 이라서 torque 는 $-2 - (-1) = -1$ N·m 입니다. 이미 목표 쪽으로 빠르게 돌고 있어서
 D 항이 torque 를 절반으로 줄인 것입니다.
 
@@ -140,7 +147,7 @@ deviation 의 시작값을 1.0 으로 둡니다.
 ## 보행 reward
 
 사람이 원하는 걸음은 조건 하나로 적을 수 없습니다. 명령한 속도로 가야 하고, 몸통이 위아래로 크게 흔들리지 않아야 하며, torque 를 쓸데없이 많이
-쓰지 않아야 하니까요. 그래서 보행 reward 는 항목마다 점수를 계산해 weight 를 곱해 더합니다. Rudin 등의 reward 는 아홉 항목의 합인데, legged_gym 의
+쓰지 않아야 합니다. 그래서 보행 reward 는 항목마다 점수를 계산해 weight 를 곱해 더합니다. Rudin 등의 reward 는 아홉 항목의 합인데, legged_gym 의
 기본 weight 는 아래와 같습니다.
 
 | 항목 | 계산 | weight |
@@ -153,10 +160,13 @@ deviation 의 시작값을 1.0 으로 둡니다.
 | 관절 가속도 | 관절 12 개의 $\ddot q^2$ 합 | $-2.5 \times 10^{-7}$ |
 | action 변화 | 관절마다 $(a_t - a_{t-1})^2$ 의 합 | $-0.01$ |
 | 충돌 | 허벅지·정강이가 무언가에 닿은 수 | $-1$ |
-| 발이 공중에 있던 시간 | 발이 닿는 순간 (공중 시간 $- 0.5$ 초) | $+1.0$ |
+| 발의 공중 시간 | 발이 바닥에 닿는 step 에만 (공중 시간 $- 0.5$ 초) | $+1.0$ |
 
 weight 가 음수인 항목은 클수록 reward 를 깎는 penalty 입니다. 속도 추종 점수는 속도가 명령과 같으면 $e^0 = 1$ 이고 멀어질수록 0 에
 가까워집니다($e \approx 2.718$). legged_gym 은 모든 weight 에 0.02 를 곱해 쓰지만 항목 사이의 비율은 그대로입니다.
+
+발의 공중 시간 항목은 발이 떠 있다가 바닥에 닿는 step 에만 점수가 들어오고, 명령이 거의 0 이면 계산하지 않습니다. 0.5 초가 기준이라서 예를 들어
+발이 0.7 초 떠 있다가 닿으면 $0.7 - 0.5 = +0.2$ 를, 0.3 초만 떠 있다가 닿으면 $0.3 - 0.5 = -0.2$ 를 받아 발을 끌지 않고 들어 올리게 됩니다.
 
 명령이 앞으로 0.5 m/s 일 때 두 걸음의 reward 를 위 표의 네 항목만으로 비교해 봅시다. torque weight 는 A1 의 값을 씁니다. 걸음 1 은 0.4 m/s 로 조금
 느리지만 차분하고, 걸음 2 는 0.7 m/s 로 뛰듯이 걷습니다. 두 걸음의 측정값은 예로 든 값입니다.
@@ -169,7 +179,7 @@ weight 가 음수인 항목은 클수록 reward 를 깎는 penalty 입니다. �
 | action 변화 | 2 | $-0.01 \times 2 = -0.02$ | 10 | $-0.01 \times 10 = -0.1$ |
 | reward | | $0.8208$ | | $0.2721$ |
 
-속도 점수의 차이는 0.11 정도지만 penalty 까지 더하면 걸음 1 이 세 배 가까이 높아서, PPO 는 걸음 1 같은 걸음을 배웁니다.
+속도 점수의 차이는 0.11 정도지만 penalty 까지 더하면 걸음 1 이 세 배 정도 높아서, PPO 로 학습하면 걸음 1 쪽 policy 가 남습니다.
 
 ![예로 든 두 걸음의 reward. 걸음 1 은 0.9608 − 0.02 − 0.1 − 0.02 = 0.8208, 걸음 2 는 0.8521 − 0.18 − 0.3 − 0.1 = 0.2721 이다](figures/reward-terms.svg)
 
@@ -188,20 +198,20 @@ weight 가 음수인 항목은 클수록 reward 를 깎는 penalty 입니다. �
 </details>
 
 penalty 를 빼면 0.6 m/s 로 몸통이 크게 흔들리며 뛰는 걸음도 0.4 m/s 의 차분한 걸음과 똑같이 0.9608 을 받습니다. simulation 의 motor 는 열이
-나지도 부서지지도 않으므로 policy 는 그런 걸음을 배워도 손해가 없습니다. 의도하지 않은 방법이라도 reward 만 커지면 policy 가 그 방법을 배우는 것을 reward hacking 이라고
-합니다.
+나지도 부서지지도 않으므로 policy 는 그런 걸음을 배워도 손해가 없습니다. reward 만 커지면 의도하지 않은 방법도 policy 가 배우는데, 이를
+reward hacking 이라고 합니다.
 
 | reward 의 빈틈 | policy 가 배우는 걸음 |
 | --- | --- |
-| action 변화 penalty 가 없다 | 관절을 아주 빠르게 떨며 미끄러지듯 간다 |
-| 몸통 흔들림 penalty 가 없다 | 몸을 던지듯 크게 뛴다 |
-| 발의 공중 시간 항목이 없다 | 발을 거의 들지 않고 끌며 간다 |
-| torque penalty 가 없다 | 모든 관절에 큰 torque 를 걸고 버틴다 |
+| action 변화 penalty 없음 | 관절을 아주 빠르게 떨며 미끄러지듯 가는 걸음 |
+| 몸통 흔들림 penalty 없음 | 몸을 던지듯 크게 뛰는 걸음 |
+| 발의 공중 시간 항목 없음 | 발을 거의 들지 않고 끌며 가는 걸음 |
+| torque penalty 없음 | 모든 관절에 큰 torque 를 걸고 버티는 걸음 |
 
 Rudin 등의 policy 는 걸음 모양을 정해 주지 않았는데도 늘 trot(대각선 두 다리를 함께 딛는 걸음)으로 수렴했습니다. 그러나 다리 하나를 끌거나
 몸통 높이가 지나치게 높거나 낮은 걸음도 자주 나와서, 저자들은 reward weight 를 조정한 뒤에야 실제 로봇에 옮길 수 있었습니다.
 
-몸통이 바닥에 닿으면 넘어진 것으로 보고 episode 를 끝냅니다. 남은 step 의 reward 를 잃으므로 이것만으로도 큰 벌이 됩니다. 한 step 의 reward 가
+몸통이 바닥에 닿으면 넘어진 것으로 보고 episode 를 끝냅니다. 남은 step 의 reward 를 모두 잃으므로 이것만으로도 reward 손실이 큽니다. 한 step 의 reward 가
 음수일 수 있으면 오히려 일찍 넘어지는 쪽이 이득이라서, legged_gym 은 한 step 의 합이 음수이면 0 으로 자릅니다(`only_positive_rewards`).
 
 <details><summary><b>심화: 넘어짐으로 잃는 return</b></summary>
@@ -234,8 +244,20 @@ $-100$ 이고 10 step 만에 넘어진 return 은 $-1$ 이라서, 빨리 넘어�
 [PPO](../ppo/README.md) 에서 본 legged_gym 설정은 env 4096 개를 동시에 움직여 iteration 마다 $4096 \times 24 = 98{,}304$ step 을 모으고,
 1500 iteration 동안 $1500 \times 98{,}304 = 147{,}456{,}000$ step 을 모읍니다. 실제 로봇 한 대가 0.02 초에 1 step 씩 모으면
 $147{,}456{,}000 \times 0.02 = 2{,}949{,}120$ 초, 약 34 일 동안 쉬지 않고 걷고 넘어지기를 되풀이해야 모이는 양입니다. 그래서 보행 policy 는
-simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다르면 simulation 에서 배운 걸음이 실물에서 어긋납니다. [MuJoCo Simulation](../mujoco-sim/README.md) 에서 본 것처럼 원인은 모델 숫자가 실물과 다른 경우와 실물의 현상이 모델에 아예 없는
-경우로 나뉘고, 4족 보행에서는 아래 다섯 가지가 특히 문제가 됩니다. 마찰과 질량의 예는 무게 12 kg 인 4족 로봇을 가정한 값입니다.
+simulation 에서 학습합니다.
+
+그런데 simulation 의 숫자나 계산이 실물과 다르면 simulation 에서 배운 걸음이 실물에서 어긋납니다. [MuJoCo Simulation](../mujoco-sim/README.md) 에서 본 것처럼
+차이는 모델의 숫자가 실물과 다른 경우와 실물의 현상이 모델에 아예 없는 경우로 나뉩니다.
+
+4족 보행에서는 아래 다섯 가지가 특히 문제가 됩니다.
+
+- 마찰: 실제 바닥의 마찰 계수가 simulation 의 값과 다릅니다
+- 질량: 전선과 전자 부품처럼 모델에 없는 무게 때문에 실제 질량이 다릅니다
+- 지연: 명령이 motor 에 닿기까지 시간이 걸리는데 simulation 에는 보통 없습니다
+- 센서 noise: 측정할 때마다 작은 오차가 무작위로 끼어듭니다
+- actuator(관절을 돌리는 motor 와 기어): 명령한 torque 가 즉시 그대로 나오지 않습니다
+
+마찰과 질량의 예는 무게 12 kg 인 4족 로봇을 가정한 값입니다.
 
 ![reality gap 의 다섯 원인. 마찰, 질량, 지연, 센서 noise 는 예로 든 값이고, actuator 의 PD 식 torque 예측 오차 3.55 N·m 는 Hwangbo 등(2019)의 값이다](figures/gap-sources.svg)
 
@@ -245,10 +267,10 @@ simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다
 
 | 바닥의 $\mu$ | 마찰 힘의 한계 $\mu \times 60$ | 미는 힘 45 N 과 비교 | 결과 |
 | --- | --- | --- | --- |
-| 1.0 (simulation) | 60 N | 45 ≤ 60 | 버틴다 |
-| 0.8 | 48 N | 45 ≤ 48 | 버틴다 |
-| 0.7 | 42 N | 45 > 42 | 미끄러진다 |
-| 0.6 | 36 N | 45 > 36 | 미끄러진다 |
+| 1.0 (simulation) | 60 N | 45 ≤ 60 | 버팀 |
+| 0.8 | 48 N | 45 ≤ 48 | 버팀 |
+| 0.7 | 42 N | 45 > 42 | 미끄러짐 |
+| 0.6 | 36 N | 45 > 36 | 미끄러짐 |
 
 ![예로 든 미는 힘 45 N 과 바닥별 마찰 힘의 한계. μ 1.0, 0.8 은 60 N, 48 N 이라 버티고 0.7, 0.6 은 42 N, 36 N 이라 미끄러진다](figures/friction-slip.svg)
 
@@ -258,7 +280,7 @@ simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다
 
 명령이 motor 에 닿기까지의 지연도 simulation 에는 보통 없습니다. Tan 등(2018)이 Minitaur 4족 로봇에서 명령을 보낸 뒤 motor 가 움직인 결과가 보고되기까지의 시간을
 재 보니, motor 쪽 microcontroller 의 PD controller 에서는 3 ms 였지만 보행 policy 를 계산하는 컴퓨터(Jetson TX2)를 거치면 15 ~ 19 ms 였습니다.
-1초에 50 번 action 을 내는 policy 에게 20 ms 는 한 step 입니다. 몸통이 4° 기울었을 때 policy 가 매 step 기울기 전체를 반대로 바로잡는다면, 지연이
+1초에 50 번 action 을 출력하는 policy 에게 20 ms 는 한 step 입니다. 몸통이 4° 기울었을 때 policy 가 매 step 기울기 전체를 반대로 바로잡는다면, 지연이
 없을 때는 한 step 만에 0° 로 돌아옵니다. 명령이 한 step 늦게 닿으면 이미 0° 가 된 뒤에 옛 명령이 도착해 반대로 4° 기울고, 이 일이 끝없이
 되풀이됩니다.
 
@@ -266,7 +288,8 @@ simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다
 
 <details><summary><b>심화: 한 step 지연의 기울기 계산</b></summary>
 
-명령은 적용되는 step 에 기울기를 그만큼 바꾼다고 합시다. 4° 기운 채 있던 로봇에서 직전 step 에 고른 $-4$ 가 step 0 에 닿습니다.
+본문과 같은 가정으로, 명령은 적용되는 step 에 기울기를 그 값만큼 바꾸고 한 step 늦게 닿는다고 합시다. step 0 전에도 기울기가 4° 였다면
+직전 step 에 고른 $-4$ 가 step 0 에 닿습니다.
 
 | step | 기울기 | 이번에 고르는 명령 | 이번에 적용되는 명령 (직전 step 에 고른 것) | 다음 기울기 |
 | --- | --- | --- | --- | --- |
@@ -278,8 +301,19 @@ simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다
 | 5 | 4 | $-4$ | 0 | $4 + 0 = 4$ |
 
 기울기는 4, 0, $-4$, $-4$, 0, 4 를 6 step 마다 되풀이합니다. 기울기의 절반만 바로잡으면(명령 = 기울기 × $(-0.5)$) 같은 한 step 지연에서도
-4, 2, 0, $-1$, $-1$, $-0.5$, 0, 0.25 로 흔들림이 점점 작아집니다. 지연이 있는 로봇은 덜 세게 바로잡아야 안정한데, 지연 없이 학습한 policy 는 세게
-바로잡는 쪽을 배우기 쉽습니다.
+흔들림이 점점 작아집니다. 같은 가정에서 직전 step 에 고른 명령은 $-2$ 이고, 아래 표처럼 기울기는 4, 2, 0, $-1$, $-1$, $-0.5$, 0, 0.25 로 변합니다.
+
+| step | 기울기 | 이번에 고르는 명령 | 이번에 적용되는 명령 (직전 step 에 고른 것) | 다음 기울기 |
+| --- | --- | --- | --- | --- |
+| 0 | 4 | $-2$ | $-2$ | $4 - 2 = 2$ |
+| 1 | 2 | $-1$ | $-2$ | $2 - 2 = 0$ |
+| 2 | 0 | 0 | $-1$ | $0 - 1 = -1$ |
+| 3 | $-1$ | $+0.5$ | 0 | $-1 + 0 = -1$ |
+| 4 | $-1$ | $+0.5$ | $+0.5$ | $-1 + 0.5 = -0.5$ |
+| 5 | $-0.5$ | $+0.25$ | $+0.5$ | $-0.5 + 0.5 = 0$ |
+| 6 | 0 | 0 | $+0.25$ | $0 + 0.25 = 0.25$ |
+
+지연이 있는 로봇은 덜 세게 바로잡아야 안정한데, 지연 없이 학습한 policy 는 세게 바로잡는 쪽을 배우기 쉽습니다.
 
 </details>
 
@@ -297,38 +331,46 @@ simulation 에서 배우는데, simulation 의 숫자나 계산이 실물과 다
 ## actuator network
 
 ANYmal 의 관절에 달린 series elastic actuator(SEA)는 motor 와 기어 뒤에 spring 을 달아 spring 이 휜 양으로 torque 를 재는 장치입니다. Hwangbo
-등에 따르면 목표 각도는 여러 단계를 거쳐 관절 torque 가 됩니다. motor 안의 PD controller 가 목표 torque 를 정하고, 전류 PID 가 목표 전류를
-정하며, FOC(field-oriented control, motor 전류를 제어하는 방식)가 motor 전압을 정합니다. 그 뒤 기어를 지나 spring 이 휘어야 torque 가 나옵니다.
+등에 따르면 목표 각도는 여러 단계를 거쳐 관절 torque 가 됩니다. motor 안의 제어 코드가 목표 각도로 목표 torque 를 정하고(PD controller), 목표 torque 로
+목표 전류를 정하고(전류 PID), 목표 전류로 motor 전압을 정합니다(FOC, motor 전류를 제어하는 방식). 그 뒤 기어를 지나 spring 이 휘어야 torque 가 나옵니다.
+
 단계마다 지연과 밖에서 잴 수 없는 내부 상태가 있어서, 같은 목표 각도라도 앞서 어떤 명령이 들어왔는지에 따라 나오는 torque 가 다릅니다.
 Hwangbo 등이 소개한 이전의 SEA 분석 모델에는 parameter 가 100 개 가까이 들어갑니다.
 
 **actuator network** 는 이 관계를 식 대신 실제 측정 데이터로 배운 neural network 입니다. Hwangbo 등은 ANYmal 의 발을 사인파 경로로 움직이며
 (진폭 5 ~ 10 cm, 1 ~ 25 Hz) 관절의 각도 오차(목표 − 지금), 각속도, 실제 torque 를 1초에 400 번 기록했습니다. 관절 12 개에서 동시에 모아 4 분이
-안 걸렸는데도 sample 이 100만 개를 넘었습니다. network 는 지금과 0.01 초 전, 0.02 초 전의 각도 오차와 각속도, 모두 6 개를 입력으로 torque 를 내는
+안 걸렸는데도 sample 이 100만 개를 넘었습니다. network 는 지금과 0.01 초 전, 0.02 초 전의 각도 오차와 각속도, 모두 6 개를 입력으로 torque 를 출력하는
 MLP(32 unit 층 셋)입니다. 저자들은 데이터의 90% 를 학습에 썼습니다.
 
-![목표 각도에서 torque 까지. 실제 ANYmal 의 SEA 는 PD, 전류 PID, FOC, 기어와 spring 을 거치고, legged_gym 의 ANYmal C simulation 은 LSTM actuator network 로 이를 흉내 낸다](figures/actuator-net.svg)
+![목표 각도에서 torque 까지. 실제 ANYmal 의 SEA 는 PD, 전류 PID, FOC, 기어와 spring 을 거치고, legged_gym 의 ANYmal C simulation 은 LSTM actuator network 로 이를 근사한다](figures/actuator-net.svg)
 
-| torque 예측의 평균 오차 | 검증 데이터 | 학습한 보행 policy 로 걸을 때의 데이터 |
+| torque 예측의 평균 오차 | 검증 데이터 | 시험 데이터 |
 | --- | --- | --- |
-| 이상적인 PD 식 (지연 0, torque 를 즉시 냄) | 3.55 N·m | 5.74 N·m |
+| 이상적인 PD 식 (지연 0, 명령한 torque 가 즉시 나옴) | 3.55 N·m | 5.74 N·m |
 | actuator network | 0.740 N·m | 0.966 N·m |
+
+검증 데이터는 학습에 쓰지 않고 남겨 둔 10% 이고, 시험 데이터는 학습이 끝난 뒤 실제 ANYmal 이 학습한 policy 로 걸을 때 모은 별도의 데이터입니다.
 
 이상적인 PD 식으로 만든 simulation 과, motor 안의 제어 코드에 측정한 parameter 를 넣은 분석 모델로 만든 simulation 에서 학습한 policy 는 둘 다
 실제 ANYmal 에서 한 걸음도 걷지 못하고 넘어졌습니다. actuator network 를 넣은 simulation 에서 학습한 policy 는 실물에서 명령 속도를 따라 걸었고,
 1.5 m/s 로 달려 ANYmal 의 이전 기록 1.2 m/s 를 25% 앞섰습니다.
 
 legged_gym 은 이 방법을 단순하게 바꿔, ANYmal C 의 관절마다 지금의 각도 오차와 각속도 2 개만 LSTM 에 넣습니다. LSTM 은 이전 step 의
-정보를 내부 상태로 기억해 두는 network 라서, 지난 값을 입력으로 붙이지 않아도 그 기억이 지연과 motor 의 내부 상태를 흉내 냅니다. legged_gym 의
-LSTM 은 층이 2 개이고 층마다 내부 상태가 8 개입니다. 예로 ANYmal C 의 무릎 위 관절(기본 각도 0.4 rad, 배율 0.5)에 policy 가 $a = 0.2$ 를 내면 목표는 $0.4 + 0.5 \times 0.2 = 0.5$ rad
+정보를 내부 상태로 이어 가는 network 라서, 지난 값을 입력으로 붙이지 않아도 내부 상태에 남은 지난 움직임으로 지연과 motor 의 숨은 반응을 근사합니다.
+legged_gym 의 LSTM 은 층이 2 개이고 층마다 내부 상태가 8 개입니다.
+
+예로 ANYmal C 의 무릎 위 관절(기본 각도 0.4 rad, 배율 0.5)에 policy 가 $a = 0.2$ 를 출력하면 목표는 $0.4 + 0.5 \times 0.2 = 0.5$ rad
 이고, 관절이 지금 0.45 rad 에서 1.0 rad/s 로 돌고 있으면 network 입력은 (0.05, 1.0) 입니다. 같은 설정에 적힌 PD gain($K_p = 80$, $K_d = 2$)으로
-계산하면 torque 는 $80 \times 0.05 - 2 \times 1.0 = 2$ N·m 로 언제나 같지만, LSTM 은 바로 앞까지의 움직임에 따라 다른 torque 를 냅니다. Rudin 등은
-A1 을 학습할 때는 이 motor 모델을 빼고 PD gain 과 torque penalty 를 줄였습니다.
+계산하면 torque 는 $80 \times 0.05 - 2 \times 1.0 = 2$ N·m 입니다.
+
+PD 식은 같은 입력이면 앞서 어떻게 움직였든 항상 2 N·m 를 출력하지만, LSTM 은 같은 입력에도 바로 앞까지의 움직임에 따라 다른 값을 출력합니다. 예를 들어
+이 관절이 직전 step 에 0.2 rad/s 로 막 움직이기 시작했다면 1.4 N·m, 이미 1.0 rad/s 로 돌고 있었다면 2.6 N·m 를 출력할 수 있습니다. 이 두 값은 차이를 보이려고
+예로 든 값이고 학습된 network 의 실제 출력이 아닙니다. Rudin 등은 A1 을 학습할 때는 이 motor 모델을 빼고 PD gain 과 torque penalty 를 줄였습니다.
 
 > **오해** actuator network 가 실제 로봇의 PD controller 를 대신합니다.
 >
 > **사실** 실제 로봇에서는 목표 각도를 여전히 motor 안의 PD controller 가 torque 로 바꿉니다. actuator network 는 simulation 안에서만 그 PD controller 와 그 뒤의 전류
-> 제어·기어·spring 전체가 내는 torque 를 흉내 냅니다.
+> 제어·기어·spring 전체가 만드는 torque 를 근사합니다.
 
 **확인 문제.** 입력으로 지금과 0.01 초 전, 0.02 초 전의 각도 오차와 각속도를 쓰면 입력은 몇 개일까요? 관절 12 개에서 1초에 400 번씩 4 분 동안
 기록하면 sample 은 몇 개일까요?
@@ -360,15 +402,23 @@ actuator network 로 motor 를 맞춰도 바닥의 마찰이나 실제 질량은
 | 지연 | 0 ~ 40 ms | Minitaur (Tan 등) |
 | 마찰 계수, 짐 무게 | 0.05 ~ 4.5, 0 ~ 6 kg | A1 (Kumar 등 2021) |
 
-legged_gym 의 평지 설정은 마찰 범위를 0 ~ 1.5 로 적었는데, 평평한 바닥에서는 simulator 가 발의 마찰과 바닥의 마찰 1.0 의 평균을 쓰므로 실제
-범위는 $(0 + 1) \div 2 = 0.5$ 부터 $(1.5 + 1) \div 2 = 1.25$ 까지로 기본값과 같습니다.
+legged_gym 의 평지 설정은 마찰 범위를 0 ~ 1.5 로 적었습니다. 이 설정 파일의 주석에 따르면 평평한 바닥에서는 발의 마찰과 바닥의 마찰 1.0 을 평균해 쓰므로
+실제 범위는 $(0 + 1) \div 2 = 0.5$ 부터 $(1.5 + 1) \div 2 = 1.25$ 까지로 기본값과 같습니다.
 
 ![예로 든 범위에서 episode 마다 다시 뽑는 물리값. nominal 학습은 늘 μ 1.0·6 kg 이고, domain randomization 학습은 episode 마다 μ·질량·지연을 새로 뽑는다](figures/dr-episodes.svg)
 
-발 하나가 60 N 을 받치는 로봇이 55 N 으로 밀어 0.55 m/s 로 가는 걸음 A, 45 N 으로 0.45 m/s 로 가는 B, 35 N 으로 0.35 m/s 로 가는 C
-가운데 하나를 고른다고 합시다. 미끄러지지 않으면 속도만큼 점수를 받고, 미끄러지면 $-1$ 을 받습니다. 바꾸지 않은 기본값(nominal 값)
-$\mu = 1.0$ 에서는 셋 다 버티므로 nominal 값에서만 학습한 policy 는 가장 빠른 A 를 배웁니다. $\mu$ 를 0.6, 0.8, 1.0, 1.2 가운데 하나로 같은
-가능성으로 뽑으면 결과가 달라집니다.
+발 하나가 60 N 을 받치는 로봇이 세 걸음 A, B, C 가운데 하나를 고른다고 합시다. 세 걸음의 힘과 속도는 예로 든 값입니다.
+
+| 걸음 | 발이 바닥을 미는 힘 | 속도 |
+| --- | --- | --- |
+| A | 55 N | 0.55 m/s |
+| B | 45 N | 0.45 m/s |
+| C | 35 N | 0.35 m/s |
+
+속도는 미는 힘의 숫자에 0.01 을 곱한 값입니다. 마찰의 한계를 넘지 않아 미끄러지지 않으면 속도(m/s)만큼 점수를 받고, 미끄러지면 $-1$ 을 받습니다.
+
+바꾸지 않은 기본값(nominal 값) $\mu = 1.0$ 에서는 한계가 60 N 이라 셋 다 버티므로, nominal 값에서만 학습한 policy 는 가장 빠른 A 를 배웁니다.
+$\mu$ 를 0.6, 0.8, 1.0, 1.2 가운데 하나로 같은 가능성으로 뽑으면 결과가 달라집니다.
 
 | 걸음 | $\mu = 0.6$ (36 N) | $\mu = 0.8$ (48 N) | $\mu = 1.0$ (60 N) | $\mu = 1.2$ (72 N) | 네 바닥의 평균 |
 | --- | --- | --- | --- | --- | --- |
@@ -388,8 +438,8 @@ $$
 \max_\pi\ \mathbb E_{\xi \sim p(\xi)}\big[\, J(\pi;\ \xi) \,\big]
 $$
 
-$\xi$(xi)는 episode 하나의 물리값 묶음이고 위 예에서는 $\mu$ 하나였습니다. $p(\xi)$ 는 $\xi$ 를 뽑는 분포로, 위 예에서는 0.6, 0.8, 1.0, 1.2 를 각각
-$\frac{1}{4}$ 의 확률로 뽑습니다. $J(\pi; \xi)$ 는 물리값이 $\xi$ 일 때 policy $\pi$ 가 받는 return 의 기댓값으로 위 표의 칸 하나입니다. $\mathbb E_{\xi \sim p(\xi)}$ 는
+$\xi$(그리스 문자 xi)는 episode 하나의 물리값 묶음이고 위 예에서는 $\mu$ 하나였습니다. $p(\xi)$ 는 $\xi$ 를 뽑는 분포로, 위 예에서는 0.6, 0.8, 1.0, 1.2 를 각각
+$\frac{1}{4}$ 의 확률로 뽑습니다. $J(\pi; \xi)$ 는 물리값이 $\xi$ 일 때 policy $\pi$ 가 받는 return 의 기댓값으로 위 표의 칸 하나입니다. $\mathbb E$ 는 확률로 뽑히는 값의 평균(기댓값)을 나타내는 기호이고([Probability & Gaussians](../probability/README.md)), $\mathbb E_{\xi \sim p(\xi)}$ 는
 $\xi$ 를 $p(\xi)$ 에서 뽑아 가며 평균한다는 뜻이라서 표의 마지막 열이 되고, $\max_\pi$ 는 그 평균이 가장 큰 policy 를 찾는다는 뜻입니다. nominal
 학습은 $\xi$ 를 1.0 하나로 고정한 경우입니다. PPO 의 계산은 그대로이고, env 를 처음 상태로 되돌리는 reset 때 물리값을 새로 뽑는 것만 달라집니다.
 
@@ -399,9 +449,9 @@ $\xi$ 를 $p(\xi)$ 에서 뽑아 가며 평균한다는 뜻이라서 표의 마�
 
 | 범위 (뽑는 $\mu$) | A | B | C | D | 고르는 걸음 | 실제 $\mu = 0.7$ 에서 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 좁게 0.95 ~ 1.05 (0.95, 1.0, 1.05) | 0.55 | 0.45 | 0.35 | 0.10 | A | 55 > 42 라서 미끄러진다 |
-| 알맞게 0.6 ~ 1.2 (0.6, 0.8, 1.0, 1.2) | $-0.225$ | 0.0875 | 0.35 | 0.10 | C | 35 ≤ 42 라서 버틴다 |
-| 넓게 0.2 ~ 1.4 (0.2, 0.6, 1.0, 1.4) | $-0.225$ | $-0.275$ | 0.0125 | 0.10 | D | 버티지만 0.10 m/s 다 |
+| 좁게 0.95 ~ 1.05 (0.95, 1.0, 1.05) | 0.55 | 0.45 | 0.35 | 0.10 | A | 55 > 42 라서 미끄러짐 |
+| 알맞게 0.6 ~ 1.2 (0.6, 0.8, 1.0, 1.2) | $-0.225$ | 0.0875 | 0.35 | 0.10 | C | 35 ≤ 42 라서 버팀 |
+| 넓게 0.2 ~ 1.4 (0.2, 0.6, 1.0, 1.4) | $-0.225$ | $-0.275$ | 0.0125 | 0.10 | D | 버팀, 단 0.10 m/s |
 
 좁은 범위에서는 가장 미끄러운 0.95 에서도 한계가 57 N 이라 policy 가 A 를 배우고, 넓은 범위에서는 한계 12 N 인 $\mu = 0.2$ 까지 넣어서
 거의 기어가는 D 를 고릅니다. 여러 조건에서 버티는 성질을 robustness 라고 하는데, robustness 를 얻으면 좋은 조건에서의 성능을 잃습니다.
@@ -430,7 +480,7 @@ $\mu = 1.0$ 에서 A 대신 C 로 걸으면 $(0.55 - 0.35) \div 0.55 \approx 36\
 
 ## observation noise 와 지연의 학습
 
-센서 noise 에 대비하려면 학습할 때부터 observation 에 noise 를 더해 policy 에 줍니다. legged_gym 은 observation 숫자마다 $-1$ 에서 $1$ 사이의
+센서 noise 에 대비하려면 학습할 때부터 observation 에 noise 를 더해 policy 의 입력으로 넣습니다. legged_gym 은 observation 숫자마다 $-1$ 에서 $1$ 사이의
 값을 같은 가능성으로 뽑아 아래 크기를 곱해 더합니다. Rudin 등에 따르면 이 크기는 실제 로봇에서 잰 데이터로 정한 값입니다.
 
 | observation 묶음 | 더하는 noise 의 범위 (legged_gym 기본값) |
@@ -446,9 +496,9 @@ $\mu = 1.0$ 에서 A 대신 C 로 걸으면 $(0.55 - 0.35) \div 0.55 \approx 36\
 관절 속도는 각도의 변화로 계산해서 noise 가 크고, 속도 명령과 직전 action 은 센서로 잰 값이 아니라서 noise 를 더하지 않습니다.
 
 noise 를 더하고 학습하면 작은 흔들림에 세게 반응하는 policy 는 reward 를 잃습니다. 실제 기울기는 0 인데 센서로 읽은 값이 0.04, $-0.03$, 0.05, $-0.05$,
-0.02 rad 로 흔들린다고 합시다. 기울기의 10 배만큼 반대로 action 을 내는 policy 는 action 이 $-0.5$ 와 $0.5$ 사이에서 뒤집혀 action 변화의 제곱
-합이 2.62 가 되고, 2 배만큼 내는 policy 는 0.1048 로 25 배 작습니다. noise 만으로 action 변화 penalty 가 커지므로 PPO 는 덜 민감한 쪽으로 policy 를
-고칩니다. 다만 반응이 작으면 실제 기울기를 바로잡는 데도 오래 걸리므로 noise 를 실제보다 지나치게 크게 잡지 않습니다.
+0.02 rad 로 흔들린다고 합시다. 기울기의 10 배만큼 반대로 action 을 출력하는 policy 는 action 이 $-0.5$ 와 $0.5$ 사이에서 뒤집혀 action 변화의 제곱
+합이 2.62 가 되고, 2 배만큼 출력하는 policy 는 0.1048 로 25 배 작습니다. noise 만으로 action 변화 penalty 가 커지므로 PPO 로 학습하면 덜 민감한 policy 가
+남습니다. 다만 반응이 작으면 실제 기울기를 바로잡는 데도 오래 걸리므로 noise 를 실제보다 지나치게 크게 잡지 않습니다.
 
 ![예로 든 같은 noise 에 대한 두 policy 의 action. 10 배로 반응하면 action 이 −0.5 와 0.5 사이에서 뒤집히고, 2 배로 반응하면 ±0.1 안에 머문다](figures/obs-noise.svg)
 
@@ -467,15 +517,15 @@ $-0.16$, 0.2, $-0.14$ 라서 $0.0196 + 0.0256 + 0.04 + 0.0196 = 0.1048$ 입니�
 
 </details>
 
-legged_gym 의 기본 설정에는 지연을 넣는 항목이 없지만, ANYmal 에서는 actuator network 가 motor 안의 지연까지 함께 흉내 냅니다. Hwangbo 등은 이상적인 PD 식과
+legged_gym 의 기본 설정에는 지연을 넣는 항목이 없지만, ANYmal 에서는 actuator network 가 motor 안의 지연까지 함께 근사합니다. Hwangbo 등은 이상적인 PD 식과
 분석 모델로 학습한 policy 가 다리를 심하게 떤 원인으로 여러 지연을 제대로 반영하지 못한 점을 꼽았습니다. actuator network 가 없는 로봇이라면
-지연을 따로 넣습니다. Tan 등은 Minitaur 의 observation 을 시각과 함께 쌓아 두었다가 잰 지연만큼 지난 값을 꺼내 policy 에 주었고, 지연 자체도
+지연을 따로 넣습니다. Tan 등은 Minitaur 의 observation 을 시각과 함께 쌓아 두었다가 잰 지연만큼 지난 값을 꺼내 policy 의 입력으로 넣었고, 지연 자체도
 0 ~ 40 ms 범위에서 무작위로 바꿨습니다. 지연이 있으면 이미 보냈지만 아직 닿지 않은 action 이 로봇을 움직이는데, observation 에 직전 action 을
 넣어 두면 policy 가 그 action 까지 고려해 다음 action 을 정할 수 있습니다.
 
 <details><summary><b>심화: action 의 k step 지연</b></summary>
 
-policy 가 고른 action 을 줄에 세워 두었다가 $k$ step 뒤에 env 에 넣으면 지연을 흉내 낼 수 있습니다. step $t$ 에 고른 $a_t$ 가 step $t + k$ 에
+policy 가 고른 action 을 줄에 세워 두었다가 $k$ step 뒤에 env 에 넣으면 지연을 재현할 수 있습니다. step $t$ 에 고른 $a_t$ 가 step $t + k$ 에
 적용되고, 50 Hz 에서 $k = 2$ 는 $2 \times 0.02 = 0.04$ 초의 지연입니다.
 
 | step | policy 가 고른 action | env 에 적용되는 action ($k = 2$) |
@@ -505,7 +555,7 @@ episode 의 처음 $k$ step 에는 아직 도착한 action 이 없으므로 0 ac
 
 계단과 경사가 섞인 지형에서 처음부터 학습하면 policy 는 걷는 법을 찾기도 전에 넘어지고, episode 가 일찍 끝나 배울 데이터도 적어집니다. 그래서
 쉬운 지형에서 시작해 잘 걷게 될수록 어려운 지형으로 옮기는데, 쉬운 과제부터 차례로 어렵게 해 가는 이 방법을 **curriculum** 이라고 합니다.
-Lee 등(2020)의 실험에서도 지형을 처음부터 고르게 섞어 학습한 policy 는 reward 가 더 낮은 수준에서 더 오르지 않았습니다.
+Lee 등(2020)의 실험에서도 지형을 처음부터 고르게 섞어 학습한 policy 는 reward 가 낮은 값에서 더 오르지 않았습니다.
 
 legged_gym 은 한 변이 8 m 인 지형 칸을 가로 20 줄(지형 종류) × 세로 10 줄(어려운 정도 단계)로 늘어놓습니다. 지형 종류의 비율은 매끈한 경사 10%, 울퉁불퉁한
 경사 10%, 오르는 계단 35%, 내려가는 계단 25%, 흩어진 장애물 20% 입니다. 단계 $i$ 의 계단 한 칸 높이는 $0.05 + 0.18 \times i \div 10$ m 라서, 단계 0
@@ -517,18 +567,21 @@ legged_gym 은 한 변이 8 m 인 지형 칸을 가로 20 줄(지형 종류) × 
 
 | 조건 (episode 20 초) | 다음 단계 |
 | --- | --- |
-| 출발점에서 4 m(지형 칸의 절반)보다 멀리 갔다 | 한 단계 위 |
-| 4 m 를 넘지 못했고, 간 거리가 명령 속도 × 20 초 × 0.5 보다 짧다 | 한 단계 아래 |
-| 둘 다 아니다 | 그대로 |
-| 맨 위 단계를 넘었다 | 무작위 단계 |
+| 출발점에서 4 m(지형 칸의 절반)보다 멀리 감 | 한 단계 위 |
+| 4 m 를 넘지 못했고, 간 거리가 명령 속도 × 20 초 × 0.5 보다 짧음 | 한 단계 아래 |
+| 둘 다 아님 | 그대로 |
+| 맨 위 단계에서 더 올라갈 차례가 됨 | 무작위 단계 |
 
 명령이 0.3 m/s 면 기준 거리는 $0.3 \times 20 \times 0.5 = 3$ m 라서 3 m 보다 짧게 가면 내려가고, 3 ~ 4 m 면 그대로이며, 4 m 를 넘으면 올라갑니다.
-맨 위 단계를 넘은 로봇을 무작위 단계로 돌려보내는 것은 쉬운 지형에서 걷는 법을 잊지 않게 하려는 장치입니다. 로봇마다 자기 실력에 맞는 단계에
+맨 위 단계에서 더 올라갈 차례가 된 로봇을 무작위 단계로 돌려보내는 것은 쉬운 지형에서 걷는 법을 잊지 않게 하려는 장치입니다. 로봇마다 자기 실력에 맞는 단계에
 머물므로 사람이 난이도를 조정할 필요도 없습니다. Rudin 등의 학습에서는 1000 iteration 뒤에 로봇들이 모든 지형 종류에서 맨 위 단계에 이르렀습니다.
 실제 로봇에서는 LiDAR 높이 지도가 완벽하지 않아 빨리 걸을 때 실패가 늘어서, 명령 속도의 최댓값을 0.6 m/s 로 낮춰 계단을 오르내렸습니다.
 
-Lee 등은 policy 가 지나갈 확률이 0.5 ~ 0.9 인 지형이 많이 뽑히도록 지형 parameter 의 분포를 particle filter 로 고쳐 갔습니다. curriculum 은
-reward 에도 씁니다. Hwangbo 등은 penalty 가 처음부터 크면 policy 가 가만히 서 있기를 배워서, penalty weight 에 처음에는 0.3 을 곱했다가
+Lee 등은 지형을 정하는 숫자(계단의 높이·폭 등)를 고를 때, policy 가 명령한 방향으로 0.2 m/s 보다 빨리 나아가는 step 의 비율(0 ~ 1)이 0.5 ~ 0.9 인
+지형이 많이 뽑히도록 했습니다. 너무 쉽지도 어렵지도 않은 지형입니다. 후보 숫자 묶음을 여러 개 두고 그 비율이 범위에 든 후보 근처에서 다시 뽑아 가는 방법을
+particle filter 라고 하며, 저자들은 이 방법으로 숫자의 분포를 고쳐 갔습니다.
+
+curriculum 은 reward 에도 씁니다. Hwangbo 등은 penalty 가 처음부터 크면 policy 가 가만히 서 있기를 배워서, penalty weight 에 처음에는 0.3 을 곱했다가
 iteration 마다 1 에 가깝게 키웠습니다.
 
 **확인 문제.** 명령 속도가 0.5 m/s 인 로봇이 episode 를 마칠 때 출발점에서 4.5 m 떨어져 있었습니다. 다른 로봇은 3 m 떨어져 있었습니다. 두 로봇은
@@ -540,19 +593,21 @@ iteration 마다 1 에 가깝게 키웠습니다.
 2. 4.5 m 인 로봇: 4 m 를 넘었으므로 한 단계 위로 갑니다
 3. 3 m 인 로봇: 4 m 를 넘지 못했고 기준 5 m 보다 짧으므로 한 단계 아래로 갑니다
 
-답: 첫 로봇은 올라가고 둘째 로봇은 내려갑니다. 명령이 0.5 m/s 이상이면 기준 거리가 4 m 이상이라 그대로 머무는 경우가 없습니다.
+답: 첫 로봇은 올라가고 둘째 로봇은 내려갑니다. 명령이 0.4 m/s 이상이면 기준 거리가 4 m 이상이라 그대로 머무는 경우가 없습니다.
 
 </details>
 
 ## teacher-student 학습
 
 domain randomization 으로 학습한 policy 는 지금 바닥이 미끄러운지 모른 채 모든 바닥에서 무난한 걸음을 고릅니다. 앞 예에서 바닥을 알고 바닥마다 가장 좋은
-걸음(0.6 에서 C, 0.8 에서 B, 1.0 과 1.2 에서 A)을 고르면 평균이 $(0.35 + 0.45 + 0.55 + 0.55) \div 4 = 0.475$ 로 C 하나의 0.35 보다 큽니다. 마찰 계수를 센서로 잴 수는 없지만 최근 몇 초의 움직임에는
-단서가 남습니다. 같은 힘으로 밀었는데 발이 평소보다 많이 미끄러졌다면 바닥이 미끄럽다는 뜻입니다.
+걸음(0.6 에서 C, 0.8 에서 B, 1.0 과 1.2 에서 A)을 고르면 평균이 $(0.35 + 0.45 + 0.55 + 0.55) \div 4 = 0.475$ 로 C 하나의 0.35 보다 큽니다.
+
+마찰 계수를 센서로 잴 수는 없지만 최근 몇 초의 움직임에는 단서가 남습니다. 같은 힘으로 밀었는데 발이 평소보다 많이 미끄러졌다면 바닥이 미끄럽다는 뜻입니다.
+
+실제 로봇에서는 얻을 수 없고 simulation 에만 있는 정보를 **privileged information** 이라고 합니다. 마찰 계수, 발 주변의 정확한 지형 높이, 발에 걸리는 힘이 그 예입니다.
 
 Lee 등(2020)은 지형 위를 걷는 policy 를 처음부터 reinforcement learning 으로 학습하려 했지만, 학습 신호가 드물어 policy 가 적당한 시간 안에
-걷는 법을 배우지 못했습니다. 그래서 저자들은 학습을 아래 두 단계로 나눴습니다. 실제 로봇에서는 얻을 수 없고 simulation 에만 있는 정보를
-**privileged information** 이라고 합니다.
+걷는 법을 배우지 못했습니다. 그래서 저자들은 학습을 아래 두 단계로 나눴습니다.
 
 1. teacher policy 는 observation 에 privileged information 을 더해 입력으로 씁니다. 여기에는 각 발 주변 반지름 10 cm 원 위 9 개 점의 지형 높이, 발이
    닿았는지와 닿은 힘, 마찰 계수, 학습 중 몸통을 미는 외력이 들어갑니다. 이 정보로 teacher 는 reinforcement learning 으로 빨리 잘 걷게 됩니다
@@ -561,22 +616,39 @@ Lee 등(2020)은 지형 위를 걷는 policy 를 처음부터 reinforcement lear
 
 ![teacher-student 학습. teacher 는 privileged information 을 받아 reinforcement learning 으로 배우고, student 는 2 초의 센서 이력으로 teacher 의 출력을 따라 배운다](figures/teacher-student.svg)
 
-student 의 loss 는 teacher 가 낸 action $a^T$ 와 student 의 action $a^S$ 의 차이 제곱에, teacher 가 privileged information 을 요약한 latent
-vector $l^T$ 와 student 가 이력으로 추정한 $l^S$ 의 차이 제곱을 더한 값입니다.
+teacher 의 출력은 action 말고도 하나 더 있습니다. teacher 안의 작은 network(MLP encoder)가 privileged information 을 짧은 숫자 묶음으로 줄인 값으로,
+이를 **latent vector** $l^T$ 라고 합니다. latent 는 데이터에 직접 적혀 있지 않고 학습으로 정해지는 숫자 묶음입니다([VAE](../vae/README.md)).
+
+예를 들어 뒤에 나오는 RMA(Kumar 등 2021)는 simulation 의 숫자 17 개를 작은 network 로 숫자 8 개로 줄입니다. 17 개는 마찰 계수 1 개, 지형 높이 1 개, 짐의
+질량과 위치 3 개, motor 세기 12 개입니다. 이렇게 줄인 값이 latent 입니다. Lee 등의 teacher 는 위 1 번 목록의 항목을 입력으로 써서 17 개와 다르지만, 작은 network 로 요약한다는
+점은 같습니다. 어떤 8 개로 줄일지는 사람이 정하지 않고,
+teacher 를 reinforcement learning 으로 학습하는 동안 network 가 스스로 정합니다.
+
+student 는 teacher 의 action $a^T$ 와 자신의 action $a^S$ 의 차이 제곱에, teacher 의 latent $l^T$ 와 센서 이력으로 추정한 $l^S$ 의 차이 제곱을 더한 값을 loss 로 학습합니다.
 
 $$
 \mathcal L = (a^T - a^S)^2 + (l^T - l^S)^2
 $$
 
-데이터는 student 가 직접 움직이며 모으고, student 가 지나간 상태마다 teacher 가 정답을 냅니다. [DAgger](../dagger/README.md) 에서 본 방식이라서
+저자들은 지형과 접촉에 관한 latent 를 센서 이력에서 어느 정도 복원할 수 있다고 가정해, student 가 action 뿐 아니라 latent 도 맞추게 했습니다.
+latent 항을 뺀 실험(Fig. S3)에서는 경사와 외력에서 성능이 비슷했지만 계단에서는 성공률이 낮았습니다.
+
+데이터는 student 가 직접 움직이며 모으고, student 가 지나간 상태마다 teacher 가 그 상태의 정답을 계산합니다. [DAgger](../dagger/README.md) 에서 본 방식이라서
 student 가 실수로 들어간 낯선 상태에서도 정답을 배웁니다.
 
 Lee 등의 실험에서 50 N 의 힘으로 몸통을 5 초 동안 옆으로 밀었을 때, 2 초 이력의 student 는 0.02 초 이력만 보는 student 보다 진행 방향에서 벗어난 정도가 35.5%
-작았습니다. 같은 구조를 teacher 없이 reinforcement learning 으로 바로 학습하면 teacher 를 거친 student 만큼의 reward 에 이르지 못했습니다. 이 controller
+작았습니다. 같은 student 구조를 teacher 없이 reinforcement learning 으로 바로 학습하면 teacher 를 거친 student 만큼의 reward 에 이르지 못했습니다. 이 controller
 는 학습에 없던 진흙, 눈, 덤불, 흐르는 물을 지났고, 이끼 위에서 0.452 m/s 로 걸어 비교한 기존 controller 의 0.199 m/s 보다 빨랐습니다.
 
-Kumar 등(2021)의 RMA(Rapid Motor Adaptation)도 같은 구조입니다. 저자들은 마찰·짐 무게·motor 세기 같은 17 개 숫자를 8 개로 요약한 값을 입력으로 쓰는
-base policy 를 먼저 학습하고, 최근 50 step(0.5 초)의 상태와 action 으로 그 8 개를 추정하는 adaptation module 을 따로 학습해 Unitree A1 에 올렸습니다.
+Kumar 등(2021)의 RMA(Rapid Motor Adaptation)는 같은 생각을 쓰되 구조가 더 단순한 방법입니다. 먼저 base policy 를 학습합니다. base policy 는 현재 상태와 직전 action,
+위에서 본 환경 숫자 17 개를 8 개로 요약한 값(저자들은 extrinsics 라고 부릅니다)을 입력으로 받아 목표 관절 각도를 출력하는 network 입니다.
+
+실제 로봇에는 그 17 개가 없어서 두 번째 단계에서 adaptation module 을 따로 학습합니다. adaptation module 은 최근 50 step(0.5 초)의 상태와 action 으로 8 개를 추정하는
+network 이고, simulation 의 진짜 8 개와의 차이 제곱을 줄이도록 supervised learning 으로 배웁니다. 데이터는 base policy 가 이 추정값을 쓰며 직접 움직여 모으므로 DAgger 와 같은 방식입니다.
+teacher-student 와 다른 점은 student 에 해당하는 adaptation module 이 action 이 아니라 8 개만 추정하고, action 은 base policy 가 그대로 출력한다는 것입니다.
+
+저자들은 A1 의 제어 주기를 100 Hz 로 두었습니다. base policy 는 1초에 100 번 목표 관절 각도를 출력하고, adaptation module 은 1초에 10 번 8 개를 새로 추정하며,
+base policy 는 가장 최근의 추정값을 씁니다. 이 구성으로 Unitree A1 에서 실행했습니다.
 
 > **오해** teacher 가 더 잘 걸으니 실제 로봇에도 teacher 를 올리면 됩니다.
 >
@@ -598,11 +670,11 @@ base policy 를 먼저 학습하고, 최근 50 step(0.5 초)의 상태와 action
 
 답을 열기 전에 자기 말로 먼저 말해 봅니다.
 
-보행 policy 는 무엇을 입력으로 받아 무엇을 내고, reward 에서 penalty 가 빠지면 어떻게 될까요?
+보행 policy 는 무엇을 입력으로 받아 무엇을 출력하고, reward 에서 penalty 가 빠지면 어떻게 될까요?
 
 <details><summary>답 보기</summary>
 
-policy 는 실제 센서로도 얻을 수 있는 observation 48 개를 읽고 관절 12 개의 목표 각도를 0.02 초마다 냅니다. 실제 ANYmal 에서는 motor 안의
+policy 는 실제 센서로도 얻을 수 있는 observation 48 개를 읽고 관절 12 개의 목표 각도를 0.02 초마다 출력합니다. 실제 ANYmal 에서는 motor 안의
 PD controller 가 그 목표를 torque 로 바꾸고, legged_gym 의 ANYmal C simulation 에서는 LSTM actuator network 가 바꿉니다. reward 에서 penalty 가
 빠지면 policy 는 몸을 던지듯 뛰거나 관절을 떠는 걸음처럼 실물에서 쓸 수 없는 걸음을 배웁니다.
 
@@ -630,7 +702,7 @@ domain randomization 의 범위는 왜 너무 좁아도 너무 넓어도 안 될
 
 <details><summary>답 보기</summary>
 
-episode 가 끝났을 때 출발점에서 4 m 를 넘게 간 로봇을 더 어려운 단계로 옮깁니다. 이렇게 계단 높이를 단계 0 의 5 cm 에서 단계 9 의 21.2 cm 까지 올립니다.
+episode 가 끝났을 때 출발점에서 4 m 를 넘게 간 로봇은 한 단계 위로 옮기고, 명령 거리(명령 속도 × 20 초)의 절반도 가지 못한 로봇은 한 단계 아래로 내립니다. 이렇게 계단 높이를 단계 0 의 5 cm 에서 단계 9 의 21.2 cm 까지 올립니다.
 
 </details>
 
@@ -651,13 +723,13 @@ reinforcement learning 은 [DQN → SAC](../off-policy/README.md) 에서 다룹�
 ## 참고 자료
 
 - Jemin Hwangbo 외, [Learning agile and dynamic motor skills for legged robots](https://arxiv.org/abs/1901.08652) (2019) — actuator network 의 데이터
-  수집과 검증(Fig. 6), 이상적인 PD 식·분석 모델과의 비교. [actuator network](#actuator-network) 절과 함께 읽습니다
+  수집과 검증(Fig. 6), 이상적인 PD 식·분석 모델과의 비교. [actuator network](#actuator-network) 절의 근거
 - Joonho Lee 외, [Learning Quadrupedal Locomotion over Challenging Terrain](https://arxiv.org/abs/2010.11251) (2020) — teacher-student 학습, TCN 의
-  이력 길이 실험, particle filter 지형 curriculum. Fig. 4 가 두 단계 학습의 전체 그림입니다
+  이력 길이 실험, particle filter 지형 curriculum. Fig. 4 는 두 단계 학습의 전체 그림
 - Nikita Rudin 외, [Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://arxiv.org/abs/2109.11978) (2021) —
   병렬 simulation 의 batch 크기 실험, 게임식 지형 curriculum, 부록의 reward 표(Table 2)와 noise 표(Table 4)
-- [legged_gym](https://github.com/leggedrobotics/legged_gym) — 위 논문의 코드. `legged_robot_config.py` 에서 reward weight·noise·마찰 범위를,
-  `anymal.py` 에서 LSTM actuator network 의 입력을, `terrain.py` 에서 단계별 계단 높이를 확인할 수 있습니다
+- [legged_gym](https://github.com/leggedrobotics/legged_gym) — 위 논문의 코드. `legged_robot_config.py` 의 reward weight·noise·마찰 범위,
+  `anymal.py` 의 LSTM actuator network 입력, `terrain.py` 의 단계별 계단 높이
 - Jie Tan 외, [Sim-to-Real: Learning Agile Locomotion For Quadruped Robots](https://arxiv.org/abs/1804.10332) (2018) — Minitaur 의 지연 측정과
   지연을 넣는 방법, randomization 범위 표(Table I)
 - Ashish Kumar 외, [RMA: Rapid Motor Adaptation for Legged Robots](https://arxiv.org/abs/2107.04034) (2021) — 최근 이력으로 환경 숫자를 요약한
@@ -666,4 +738,4 @@ reinforcement learning 은 [DQN → SAC](../off-policy/README.md) 에서 다룹�
   randomization 으로 simulation 에서만 학습한 로봇 팔의 물체 밀기 policy 를 실물로 옮긴 논문
 - Josh Tobin 외, [Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World](https://arxiv.org/abs/1703.06907)
   (2017) — simulation 그림의 질감과 렌더링을 무작위로 바꿔 실제 영상에서 쓰는 물체 검출기를 학습한 논문
-- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Jd3dUmpq2Bk) — 이 강의의 논문을 영상으로 풀어 줍니다
+- [paper2video 논문 해설 영상](https://www.youtube.com/watch?v=Jd3dUmpq2Bk) — 이 강의의 논문 해설

@@ -148,7 +148,7 @@ function Demo({ f }: { f: number }) {
 
 // ---------- chapter 2: the old ways ----------
 
-const OLD_BEATS = 7
+const OLD_BEATS = 8
 const ZIGZAG = `M ${START.x} ${START.y} L 320 79 L 480 88 L 320 97 L 480 106`
 
 function OldWays({ f }: { f: number }) {
@@ -208,12 +208,14 @@ function OldWays({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '가장 쉬운 방법은 시범을 따라 하도록 배우는 것입니다' },
-          { from: 1 * BEAT, text: '그런데 시범마다 길이 다르면 오차를 줄이려고 두 길의 가운데를 고르게 됩니다' },
+          { from: 1 * BEAT, text: '그런데 시범마다 길이 다르면 오차를 줄이려고 두 길의 가운데를 고릅니다' },
           { from: 2 * BEAT, text: '가운데는 왼쪽도 오른쪽도 아닌, 블록이 있는 자리입니다' },
           { from: 3 * BEAT, text: '그래서 손끝이 블록 한가운데로 곧장 들어갑니다' },
           { from: 4 * BEAT, text: '시범에 없던 길이라 블록이 엉뚱하게 밀려 나갑니다' },
-          { from: 5 * BEAT, text: '다른 방법은 걸음마다 왼쪽과 오른쪽 중 하나를 뽑는 것입니다. 이번 걸음은 왼쪽, 다음 걸음은 오른쪽이 나옵니다' },
-          { from: 6 * BEAT, text: '걸음마다 따로 뽑으니 두 길 사이를 오가며 떨릴 뿐, 어느 쪽으로도 가지 못합니다' },
+          { from: 5 * BEAT, text: '다른 방법은 걸음마다 왼쪽과 오른쪽 중 하나를 뽑는 것입니다' },
+          { from: 5 * BEAT + 60, text: '이번 걸음은 왼쪽, 다음 걸음은 오른쪽이 나옵니다' },
+          { from: 6 * BEAT, text: '걸음마다 따로 뽑으니 두 길 사이를 오가며 떨립니다' },
+          { from: 7 * BEAT, text: '결국 어느 쪽으로도 가지 못합니다' },
         ]}
       />
     </>
@@ -267,7 +269,7 @@ function Polish({ f }: { f: number }) {
           { from: 0 * BEAT, text: '다른 방법을 봅시다. 앞으로 갈 길을 점 여러 개로 나타냅니다' },
           { from: 1 * BEAT, text: '이 점들에 잡음을 계속 섞으면 길이 흩어져 알아볼 수 없게 됩니다' },
           { from: 2 * BEAT, text: '이 과정을 거꾸로 하면 흩어진 점에서 길을 되찾을 수 있습니다' },
-          { from: 3 * BEAT, text: '이제 이 방법으로 새 길을 만듭니다. 시작은 잡음 한 줌입니다' },
+          { from: 3 * BEAT, text: '이제 이 되돌리는 과정으로 새 길을 만듭니다. 시작은 잡음 한 줌입니다' },
           { from: 4 * BEAT, text: '한 번 다듬을 때마다 점들이 조금씩 길 모양으로 모입니다' },
           { from: 5 * BEAT, text: '사진을 보며 다듬으니, 블록을 비켜 가는 길이 됩니다' },
           { from: 6 * BEAT, text: '출발한 잡음이 달라지면 도착하는 길도 달라집니다. 이번에는 오른쪽입니다' },
@@ -332,7 +334,7 @@ function Chunk({ f }: { f: number }) {
 
 // ---------- chapter 5: the robot ----------
 
-const ROBOT_BEATS = 6
+const ROBOT_BEATS = 7
 
 function Robot({ f }: { f: number }) {
   const flow = beat(f, 0, 40)
@@ -410,8 +412,9 @@ function Robot({ f }: { f: number }) {
           { from: 1 * BEAT, text: '블록이 있는 사진을 보고 다듬으면 블록을 비켜 가는 길이 나옵니다' },
           { from: 2 * BEAT, text: '블록이 없는 사진이면 곧장 가는 길이 나옵니다' },
           { from: 3 * BEAT, text: '다듬는 횟수가 많으면 느리지만, 단계를 건너뛰는 방법으로 줄입니다' },
-          { from: 4 * BEAT, text: '잡음(noise)에서 길을 다듬는 이 방법을 diffusion policy 라고 부릅니다' },
-          { from: 5 * BEAT, text: '길 덩어리는 action chunk, 앞부분만 실행하는 방식은 receding horizon 입니다' },
+          { from: 4 * BEAT, text: 'noise 에서 길을 다듬는 방법이 diffusion policy 입니다' },
+          { from: 5 * BEAT, text: '길 덩어리는 action chunk 입니다' },
+          { from: 6 * BEAT, text: '앞부분만 실행하는 방식은 receding horizon 입니다' },
         ]}
       />
     </>
@@ -421,7 +424,7 @@ function Robot({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '시범', beats: DEMO_BEATS, Scene: Demo },
   { title: '평균과 한 걸음씩', beats: OLD_BEATS, Scene: OldWays },
-  { title: '잡음에서 다듬기', beats: POLISH_BEATS, Scene: Polish },
+  { title: '잡음의 정제', beats: POLISH_BEATS, Scene: Polish },
   { title: '길 덩어리', beats: CHUNK_BEATS, Scene: Chunk },
   { title: '로봇에서의 사용', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

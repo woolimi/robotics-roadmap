@@ -15,7 +15,7 @@
   <line x1="570.0" y1="90.0" x2="524.3" y2="142.0" stroke="#d6aa62" stroke-width="1.5" marker-end="url(#ar-amber)"/>
   <text x="208.0" y="112.0" fill="#7cb4d8" font-size="12" text-anchor="end">× 0.2384</text>
   <text x="582.0" y="120.0" fill="#d6aa62" font-size="12" text-anchor="start">× 1.7616</text>
-  <text x="138.0" y="170.0" fill="#e2e8f0" font-size="12" text-anchor="end">ratio 를 곱한 몫</text>
+  <text x="138.0" y="170.0" fill="#e2e8f0" font-size="12" text-anchor="end">ratio 를 곱한 비중</text>
   <rect x="150.0" y="148.0" width="57.2" height="34.0" rx="2" fill="#7cb4d8" fill-opacity="0.6" stroke="#7cb4d8" stroke-width="1"/>
   <text x="178.6" y="170.0" fill="#e2e8f0" font-size="12" text-anchor="middle">A 0.1192</text>
   <rect x="207.2" y="148.0" width="211.4" height="34.0" rx="2" fill="#d6aa62" fill-opacity="0.6" stroke="#d6aa62" stroke-width="1"/>
@@ -23,7 +23,7 @@
   <rect x="418.6" y="148.0" width="211.4" height="34.0" rx="2" fill="#d6aa62" fill-opacity="0.6" stroke="#d6aa62" stroke-width="1"/>
   <text x="524.3" y="170.0" fill="#e2e8f0" font-size="12" text-anchor="middle">B 0 개 0.4404</text>
   <text x="138.0" y="205.0" fill="#94a3b8" font-size="12" text-anchor="middle"></text>
-  <text x="390.0" y="210.0" fill="#94a3b8" font-size="12" text-anchor="middle">몫의 합: A 0.1192, B 0.8808 (θ = 2 의 새 policy 가 고르는 비율과 같음)</text>
+  <text x="390.0" y="210.0" fill="#94a3b8" font-size="12" text-anchor="middle">비중의 합: A 0.1192, B 0.8808 (θ = 2 의 새 policy 가 고르는 비율과 같음)</text>
   <text x="390.0" y="240.0" fill="#7cb4d8" font-size="12" text-anchor="end">A: 0.1192 × reward 1 × ∇ (−0.8808)</text>
   <text x="410.0" y="240.0" fill="#7cb4d8" font-size="12" text-anchor="start">−0.1050</text>
   <text x="390.0" y="260.0" fill="#d6aa62" font-size="12" text-anchor="end">B 4 개: 0.4404 × reward 4 × ∇ 0.1192</text>

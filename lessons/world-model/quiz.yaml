@@ -15,13 +15,13 @@
       answer: 0
       explanation: |
         world model 의 입력에는 언제나 행동이 들어가고 출력은 그 행동 뒤의 미래(다음 상태와 reward)라서, 같은 장면에 다른 행동을 넣으면 다른 미래가
-        나온다. 이미지와 물체 이름으로 지금 이미지 속 위치를 내는 것은 YOLO-World 같은 object detection 모델이라 행동도 미래도 없다. 상태를 받아 행동을
-        내는 것은 policy 이고, world model 은 행동을 고르지 않고 행동의 결과를 예측한다. 앞으로의 reward 합만 내는 것은 value(critic)이고 다음 상태를
+        나온다. 이미지와 물체 이름으로 지금 이미지 속 위치를 출력하는 것은 YOLO-World 같은 object detection 모델이라 행동도 미래도 없다. 상태를 입력으로 행동을
+        출력하는 것은 policy 이고, world model 은 행동을 고르지 않고 행동의 결과를 예측한다. 앞으로의 reward 합만 예측하는 것은 value(critic)이고 다음 상태를
         예측하지 않는다.
     - question: |
         물리 simulator 도 상태와 행동을 받아 다음 상태를 계산한다. 학습한 world model 과 무엇이 다른가?
       choices:
-        - 'simulator 는 로봇의 행동을 입력으로 받지 않고, 시간만 흘려 물체가 떨어지거나 구르는 다음 상태를 낸다'
+        - 'simulator 는 로봇의 행동을 입력으로 받지 않고, 시간만 흘려 물체가 떨어지거나 구르는 다음 상태를 만든다'
         - 'world model 은 다음 상태가 아니라 지금 상태를 더 정확히 추정하는 모델이라, 센서 noise 를 걸러 내는 데 쓴다'
         - '입출력은 같지만, simulator 는 사람이 물리 식을 넣어 만들고 world model 은 데이터로 그 관계를 배운다'
         - '둘은 같은 것을 부르는 두 이름이다. 분야에 따라 simulator 라고도 하고 world model 이라고도 한다'
@@ -34,13 +34,13 @@
         다음 중 world model 이라고 부를 수 있는 것은 무엇인가?
       choices:
         - '방 사진 한 장을 받아 사진 속 사람 수와 각자의 위치를 세어 주는 모델'
-        - '카메라 영상과 글 지시를 받아 로봇 관절 목표를 내는 VLA policy'
+        - '카메라 영상과 글 지시를 받아 로봇 관절 목표를 출력하는 VLA policy'
         - '로봇과 물체의 위치를 적을 때 기준으로 삼는, 방에 고정한 좌표계인 world frame'
         - '팔 사진과 "1 cm 위로" 라는 명령을 받아 0.1 초 뒤의 사진을 그리는 모델'
       answer: 3
       explanation: |
         사진과 명령(행동)을 받아 그 결과인 미래의 사진을 예측하므로 world model 이다. 사람 수를 세는 모델은 행동을 받지 않고 지금 사진에 대해서만
-        답한다. VLA policy 는 행동을 내는 쪽이지 행동의 결과를 예측하지 않는다. world frame 은 좌표계의 이름이고 무엇을 예측하는 모델이 아니다.
+        답한다. VLA policy 는 행동을 출력하는 쪽이지 행동의 결과를 예측하지 않는다. world frame 은 좌표계의 이름이고 무엇을 예측하는 모델이 아니다.
 
 - topic: model-based
   title: model-free 와 model-based
@@ -90,7 +90,7 @@
     - question: |
         카메라 이미지를 쓰는 world model 이 pixel 을 직접 예측하지 않고 encoder 로 만든 latent 위에서 예측하는 이유는 무엇인가?
       choices:
-        - 'pixel 은 0 ~ 255 의 정수라서, 실수를 내는 neural network 로는 예측할 수 없기 때문이다'
+        - 'pixel 은 0 ~ 255 의 정수라서, 실수를 출력하는 neural network 로는 예측할 수 없기 때문이다'
         - 'latent 에는 reward 정보가 이미 들어 있어서, reward 를 따로 예측할 필요가 없어지기 때문이다'
         - '이미지 숫자 대부분은 배경이고 예측을 아주 많이 하므로, 작은 latent 가 정보도 추리고 계산도 가볍다'
         - 'latent 에서 예측하면 예측을 다시 입력으로 넣어도 compounding error 가 생기지 않기 때문이다'
@@ -190,7 +190,7 @@
       answer: 3
       explanation: |
         planner 는 예측이 맞는지 모른 채 예측 점수만 최대로 만들므로, model 이 틀리게 높게 본 곳이 있으면 바로 그쪽을 고른다. World Models 논문의
-        controller 는 가상 환경의 괴물이 불덩이를 쏘지 않는 틈을 이용해 가상 환경에서 만점을 냈지만, 실제 게임에서는 무작위 policy 보다 못했다. planner 는
+        controller 는 가상 환경의 괴물이 불덩이를 쏘지 않는 틈을 이용해 가상 환경에서 만점을 받았지만, 실제 게임에서는 무작위 policy 보다 못했다. planner 는
         world model 의 weight 를 고치지 않는다. 오차가 큰 곳을 피하는 것은 오히려 바라는 동작이고 저절로 일어나지 않는다. 오차의 크기는 계산 속도와
         관계없다.
     - question: |
@@ -312,7 +312,7 @@
         - 'V-JEPA 2-AC 쪽 실험만 더 빠른 GPU 에서 돌려서, 같은 계산도 빨리 끝났기 때문이다'
         - 'pixel 을 그리지 않고 representation 만 예측해서, 후보 하나를 평가하는 계산이 가볍기 때문이다'
         - 'CEM 후보를 Cosmos 보다 훨씬 적게 뽑아서, 평가할 행동열 수 자체가 줄었기 때문이다'
-        - 'planning 을 하지 않고 behavior cloning 으로 배운 policy 가 action 을 바로 냈기 때문이다'
+        - 'planning 을 하지 않고 behavior cloning 으로 배운 policy 가 action 을 바로 출력했기 때문이다'
       answer: 1
       explanation: |
         영상 생성 모델은 후보마다 다음 frame 의 pixel 을 그려야 하지만, V-JEPA 2-AC 는 representation 만 예측하고 goal 이미지의 representation 과 거리를

@@ -8,8 +8,8 @@
     - question: |
         behavior cloning 으로 policy 를 학습할 때 각 관측에 붙는 정답은 무엇인가?
       choices:
-        - '학습 중인 policy 가 rollout 에서 그 관측에 낸 action'
-        - '그 관측에서 expert 가 실제로 낸 action'
+        - '학습 중인 policy 가 rollout 에서 그 관측에서 출력한 action'
+        - '그 관측에서 expert 가 실제로 한 action'
         - 'episode 가 끝났을 때 작업에 성공했는지를 나타내는 점수'
         - '그 관측 바로 다음 step 의 관측'
       answer: 1
@@ -23,7 +23,7 @@
         - 'behavior cloning 은 loss 없이 expert 의 행동을 그대로 저장해 두었다가 꺼내 쓴다'
         - 'behavior cloning 은 MSE 대신 rollout 에서 이탈한 횟수를 loss 로 쓴다'
         - 'behavior cloning 은 gradient 를 쓰지 않고 시연 쌍마다 parameter 를 정답 값으로 곧바로 바꿔 넣는다'
-        - 'loss·gradient·update 는 같고, 정답이 "그 관측에서 expert 가 낸 action" 이라는 것만 다르다'
+        - 'loss·gradient·update 는 같고, 정답이 "그 관측에서 expert 가 한 action" 이라는 것만 다르다'
       answer: 3
       explanation: |
         behavior cloning 은 (관측, expert 의 action) 쌍으로 학습하는 supervised learning 이라서, MSE 같은 loss 와 그 gradient, gradient 의
@@ -37,7 +37,7 @@
         - '비 오는 날 expert 가 운전한 기록을 더 모아 데이터에 넣고 다시 학습한다'
         - '"차선이 흐리면 핸들을 몇 도 꺾는다" 는 규칙을 사람이 코드로 새로 덧붙인다'
         - '기존 데이터는 그대로 두고 learning rate 만 키워 흐린 차선에 더 민감하게 다시 학습한다'
-        - '비 오는 날 policy 가 낸 핸들 각도를 정답으로 저장해 다시 학습한다'
+        - '비 오는 날 policy 가 출력한 핸들 각도를 정답으로 저장해 다시 학습한다'
       answer: 0
       explanation: |
         behavior cloning 은 규칙을 말로 적지 않고 시연에서 관계를 배우므로, 부족한 상황(비 오는 날)의 시연을 더 모아 다시 학습하면 된다.
@@ -87,7 +87,7 @@
       explanation: |
         같은 expert 의 시연은 아무리 늘려도 expert 가 가는 상태에서만 나오므로, policy 가 실수 뒤 들어가는 낯선 상태는 여전히 비어 있다.
         policy 가 간 상태에 정답을 받는 것은 DAgger 다. 돌아오는 장면을 채우는 것은 NVIDIA 의 주행 연구에서 옆 카메라로 쓴 방법이다.
-        action 을 묶음으로 내는 것은 ACT 의 action chunking 으로, 오차가 쌓일 기회를 줄인다.
+        action 을 묶음으로 출력하는 것은 ACT 의 action chunking 으로, 오차가 쌓일 기회를 줄인다.
 
 - topic: distribution-shift
   title: distribution shift 와 validation loss
@@ -148,7 +148,7 @@
         weight 는 칸마다 따로 학습되므로, 어느 칸에 무엇이 들어가는지는 학습 때 정한 그대로 지켜야 한다. 칸 수가 같아도 내용이 다르면
         출력이 달라진다. 실행 중에는 학습이 일어나지 않는다. concatenation 은 더하기가 아니라 앞뒤로 이어 붙이는 연산이다.
     - question: |
-        관절 목표 각도를 내는 MLP head 에서 hidden layer 에는 ReLU 를 쓰면서 출력 layer 에는 쓰지 않는 이유는 무엇인가?
+        관절 목표 각도를 출력하는 MLP head 에서 hidden layer 에는 ReLU 를 쓰면서 출력 layer 에는 쓰지 않는 이유는 무엇인가?
       choices:
         - '출력 layer 에서 ReLU 를 쓰면 gradient 가 너무 커져 학습이 불안정해지기 때문이다'
         - '출력 layer 에는 weight 가 없어서 ReLU 를 붙일 자리가 없기 때문이다'
@@ -156,7 +156,7 @@
         - 'ReLU 는 hidden layer 에서만 정의되는 함수이기 때문이다'
       answer: 2
       explanation: |
-        ReLU 는 음수를 0 으로 바꾸고 양수는 그대로 내보낸다. 출력 layer 에 쓰면 음수여야 하는 목표 각도를 낼 수 없다. gradient 가
+        ReLU 는 음수를 0 으로 바꾸고 양수는 그대로 내보낸다. 출력 layer 에 쓰면 음수여야 하는 목표 각도를 출력할 수 없다. gradient 가
         커지는 것은 ReLU 의 성질이 아니다. 출력 layer 에도 weight 와 bias 가 있다. ReLU 는 어느 layer 에든 붙일 수 있는 함수다.
     - question: |
         pretrained 이미지 encoder 를 freeze 하고 뒤에 MLP head 를 붙여 시연으로 학습하면, 학습하는 동안 무엇이 바뀌는가?
@@ -238,11 +238,11 @@
         - '3D 좌표를 쓰지 않는 policy 라서 카메라 위치가 바뀌어도 결과에 영향이 없다'
         - 'policy 가 실행하면서 손목 카메라와 비교해 고정 카메라의 새 위치를 스스로 calibration 한다'
         - '손목 카메라가 컵을 보고 있으므로 고정 카메라는 처음부터 쓰이지 않는다'
-        - '같은 자리의 컵이 다른 pixel 에 보여, policy 가 다른 자리에 맞는 관절 각도를 낸다'
+        - '같은 자리의 컵이 다른 pixel 에 보여, policy 가 다른 자리에 맞는 관절 각도를 출력한다'
       answer: 3
       explanation: |
         policy 가 배운 것은 "사진의 이 자리에 컵이 보이면 관절을 이만큼" 이라는 짝이라서, 카메라가 움직이면 같은 자리의 컵이 다른 pixel
-        에 찍히고 policy 는 그 pixel 에 맞는 다른 자리의 각도를 낸다. 3D 좌표를 쓰지 않는 end-to-end policy 에서는 카메라를 고정하는 것이
+        에 찍히고 policy 는 그 pixel 에 맞는 다른 자리의 각도를 출력한다. 3D 좌표를 쓰지 않는 end-to-end policy 에서는 카메라를 고정하는 것이
         조건이다. 실행 중에 스스로 calibration 하는 기능은 없다. 고정 카메라는 컵이 책상 어디에 있는지를 맡으므로 쓰이지 않는 것이 아니다.
     - question: |
         시연할 때 컵을 늘 책상의 왼쪽 절반에만 놓았더니, 실행 때 오른쪽 끝에 놓인 컵을 집지 못했다. 가장 알맞은 설명은 무엇인가?
@@ -262,7 +262,7 @@
   section: multimodal-시연과-평균
   variants:
     - question: |
-        장애물 앞에서 expert 가 시연의 절반은 왼쪽으로, 절반은 오른쪽으로 크게 꺾어 피했고 관측은 모두 같다. 핸들 각도 하나를 내는 policy 를 MSE
+        장애물 앞에서 expert 가 시연의 절반은 왼쪽으로, 절반은 오른쪽으로 크게 꺾어 피했고 관측은 모두 같다. 핸들 각도 하나를 출력하는 policy 를 MSE
         로 학습하면 이 장면에서 무엇을 내기 쉬운가?
       choices:
         - '시연에서 먼저 나온 쪽인 왼쪽으로 피하는 각도'
@@ -273,19 +273,19 @@
       explanation: |
         같은 관측에 정답이 여럿이면 MSE 를 가장 작게 만드는 값 하나는 정답들의 평균이다. 왼쪽과 오른쪽 각도의 평균은 거의 0 이라 장애물로 간다.
         MSE 는 시연의 순서와 상관없이 모든 시연의 오차를 더한다. 왼쪽으로 피하는 각도는 오른쪽 시연과의 오차가 커서 MSE 가 평균보다 오히려 크다.
-        오른쪽으로 피하는 각도도 같은 이유로 왼쪽 시연과의 오차가 커서 MSE 가 크다. 숫자 하나를 내는 policy 에는 둘 중 하나를 무작위로 고르는
+        오른쪽으로 피하는 각도도 같은 이유로 왼쪽 시연과의 오차가 커서 MSE 가 크다. 숫자 하나를 출력하는 policy 에는 둘 중 하나를 무작위로 고르는
         장치가 없다.
     - question: |
-        왼쪽·오른쪽으로 갈라지는 시연 때문에 policy 가 평균 action 을 낸다. 같은 비율로 시연을 열 배 더 모으면 해결될까?
+        왼쪽·오른쪽으로 갈라지는 시연 때문에 policy 가 평균 action 을 출력한다. 같은 비율로 시연을 열 배 더 모으면 해결될까?
       choices:
         - '해결된다. 데이터가 많으면 MSE 가 평균 대신 가장 흔한 값을 고른다'
-        - '해결되지 않는다. 숫자 하나만 내는 policy 를 MSE 로 학습하는 한 평균이 나온다'
+        - '해결되지 않는다. 숫자 하나만 출력하는 policy 를 MSE 로 학습하는 한 평균이 나온다'
         - '해결된다. 데이터가 많으면 policy 가 두 action 을 함께 배워 두 값을 동시에 낸다'
         - '오히려 나빠진다. 데이터가 많을수록 평균이 0 에서 멀어져 더 크게 빗나간다'
       answer: 1
       explanation: |
         같은 비율로 늘리면 정답들의 평균은 변하지 않으므로 MSE 로 학습한 policy 의 출력도 그대로다. MSE 는 데이터 양과 관계없이 평균을
-        향한다. 숫자 하나를 내는 policy 는 두 값을 동시에 낼 수 없다. 비율이 같으면 평균도 같아서 나빠질 이유도 없다.
+        향한다. 숫자 하나를 출력하는 policy 는 두 값을 동시에 출력할 수 없다. 비율이 같으면 평균도 같아서 나빠질 이유도 없다.
     - question: |
         '이 모델은 카메라 영상과 음성 명령을 함께 받는 multimodal 모델이다' 와 '이 시연 데이터는 multimodal 이라 MSE 로 학습하면 안 된다' 에서
         multimodal 은 각각 무슨 뜻인가?
@@ -307,7 +307,7 @@
   section: 평균을-피하는-방법
   variants:
     - question: |
-        같은 장면에서 시연의 절반은 왼쪽, 절반은 오른쪽으로 장애물을 피했다. action 범위를 여러 구간으로 나눠 구간마다 확률을 내는 policy 를
+        같은 장면에서 시연의 절반은 왼쪽, 절반은 오른쪽으로 장애물을 피했다. action 범위를 여러 구간으로 나눠 구간마다 확률을 출력하는 policy 를
         학습하고, 실행 때 확률이 가장 높은 구간을 고르면 어떻게 되는가?
       choices:
         - '왼쪽 구간이나 오른쪽 구간 중 하나를 골라 장애물을 피한다'
@@ -316,7 +316,7 @@
         - '분류는 연속 action 을 다룰 수 없어 학습이 되지 않는다'
       answer: 0
       explanation: |
-        구간마다 확률을 내는 policy 는 왼쪽 구간과 오른쪽 구간에 높은 확률을 함께 줄 수 있고, 가장 높은 구간을 고르면 둘 중 하나가 나온다.
+        구간마다 확률을 출력하는 policy 는 왼쪽 구간과 오른쪽 구간에 높은 확률을 함께 줄 수 있고, 가장 높은 구간을 고르면 둘 중 하나가 나온다.
         시연이 없던 가운데 구간은 확률이 낮아 고르지 않는다. 구간을 고르는 것이지 각도를 평균하는 것이 아니다. 연속 action 도 구간으로
         나누면 분류로 학습할 수 있고, RT-1 이 action 범위를 256 개 구간으로 나눠 이렇게 학습한다.
     - question: |
@@ -334,7 +334,7 @@
         흔한 style 값으로 고정하는 방식도 ACT 에는 없다. $z$ 는 학습 때 갈라지는 시연이 평균으로 뭉개지지 않게 해 주므로 영향이 없지
         않은데, 논문에서 CVAE 를 빼면 사람 시연의 성공률이 35.3% 에서 2% 로 떨어졌다.
     - question: |
-        Diffusion Policy 가 정답이 여럿인 시연에서 평균 대신 봉우리 하나에 해당하는 action 을 내는 이유는 무엇인가?
+        Diffusion Policy 가 정답이 여럿인 시연에서 평균 대신 봉우리 하나에 해당하는 action 을 출력하는 이유는 무엇인가?
       choices:
         - 'MSE 대신 L1 loss 를 써서, 평균 대신 시연 하나에 해당하는 중앙값을 내기 때문이다'
         - '무작위 숫자에서 출발해 조금씩 고쳐 가며, 출발점에 따라 봉우리 하나에 도착하기 때문이다'
@@ -344,5 +344,5 @@
       explanation: |
         Diffusion Policy 는 무작위 숫자에서 출발해 여러 번 고쳐 가며 action 을 만들고, 출발점에 따라 서로 다른 봉우리에 도착한다. 논문의
         Push-T 실험에서 policy 는 왼쪽과 오른쪽 두 방식을 모두 배우고 rollout 한 번 안에서는 한쪽으로만 갔다. L1 loss 로 숫자 하나를 내는
-        policy 도 반반 갈린 시연에서는 두 봉우리 사이 값을 낼 수 있다. Diffusion Policy 는 학습 전에 데이터를 거르지 않는다. latent 를
+        policy 도 반반 갈린 시연에서는 두 봉우리 사이 값을 출력할 수 있다. Diffusion Policy 는 학습 전에 데이터를 거르지 않는다. latent 를
         0 으로 고정하는 것은 ACT 의 실행 방식이다.

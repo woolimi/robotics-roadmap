@@ -241,7 +241,7 @@ function Triangle({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '관절이 둘인 팔부터 봅시다. 어깨, 팔꿈치, 컵을 이으면 삼각형이 생깁니다' },
-          { from: 1 * BEAT, text: '두 변은 팔 길이이고 한 변은 컵까지의 거리라서, 팔꿈치가 접힌 정도가 정해집니다' },
+          { from: 1 * BEAT, text: '두 변은 팔 길이이고 한 변은 컵까지의 거리라서 팔꿈치 각도가 정해집니다' },
           { from: 2 * BEAT, text: '팔꿈치를 위로 꺾어도 삼각형은 같은 모양입니다' },
           { from: 3 * BEAT, text: '그래서 닿는 자세가 둘 나오는데, 둘 다 맞는 답입니다' },
           { from: 4 * BEAT, text: '컵이 두 팔 길이의 합보다 멀면 삼각형이 만들어지지 않아 답이 없습니다' },
@@ -369,7 +369,7 @@ function Fix({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '관절이 여러 개인 팔은 삼각형 하나로 풀 수 없습니다' },
-          { from: 1 * BEAT, text: '대신 지금 자세에서 출발해, 손끝이 컵에 얼마나 모자란지 잽니다' },
+          { from: 1 * BEAT, text: '대신 지금 자세에서 출발해, 손끝이 컵까지 얼마나 모자란지 잽니다' },
           { from: 2 * BEAT, text: '관절을 하나씩 조금 돌리면 손끝이 어느 쪽으로 가는지는 압니다' },
           { from: 3 * BEAT, text: '그 방향들을 섞어 모자란 만큼 가려면, 각 관절을 얼마나 돌릴지 정합니다' },
           { from: 4 * BEAT, text: '그대로 돌리면 모자란 거리가 크게 줄어듭니다. 아직 조금 남았지요' },
@@ -484,9 +484,11 @@ function Block({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '팔을 쭉 편 자세입니다. 어느 관절을 돌려도 손끝은 위나 아래로만 움직입니다' },
           { from: 1 * BEAT, text: '앞뒤로는 손끝을 움직일 수 없는 방향이 생겼습니다' },
-          { from: 2 * BEAT, text: '이 자세 근처에서는 손끝을 조금만 당기려 해도 관절을 엄청나게 돌리라는 답이 나옵니다' },
+          { from: 2 * BEAT, text: '이 자세 근처에서 손끝을 조금 당기려 합니다' },
+          { from: 2 * BEAT + 60, text: '그러면 관절을 아주 크게 돌리라는 답이 나옵니다' },
           { from: 3 * BEAT, text: '그대로 따르면 팔이 크게 휘돌아 엉뚱한 자세가 됩니다' },
-          { from: 4 * BEAT, text: '해결은 관절을 많이 돌리는 데 벌점을 매기는 것입니다. 오차와 벌점의 합이 작은 쪽을 고릅니다' },
+          { from: 4 * BEAT, text: '관절을 많이 돌리면 벌점을 매깁니다' },
+          { from: 4 * BEAT + 60, text: '오차와 벌점의 합이 작은 쪽을 고릅니다' },
           { from: 5 * BEAT, text: '그러면 관절은 알맞게만 돌아서, 팔이 안전하게 컵에 닿습니다' },
           { from: 6 * BEAT, text: '닿지 않는 컵을 쫓아도 팔을 쭉 펴고 멈춥니다' },
         ]}
@@ -579,12 +581,12 @@ function Real({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '실제 관절은 돌 수 있는 범위가 정해져 있어서, 범위 밖의 답은 쓸 수 없습니다' },
+          { from: 0 * BEAT, text: '실제 관절은 돌 수 있는 범위가 있어서 범위 밖의 답은 쓸 수 없습니다' },
           { from: 1 * BEAT, text: '범위에 맞춰 잘라 쓰면 목표에 닿지 못한 채 멈추기도 합니다' },
           { from: 2 * BEAT, text: '그럴 때는 다른 시작 자세에서 다시 풀어 범위 안의 답을 찾습니다' },
-          { from: 3 * BEAT, text: '관절이 많은 팔은 닿는 자세가 끝없이 많아서, 남는 관절로 장애물을 피할 수 있습니다' },
-          { from: 4 * BEAT, text: 'ROS 2 의 MoveIt 2 는 이 계산을 하는 부품을 바꿔 끼울 수 있게 해 줍니다' },
-          { from: 5 * BEAT, text: '컵 위치에서 관절 각도를 구하는 이 계산을 inverse kinematics(IK)라고 부릅니다' },
+          { from: 3 * BEAT, text: '관절이 많은 팔은 닿는 자세가 끝없이 많아서 장애물도 피할 수 있습니다' },
+          { from: 4 * BEAT, text: 'ROS 2 의 MoveIt 2 에서는 이 계산을 하는 부품을 바꿔 끼울 수 있습니다' },
+          { from: 5 * BEAT, text: '컵 위치에서 관절 각도를 구하는 계산이 inverse kinematics(IK)입니다' },
         ]}
       />
     </>
@@ -594,9 +596,9 @@ function Real({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '목표와 관절', beats: GOAL_BEATS, Scene: Goal },
   { title: '팔이 닿는 자세', beats: TRI_BEATS, Scene: Triangle },
-  { title: '조금씩 고치기', beats: FIX_BEATS, Scene: Fix },
+  { title: '반복 보정', beats: FIX_BEATS, Scene: Fix },
   { title: '막히는 자리', beats: BLOCK_BEATS, Scene: Block },
-  { title: '로봇에서 쓰기', beats: REAL_BEATS, Scene: Real },
+  { title: '로봇 적용', beats: REAL_BEATS, Scene: Real },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

@@ -23,7 +23,7 @@ const beat = (f: number, i: number, len = 24) => fade(f, i * BEAT, i * BEAT + le
 const SENT = ['빨간', '컵', '집어']
 const SENT_X = [60, 170, 280]
 const SENT_Y = 116
-const NUM_BEATS = 6
+const NUM_BEATS = 7
 
 function Numbers({ f }: { f: number }) {
   const sentence = beat(f, 0)
@@ -91,7 +91,8 @@ function Numbers({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그래서 글자를 그대로 넣을 수 없습니다. 숫자로 바꿔야 하지요' },
           { from: 3 * BEAT, text: '먼저 문장을 작은 조각으로 자릅니다' },
           { from: 4 * BEAT, text: '조각마다 사전에서 번호표를 찾아 붙이면, 모델에 넣을 숫자가 됩니다' },
-          { from: 5 * BEAT, text: '이 조각을 token, 조각을 모아 둔 사전을 vocabulary 라고 부릅니다' },
+          { from: 5 * BEAT, text: '이 조각을 token 이라고 부릅니다' },
+          { from: 6 * BEAT, text: '조각을 모아 둔 사전은 vocabulary 입니다' },
         ]}
       />
     </>
@@ -197,7 +198,8 @@ function Size({ f }: { f: number }) {
           { from: 1 * BEAT, text: '글자 하나씩 자르면 사전은 작지만, 조각이 너무 많아집니다' },
           { from: 2 * BEAT, text: '단어 하나씩 자르면 조각은 적지만, 사전이 끝없이 커집니다' },
           { from: 3 * BEAT, text: '게다가 사전에 없는 말을 만나면 읽을 수가 없습니다' },
-          { from: 4 * BEAT, text: '그래서 가운데 크기가 좋습니다. 자주 나오는 말은 통째로, 드문 말은 몇 조각으로 나눕니다' },
+          { from: 4 * BEAT, text: '그래서 가운데 크기가 좋습니다' },
+          { from: 4 * BEAT + 60, text: '자주 나오는 말은 통째로, 드문 말은 몇 조각으로 나눕니다' },
           { from: 5 * BEAT, text: '이런 가운데 크기의 조각을 subword 라고 부릅니다' },
         ]}
       />
@@ -242,7 +244,7 @@ const PAIR_ARCS: { g: number; i: number; at: boolean }[] = [
   { g: 2, i: 1, at: false },
   { g: 2, i: 2, at: true },
 ]
-const GLUE_BEATS = 7
+const GLUE_BEATS = 8
 
 function Pieces({ pieces, opacity }: { pieces: Piece[]; opacity: number }) {
   if (opacity <= 0) return null
@@ -321,7 +323,8 @@ function Glue({ f }: { f: number }) {
           { from: 3 * BEAT, text: '이 쌍을 한 덩어리로 묶어, 사전에 새 조각으로 올립니다' },
           { from: 4 * BEAT, text: '묶은 만큼 조각이 줄어, 같은 문장이 짧아집니다' },
           { from: 5 * BEAT, text: '이걸 되풀이합니다. 이번에는 h 와 at 이 자주 붙어 다니니 묶습니다' },
-          { from: 6 * BEAT, text: '자주 쓰는 말일수록 큰 덩어리가 됩니다. 이 방법을 BPE 라고 부릅니다' },
+          { from: 6 * BEAT, text: '자주 쓰는 말일수록 큰 덩어리가 됩니다' },
+          { from: 7 * BEAT, text: '이 방법을 BPE 라고 부릅니다' },
         ]}
       />
     </>
@@ -418,7 +421,7 @@ const SLOT_LINES = [0, 1, 2, 3, 4, 5]
 const slotCenter = (y: number) => SLOT_TOP + (Math.floor((y - SLOT_TOP) / SLOT_H) + 0.5) * SLOT_H
 const FEW = [0, 0.25, 0.5, 0.75, 1]
 const MANY = Array.from({ length: 24 }, (_, i) => i / 23)
-const ROBOT_BEATS = 6
+const ROBOT_BEATS = 7
 
 function Robot({ f }: { f: number }) {
   const motion = beat(f, 0, 40)
@@ -490,8 +493,9 @@ function Robot({ f }: { f: number }) {
           { from: 1 * BEAT, text: '움직임의 범위를 칸으로 나누고, 칸마다 조각 하나를 짝지을 수 있습니다' },
           { from: 2 * BEAT, text: '그런데 촘촘히 잴수록 값마다 조각이 하나씩 필요해, 조각이 아주 많아집니다' },
           { from: 3 * BEAT, text: '팔은 부드럽게 움직여서 이웃한 값이 거의 같은데도 말입니다' },
-          { from: 4 * BEAT, text: '그래서 움직임을 큰 물결 몇 개를 겹친 것으로 적으면 조각이 확 줄어듭니다' },
-          { from: 5 * BEAT, text: '남은 작은 물결도 글자처럼 자주 붙는 것끼리 묶습니다. 이 방법이 FAST 입니다' },
+          { from: 4 * BEAT, text: '그래서 움직임을 큰 물결 몇 개를 겹친 것으로 적으면 조각이 크게 줄어듭니다' },
+          { from: 5 * BEAT, text: '남은 작은 물결도 글자처럼 자주 붙는 것끼리 묶습니다' },
+          { from: 6 * BEAT, text: '이 방법이 FAST 입니다' },
         ]}
       />
     </>
@@ -501,7 +505,7 @@ function Robot({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '글을 숫자로', beats: NUM_BEATS, Scene: Numbers },
   { title: '자르는 크기', beats: SIZE_BEATS, Scene: Size },
-  { title: '자주 붙는 것끼리 묶기', beats: GLUE_BEATS, Scene: Glue },
+  { title: '빈도 기반 병합', beats: GLUE_BEATS, Scene: Glue },
   { title: '한국어와 사전', beats: 6, Scene: Korean },
   { title: '로봇의 움직임', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

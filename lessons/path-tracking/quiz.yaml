@@ -135,7 +135,7 @@
       answer: 3
       explanation: |
         $L$ 을 줄이면 gain $2/L^2$ 이 빠르게 커져 작은 오차에도 크게 돈다. 지연이 없고 측위가 완벽하면 정확해지지만, 실제 로봇은 명령이 늦게 반영되고
-        측위 값이 튀어서 경로를 지나치며 진동한다. 모퉁이를 크게 가로지르는 것은 $L$ 이 길 때의 현상이다.
+        측위 값이 갑자기 바뀌어 경로를 지나치며 진동한다. 모퉁이를 크게 가로지르는 것은 $L$ 이 길 때의 현상이다.
     - question: |
         lookahead 거리를 길게 잡은 pure pursuit 로 90° 모퉁이를 돌면 어떻게 움직이는가?
       choices:
@@ -197,8 +197,8 @@
       answer: 2
       explanation: |
         pure pursuit 는 lookahead point 로 원호를 정해 모퉁이 안쪽을 가로지르기 쉽고, 크게 벗어나도 잘 돌아온다. Stanley 는 앞을 보지 않고 앞바퀴의
-        cross-track error 와 heading error 로 조향을 정해서, 잘 맞추면 정확하지만 모퉁이에서 바깥으로 넘친다. 크게 벗어나거나 경로가 매끄럽지 않을
-        때도 pure pursuit 보다 약하다. 둘 다 예측 기반 MPC 가 아니고, 넷째 보기는 두 방법이 오차를 재는 곳을 서로 바꿔 적었다.
+        cross-track error 와 heading error 로 조향을 정해서, 잘 맞추면 정확하지만 모퉁이에서 경로 바깥으로 벗어난다(overshoot). 크게 벗어나거나 경로가 매끄럽지 않을
+        때는 Snider 의 실험에서 pure pursuit 보다 덜 강건했다. 둘 다 예측 기반 MPC 가 아니고, 넷째 보기는 두 방법이 오차를 재는 곳을 서로 바꿔 적었다.
 
 - topic: mpc
   title: MPC 의 horizon·제약·비용

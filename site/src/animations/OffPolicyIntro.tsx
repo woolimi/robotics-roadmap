@@ -115,7 +115,8 @@ function Box({ f }: { f: number }) {
           { from: 2 * BEAT, text: '시도 하나하나에 진짜 시간이 듭니다' },
           { from: 3 * BEAT, text: '시도가 끝날 때마다 기록이 한 장 남습니다' },
           { from: 4 * BEAT, text: '한 번 쓰고 버리기는 아까우니 상자에 계속 모아 둡니다' },
-          { from: 5 * BEAT, text: '공부할 때는 상자에서 아무 기록이나 섞어 꺼냅니다. 같은 기록을 몇 번이고 써도 됩니다' },
+          { from: 5 * BEAT, text: '공부할 때는 상자에서 아무 기록이나 섞어 꺼냅니다' },
+          { from: 5 * BEAT + 60, text: '같은 기록을 몇 번이고 써도 됩니다' },
           { from: 6 * BEAT, text: '이 상자를 replay buffer 라고 부릅니다' },
         ]}
       />
@@ -131,7 +132,7 @@ const TARGET_X = 340
 const MINE_X = 470
 const BAR_W = 70
 
-const TARGET_BEATS = 5
+const TARGET_BEATS = 6
 
 function Target({ f }: { f: number }) {
   const intro = beat(f, 0, 40)
@@ -184,7 +185,8 @@ function Target({ f }: { f: number }) {
           { from: 1 * BEAT, text: '짐작을 고치면 정답도 같이 바뀝니다' },
           { from: 2 * BEAT, text: '쫓아갈수록 정답이 더 멀리 달아납니다' },
           { from: 3 * BEAT, text: '그래서 정답을 계산하는 쪽을 복사해 잠시 고정해 둡니다' },
-          { from: 4 * BEAT, text: '고정한 정답에는 다가가 멈출 수 있습니다. 이 복사본을 target network 라고 부릅니다' },
+          { from: 4 * BEAT, text: '고정한 정답에는 다가가 멈출 수 있습니다' },
+          { from: 5 * BEAT, text: '이 복사본을 target network 라고 부릅니다' },
         ]}
       />
     </>
@@ -292,7 +294,7 @@ const DOTS = [130, 160, 190, 220, 250, 280, 310, 340, 370, 400, 430, 460]
 const ACTOR = { x: 590, y: 90, w: 120, h: 46 }
 const CRITIC = { x: 590, y: 200, w: 120, h: 46 }
 
-const ACTOR_BEATS = 5
+const ACTOR_BEATS = 6
 
 function ActorCritic({ f }: { f: number }) {
   const hill = beat(f, 0, 40)
@@ -349,7 +351,8 @@ function ActorCritic({ f }: { f: number }) {
           { from: 1 * BEAT, text: '가장 높은 점수를 찾으려면 각도를 일일이 재 봐야 합니다' },
           { from: 2 * BEAT, text: '그래서 점수가 높은 동작을 바로 내놓는 배우를 따로 키웁니다' },
           { from: 3 * BEAT, text: '점수를 매기는 일은 평론가가 맡습니다' },
-          { from: 4 * BEAT, text: '배우는 평론가의 점수가 오르는 쪽으로 동작을 옮깁니다. 이 짝을 actor 와 critic 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '배우 역할은 평론가의 점수가 오르는 쪽으로 동작을 옮깁니다' },
+          { from: 5 * BEAT, text: '이 짝을 actor 와 critic 이라고 부릅니다' },
         ]}
       />
     </>
@@ -416,7 +419,8 @@ function Ways({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '꽂는 길이 두 가지인데 둘 다 똑같이 좋다고 해 봅시다' },
-          { from: 1 * BEAT, text: '한 길만 고집하면 그 길이 막혔을 때 낭패입니다. 다른 길이 있어야 합니다' },
+          { from: 1 * BEAT, text: '한 길만 고집하면 그 길이 막혔을 때 낭패입니다' },
+          { from: 1 * BEAT + 60, text: '다른 길이 있어야 합니다' },
           { from: 2 * BEAT, text: '그래서 길을 골고루 시도하면 보너스 점수를 얹어 줍니다' },
           { from: 3 * BEAT, text: '확실히 나쁜 길은 거의 가지 않고, 비슷하게 좋은 길은 자주 갑니다' },
           { from: 4 * BEAT, text: '이 보너스를 entropy bonus 라고 부릅니다' },
@@ -482,9 +486,9 @@ function Real({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '상자에는 로봇이 해 본 기록과 사람이 보여 준 시연을 함께 넣을 수 있습니다' },
+          { from: 0 * BEAT, text: '상자에는 로봇이 해 본 기록과 사람의 시연을 함께 넣을 수 있습니다' },
           { from: 1 * BEAT, text: '공부할 때는 두 종류를 반반씩 섞어 꺼냅니다' },
-          { from: 2 * BEAT, text: '로봇은 계속 움직이고, 공부는 따로 돌아가며 새로 배운 것을 보냅니다' },
+          { from: 2 * BEAT, text: '로봇은 계속 움직이고, 학습은 따로 진행되며 새로 배운 것을 보냅니다' },
           { from: 3 * BEAT, text: '이렇게 하면 실물 로봇도 짧은 시간에 꽂는 법을 익힙니다' },
           { from: 4 * BEAT, text: '시연을 섞어 이렇게 배우는 방법을 SERL 이라고 부릅니다' },
         ]}

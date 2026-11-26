@@ -51,5 +51,5 @@
   <text x="690.0" y="298.0" fill="#e2e8f0" font-size="12" text-anchor="middle">실효 50 Hz</text>
   <text x="14.0" y="125.0" fill="#a99ad6" font-size="12" text-anchor="start">느림</text>
   <text x="14.0" y="265.0" fill="#7fc4a2" font-size="12" text-anchor="start">빠름</text>
-  <text x="400.0" y="346.0" fill="#94a3b8" font-size="12" text-anchor="middle">위: 장면과 지시를 이해하는 큰 부분 · 아래: 연속된 action 을 내는 작은 부분</text>
+  <text x="400.0" y="346.0" fill="#94a3b8" font-size="12" text-anchor="middle">위: 장면과 지시를 이해하는 큰 부분 · 아래: 연속된 action 을 출력하는 작은 부분</text>
 </svg>

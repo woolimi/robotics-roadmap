@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>집어 [1, −1] 을 평균으로 고치면 [0.667, 0] 이 되어 컵의 정보가 사라지고, 관련도로 섞으면 비율에 따라 다른 vector 가 된다</title>
+  <title>집어 [1, −1] 을 평균으로 고치면 [0.667, 0] 이 되어 컵의 정보가 사라지고, 점수로 정한 비율로 섞으면 비율에 따라 다른 vector 가 된다</title>
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
   <rect x="1" y="1" width="638" height="358" rx="12" fill="#0b1220" stroke="#1e293b"/>
 
@@ -32,7 +32,7 @@
   <line x1="320" y1="80" x2="320" y2="330" stroke="#1e293b" stroke-width="1"/>
 
   <!-- right: attention -->
-  <text x="350" y="92" fill="#7cb4d8" font-size="14">관련도에 따른 비율 (attention)</text>
+  <text x="350" y="92" fill="#7cb4d8" font-size="14">점수에 따른 비율 (attention)</text>
   <g font-size="13" fill="#e2e8f0">
     <text x="350" y="122">빨간 [1, 0]</text>
     <text x="350" y="152">컵 [0, 1]</text>

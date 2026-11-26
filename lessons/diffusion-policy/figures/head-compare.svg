@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>상자 앞 시연 −20° 5 개, +20° 5 개에서 세 head 가 내는 답. MSE head 는 0°, RT-1 head 는 −19.5° 칸과 +20.5° 칸에 확률 0.5 씩, diffusion head 는 sample 마다 −20° 근처나 +20° 근처의 값 하나</title>
+  <title>상자 앞 시연 −20° 5 개, +20° 5 개에서 세 head 가 출력하는 답. MSE head 는 0°, RT-1 head 는 −19.5° 칸과 +20.5° 칸에 확률 0.5 씩, diffusion head 는 sample 마다 −20° 근처나 +20° 근처의 값 하나</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
     <marker id="arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker>

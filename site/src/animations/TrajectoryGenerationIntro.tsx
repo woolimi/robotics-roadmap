@@ -125,7 +125,7 @@ function Poses({ f }: { f: number }) {
           { from: 0 * BEAT, text: '플래너가 장애물을 피해 지나갈 자세를 이었습니다' },
           { from: 1 * BEAT, text: '그런데 이 선에는 "언제 어디에 있을지" 가 없습니다' },
           { from: 2 * BEAT, text: '관절마다 낼 수 있는 속도에는 한계가 있고, 한계도 제각각입니다' },
-          { from: 3 * BEAT, text: '한계를 넘는 명령을 받으면 팔이 멈추거나 따라가지 못합니다' },
+          { from: 3 * BEAT, text: '한계를 넘는 명령을 내리면 팔이 멈추거나 따라가지 못합니다' },
           { from: 4 * BEAT, text: '그래서 선 위의 자세마다 지나갈 때를 정해 줍니다' },
           { from: 5 * BEAT, text: '그러면 매 순간 팔이 있어야 할 자리가 나옵니다' },
         ]}
@@ -417,7 +417,7 @@ const STAGES = ['목표 자세', '경로 찾기', '시각 붙이기', '떨림 �
 const STAGE_W = 118
 const stageX = (i: number) => 30 + i * 155
 const STAGE_Y = 118
-const MOVEIT_BEATS = 6
+const MOVEIT_BEATS = 7
 
 function MoveIt({ f }: { f: number }) {
   // the stages appear: goal and path in beat 0, timing in beat 1, smoothing in beat 4, arm in beat 5
@@ -476,9 +476,11 @@ function MoveIt({ f }: { f: number }) {
           { from: 0 * BEAT, text: 'MoveIt 2 에서 목표를 정하면 먼저 경로가 나옵니다' },
           { from: 1 * BEAT, text: '그다음 단계가 경로에 시각을 붙이는 일입니다' },
           { from: 2 * BEAT, text: '관절마다 정해 둔 속도·가속 한계를 읽어 옵니다' },
-          { from: 3 * BEAT, text: '한계에 곱하는 배율로 전체 속도를 정합니다. 처음 값이 작아서 팔이 느립니다' },
+          { from: 3 * BEAT, text: '한계에 곱하는 배율로 전체 속도를 정합니다' },
+          { from: 3 * BEAT + 60, text: '처음 값이 작아서 팔이 느립니다' },
           { from: 4 * BEAT, text: '더 부드럽게 하려면 끝에 떨림을 다듬는 단계를 더합니다' },
-          { from: 5 * BEAT, text: '경로에 시각을 붙인 것이 trajectory 이고, 이 계산이 trajectory generation 입니다' },
+          { from: 5 * BEAT, text: '경로에 시각을 붙인 것이 trajectory 입니다' },
+          { from: 6 * BEAT, text: '이 계산을 trajectory generation 이라고 부릅니다' },
         ]}
       />
     </>

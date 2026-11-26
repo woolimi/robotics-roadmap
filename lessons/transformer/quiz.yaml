@@ -35,11 +35,11 @@
         - '구역마다 다른 모든 구역을 한 번에 보므로, 첫 구역의 정보가 마지막 구역을 읽을 때까지 흐려지지 않는다'
         - '구역 1,200 개를 기억 vector 하나로 압축하므로, 사진 전체를 훨씬 더 작은 메모리로 다룰 수 있다'
         - '구역을 읽는 순서가 정해져 있어서, 큐브가 사진의 어느 쪽에 있는지 저절로 알 수 있다'
-        - '구역 사이의 관련도를 사람이 정해 넣으므로, 학습 없이도 필요한 구역을 고를 수 있다'
+        - '구역 사이의 점수를 사람이 정해 넣으므로, 학습 없이도 필요한 구역을 고를 수 있다'
       answer: 0
       explanation: |
-        attention 은 모든 token 이 서로를 한 번에 보고 관련도로 정보를 가져오므로 앞부분이 흐려지지 않는다. 기억 하나로 압축하는 쪽은 RNN
-        이므로 둘째 보기는 틀리다. attention 은 순서를 모르고 positional encoding 으로 넣어 줘야 하므로 셋째 보기도 틀리다. 관련도는 학습된
+        attention 은 모든 token 이 서로를 한 번에 보고 점수에 따라 정보를 가져오므로 앞부분이 흐려지지 않는다. 기억 하나로 압축하는 쪽은 RNN
+        이므로 둘째 보기는 틀리다. attention 은 순서를 모르고 positional encoding 으로 넣어 줘야 하므로 셋째 보기도 틀리다. 점수는 학습된
         query·key 로 모델이 매기므로 넷째 보기도 틀리다.
 
 - topic: attention-steps
@@ -96,7 +96,7 @@
         - '자기 query 와 각 token 의 key 를 모두 더해 만든 vector 를, softmax 로 정규화해서 출력으로 쓴 값이다'
       answer: 1
       explanation: |
-        query·key 의 dot product 가 관련도 점수가 되고, 점수를 softmax 한 weight 로 value 들을 가중 평균한 값이 출력이다. 같은 비율로 평균하면
+        query·key 의 dot product 가 점수가 되고, 점수를 softmax 한 weight 로 value 들을 가중 평균한 값이 출력이다. 같은 비율로 평균하면
         token 마다 다른 정보를 골라 모을 수 없으므로 첫째 보기는 틀리다. softmax 는 가장 큰 점수에 가장 큰 weight 를 줄 뿐 나머지도 0 이 아닌
         몫을 받으므로 셋째 보기도 틀리다. query 와 key 는 점수를 매기는 데만 쓰이고 출력은 value 로 만들므로 넷째 보기도 틀리다.
     - question: |
@@ -116,7 +116,7 @@
         self-attention 에서 token 이 1,000 개에서 2,000 개로 늘면 점수 표를 계산하는 양은 어떻게 되는가?
       choices:
         - '약 4 배가 된다. 모든 token 쌍의 점수를 매기므로 점수 표의 칸 수가 token 수의 제곱이다'
-        - '약 2 배가 된다. token 마다 관련도 점수를 하나씩만 매기므로, 계산량이 token 수에 비례한다'
+        - '약 2 배가 된다. token 마다 자기 점수를 하나씩만 매기므로, 계산량이 token 수에 그대로 비례한다'
         - '변하지 않는다. 점수 표의 크기는 token 수가 아니라 head 수로 정해진다'
         - '절반이 된다. token 이 많을수록 token 하나가 받는 weight 가 작아진다'
       answer: 0

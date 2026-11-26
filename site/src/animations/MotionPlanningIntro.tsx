@@ -379,7 +379,7 @@ function Problem({ f }: { f: number }) {
 
 // ---------- chapter 2: poses as dots ----------
 
-const SPACE_BEATS = 6
+const SPACE_BEATS = 7
 const FREE_POSE: Q = [20, 95]
 const TOUCH_POSE: Q = [0, 40]
 
@@ -436,7 +436,8 @@ function Space({ f }: { f: number }) {
           { from: 2 * BEAT, text: '자세를 바꾸면 점도 따라 움직입니다' },
           { from: 3 * BEAT, text: '기둥에 닿는 자세는 빨갛게 칠해 봅시다' },
           { from: 4 * BEAT, text: '둥근 기둥이 비스듬하게 기운 띠가 됩니다' },
-          { from: 5 * BEAT, text: '출발에서 목표까지 곧게 이으면 띠를 지납니다. 띠를 돌아가는 길이 필요합니다' },
+          { from: 5 * BEAT, text: '출발에서 목표까지 곧게 이으면 띠를 지납니다' },
+          { from: 6 * BEAT, text: '띠를 돌아가는 길이 필요합니다' },
         ]}
       />
     </>
@@ -502,7 +503,7 @@ function Cells({ f }: { f: number }) {
           { from: 0 * BEAT, text: '관절이 하나면 각도를 칸으로 나눠 하나씩 검사하면 됩니다' },
           { from: 1 * BEAT, text: '관절이 둘이면 칸이 판 하나로 늘어납니다' },
           { from: 2 * BEAT, text: '관절이 하나 늘 때마다 칸은 여러 배로 불어나는데, 팔의 관절은 많습니다' },
-          { from: 3 * BEAT, text: '그래서 칸을 다 채우지 않고, 필요한 자세만 골라 부딪히는지 묻습니다' },
+          { from: 3 * BEAT, text: '그래서 칸을 다 채우지 않고, 필요한 자세만 골라 충돌 여부를 검사합니다' },
         ]}
       />
     </>
@@ -574,8 +575,8 @@ function Branches({ f }: { f: number }) {
           { from: 0 * BEAT, text: '그 대신 자세를 무작위로 뽑아 봅시다' },
           { from: 1 * BEAT, text: '띠에 걸린 점은 버리고, 빈 곳의 점만 씁니다' },
           { from: 2 * BEAT, text: '출발 점에서 무작위 점 쪽으로 조금씩 가지를 뻗어 갑니다' },
-          { from: 3 * BEAT, text: '뻗을 때마다 부딪히는지 묻고, 부딪히면 그 가지는 버립니다' },
-          { from: 4 * BEAT, text: '목표에서도 가지를 뻗어 두 가지가 마주 보며 자랍니다' },
+          { from: 3 * BEAT, text: '뻗을 때마다 충돌 여부를 검사하고, 부딪히면 그 가지는 버립니다' },
+          { from: 4 * BEAT, text: '목표에서도 가지를 뻗어 두 쪽의 가지가 서로를 향해 자랍니다' },
           { from: 5 * BEAT, text: '두 가지가 만나면 출발에서 목표까지 길이 이어집니다' },
         ]}
       />
@@ -703,8 +704,8 @@ function MoveIt({ f }: { f: number }) {
               </>
             ),
           },
-          { from: 1 * BEAT, text: 'MoveIt 은 요청이 오면 먼저 시작 자세와 목표 자세가 괜찮은지 확인합니다' },
-          { from: 2 * BEAT, text: '길은 RRT-Connect 가 찾고, 자세마다 장면 지도에 부딪히는지 묻습니다' },
+          { from: 1 * BEAT, text: 'MoveIt 은 요청이 오면 시작 자세와 목표 자세부터 확인합니다' },
+          { from: 2 * BEAT, text: '길은 RRT-Connect 가 찾고, 자세마다 장면 지도와 충돌하는지 검사합니다' },
           { from: 3 * BEAT, text: '찾은 길은 다듬고 시간을 붙여, 팔을 움직이는 제어기에 보냅니다' },
           { from: 4 * BEAT, text: '팔은 그 길을 따라 기둥을 돌아 컵까지 갑니다' },
         ]}
@@ -718,7 +719,7 @@ const CHAPTERS = [
   { title: '자세의 공간', beats: SPACE_BEATS, Scene: Space },
   { title: '칸 나누기의 한계', beats: CELLS_BEATS, Scene: Cells },
   { title: '무작위 가지', beats: BRANCH_BEATS, Scene: Branches },
-  { title: '길 다듬기', beats: POLISH_BEATS, Scene: Polish },
+  { title: '경로 단순화', beats: POLISH_BEATS, Scene: Polish },
   { title: '로봇에서의 실행', beats: MOVEIT_BEATS, Scene: MoveIt },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

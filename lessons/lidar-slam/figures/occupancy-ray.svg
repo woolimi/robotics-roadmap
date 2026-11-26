@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>LiDAR 빛 한 줄이 occupancy grid 를 바꾸는 방식. 빛이 지나간 칸에는 비어 있다는 증거 −0.41 을, 빛이 맞은 칸에는 차 있다는 증거 +0.85 를 log-odds 로 더하고, 벽 뒤의 칸은 0(모름)으로 둔다</title>
+  <title>LiDAR 빛 한 줄이 occupancy grid 를 바꾸는 방식. 빛이 통과한 칸에는 비어 있다는 증거 −0.41 을, 빛이 반사된 칸에는 차 있다는 증거 +0.85 를 log-odds 로 더하고, 벽 뒤의 칸은 0(모름)으로 둔다</title>
   <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker></defs>
   <rect x="1" y="1" width="698" height="298" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <rect x="40" y="60" width="34" height="34" fill="#0f172a" stroke="#1e293b"/>
@@ -93,8 +93,8 @@
   <text x="465.0" y="156.0" fill="#64748b" font-size="10.5" text-anchor="middle">0</text>
   <text x="499.0" y="156.0" fill="#64748b" font-size="10.5" text-anchor="middle">0</text>
   <text x="363.0" y="48.0" fill="#94a3b8" font-size="12" text-anchor="middle">벽</text>
-  <text x="210.0" y="256.0" fill="#7fc4a2" font-size="12" text-anchor="middle">빛이 지나간 칸: 비어 있다는 증거 (log-odds −0.41)</text>
-  <text x="363.0" y="278.0" fill="#d6aa62" font-size="12" text-anchor="middle">빛이 맞은 칸: 차 있다는 증거 (+0.85)</text>
+  <text x="210.0" y="256.0" fill="#7fc4a2" font-size="12" text-anchor="middle">빛이 통과한 칸: 비어 있다는 증거 (log-odds −0.41)</text>
+  <text x="363.0" y="278.0" fill="#d6aa62" font-size="12" text-anchor="middle">빛이 반사된 칸: 차 있다는 증거 (+0.85)</text>
   <text x="448.0" y="256.0" fill="#64748b" font-size="12" text-anchor="middle">벽 뒤: 모름 (0)</text>
   <text x="680.0" y="70.0" fill="#94a3b8" font-size="12" text-anchor="end">한 칸 = 5 cm</text>
   <text x="680.0" y="90.0" fill="#94a3b8" font-size="12" text-anchor="end">R = LiDAR</text>

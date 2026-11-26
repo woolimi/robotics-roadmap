@@ -133,7 +133,7 @@ function PathAndCommands({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '배달 로봇이 있습니다. 로봇은 지금 길에서 조금 벗어나 있습니다' },
           { from: 1 * BEAT, text: '길은 길 찾는 프로그램이 미리 그려 줬습니다' },
-          { from: 2 * BEAT, text: '로봇이 받는 명령은 두 가지뿐입니다. 앞으로 가는 빠르기와 도는 빠르기' },
+          { from: 2 * BEAT, text: '로봇에 내릴 수 있는 명령은 앞으로 가는 속도와 도는 속도 두 가지뿐입니다' },
           { from: 3 * BEAT, text: '옆으로는 곧장 못 움직여서, 몸을 돌려 비스듬히 다가가야 합니다' },
           { from: 4 * BEAT, text: '그래서 길에서 얼마나 벗어났는지를 재면서 명령을 고칩니다' },
         ]}
@@ -540,7 +540,7 @@ function Names({ f }: { f: number }) {
           { from: 2 * BEAT, text: '계산 간격이 길면 그동안 낡은 명령대로 멀리 가서 길을 벗어납니다' },
           { from: 3 * BEAT, text: '앞의 점을 쫓는 방법을 pure pursuit 라고 부릅니다' },
           { from: 4 * BEAT, text: '후보를 미리 달려 보고 고르는 방법은 MPC 입니다' },
-          { from: 5 * BEAT, text: '길을 따라가도록 명령을 정하는 이 일을 path tracking 이라고 합니다' },
+          { from: 5 * BEAT, text: '길을 따라가도록 명령을 정하는 일을 path tracking 이라고 합니다' },
         ]}
       />
     </>
@@ -550,9 +550,9 @@ function Names({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '길과 명령', beats: PATH_BEATS, Scene: PathAndCommands },
   { title: '단순한 방법', beats: SWING_BEATS, Scene: Swing },
-  { title: '앞을 보기', beats: AIM_BEATS, Scene: Aim },
-  { title: '미리 계산하기', beats: MPC_BEATS, Scene: Plans },
-  { title: '로봇에서', beats: NAMES_BEATS, Scene: Names },
+  { title: '전방 주시점', beats: AIM_BEATS, Scene: Aim },
+  { title: '사전 계산', beats: MPC_BEATS, Scene: Plans },
+  { title: '로봇 적용', beats: NAMES_BEATS, Scene: Names },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

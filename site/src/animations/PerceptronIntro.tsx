@@ -61,7 +61,7 @@ const GY = 90 // gripper top
 const IW = 212 // gap between the two fingers
 const FW = 24 // finger width
 const FH = 130 // finger height
-const SENSORS_BEATS = 5
+const SENSORS_BEATS = 6
 
 function Sensors({ f }: { f: number }) {
   const gripIn = fade(f, 0, 24)
@@ -127,7 +127,8 @@ function Sensors({ f }: { f: number }) {
           { from: 1 * BEAT, text: '물체에 닿으면 센서에 불이 켜지고, 닿지 않으면 꺼져 있습니다' },
           { from: 2 * BEAT, text: '두 센서가 모두 켜지면 물체를 잡은 것입니다' },
           { from: 3 * BEAT, text: '한쪽만 켜지면 물체가 비스듬히 걸쳐 있는 것입니다' },
-          { from: 4 * BEAT, text: '이 판단을 일일이 적는 대신, 예시를 보여 주고 기계가 규칙을 찾게 하려고 합니다' },
+          { from: 4 * BEAT, text: '이 판단을 일일이 적는 대신 예시를 보여 줍니다' },
+          { from: 5 * BEAT, text: '기계가 예시에서 규칙을 찾게 하려고 합니다' },
         ]}
       />
     </>
@@ -236,7 +237,7 @@ function Judge({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '센서마다 중요도를 정해 둡니다. 선이 굵을수록 중요합니다' },
-          { from: 1 * BEAT, text: '닿은 센서의 중요도를 모아 더합니다' },
+          { from: 1 * BEAT, text: '닿은 센서의 중요도를 더합니다' },
           { from: 2 * BEAT, text: '더한 값이 기준선을 넘으면 "잡았다", 못 넘으면 "아니다" 입니다' },
           { from: 3 * BEAT, text: '둘 다 닿으면 더한 값이 기준선을 넘어 "잡았다" 가 됩니다' },
           { from: 4 * BEAT, text: '기준선을 낮추면 한쪽만 닿아도 "잡았다" 가 되어 버립니다' },
@@ -283,13 +284,15 @@ function Fix({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '처음에는 아무렇게나 정한 규칙으로 시작합니다. 중요도는 약하고 기준선은 높습니다' },
+          { from: 0 * BEAT, text: '처음에는 아무렇게나 정한 규칙으로 시작합니다' },
+          { from: 0 * BEAT + 60, text: '중요도는 약하고 기준선은 높습니다' },
           { from: 1 * BEAT, text: '예시를 하나 넣어 봅니다. 둘 다 닿았으니 정답은 "잡았다" 입니다' },
           { from: 2 * BEAT, text: '규칙은 "아니다" 라고 답했으니 틀렸습니다. 이럴 때 규칙을 고칩니다' },
           { from: 3 * BEAT, text: '닿았던 센서의 중요도를 키우고 기준선을 낮추면 같은 예시를 맞힙니다' },
-          { from: 4 * BEAT, text: '다음은 한쪽만 닿은 예시입니다. 정답은 "아니다" 인데 규칙은 "잡았다" 라고 합니다' },
+          { from: 4 * BEAT, text: '다음은 한쪽만 닿은 예시입니다' },
+          { from: 4 * BEAT + 60, text: '정답은 "아니다" 인데 규칙은 "잡았다" 라고 합니다' },
           { from: 5 * BEAT, text: '이번에는 반대로, 닿은 센서의 중요도를 줄이고 기준선을 올립니다' },
-          { from: 6 * BEAT, text: '예시를 돌려 가며 틀린 것만 고치면, 모든 예시를 맞히는 규칙에 이릅니다' },
+          { from: 6 * BEAT, text: '예시를 돌려 가며 틀린 것만 고치면 모든 예시를 맞히는 규칙이 나옵니다' },
         ]}
       />
     </>
@@ -393,7 +396,7 @@ function OneSide({ f }: { f: number }) {
           { from: 0 * BEAT, text: '이번에는 "한쪽만 닿았나" 를 맞혀 보겠습니다' },
           { from: 1 * BEAT, text: '센서 상태를 점으로 찍으면, 네 점이 네모의 네 꼭짓점에 놓입니다' },
           { from: 2 * BEAT, text: '"한쪽만" 인 두 점은 서로 반대쪽 꼭짓점에 있습니다' },
-          { from: 3 * BEAT, text: '지금까지의 판단은 곧은 선을 한 줄 긋고 한쪽을 "예" 로 삼는 일과 같습니다' },
+          { from: 3 * BEAT, text: '지금까지의 판단은 곧은 선을 긋고 한쪽을 "예" 로 삼는 일입니다' },
           { from: 4 * BEAT, text: '선을 어떻게 그어도 틀리게 가르는 점이 남습니다' },
           { from: 5 * BEAT, text: '반대쪽 꼭짓점의 두 점을 한편으로 묶는 곧은 선은 없기 때문입니다' },
         ]}
@@ -494,10 +497,12 @@ function Layers({ f }: { f: number }) {
           { from: 0 * BEAT, text: '판단 하나로 안 되면, 판단을 두 개 나란히 놓고 같은 센서를 보게 합니다' },
           { from: 1 * BEAT, text: '첫째 판단은 "하나라도 닿았나" 를 묻습니다' },
           { from: 2 * BEAT, text: '둘째 판단은 "둘 다 닿은 것은 아닌가" 를 묻습니다' },
-          { from: 3 * BEAT, text: '셋째 판단이 두 답을 모아, 둘 다 "예" 일 때만 "한쪽만 닿음" 이라고 답합니다' },
-          { from: 4 * BEAT, text: '판단 하나는 perceptron 이고, 이것을 층으로 쌓은 것이 MLP 입니다' },
+          { from: 3 * BEAT, text: '셋째 판단이 두 답을 모읍니다' },
+          { from: 3 * BEAT + 60, text: '둘 다 "예" 일 때만 "한쪽만 닿음" 이라고 답합니다' },
+          { from: 4 * BEAT, text: '판단 하나는 perceptron 입니다' },
+          { from: 4 * BEAT + 60, text: '이것을 층으로 쌓은 것이 MLP 입니다' },
           { from: 5 * BEAT, text: '딱 끊기는 판단을 매끄럽게 바꾸면, 모든 층의 값을 고쳐 갈 수 있습니다' },
-          { from: 6 * BEAT, text: '보행 로봇의 policy 도 이런 층을 지나, 몸 상태를 관절 목표 각도로 바꿉니다' },
+          { from: 6 * BEAT, text: '보행 로봇의 policy 도 이런 층으로 몸 상태를 관절 목표 각도로 바꿉니다' },
         ]}
       />
     </>
@@ -507,9 +512,9 @@ function Layers({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '센서 두 개', beats: SENSORS_BEATS, Scene: Sensors },
   { title: '판단의 계산', beats: JUDGE_BEATS, Scene: Judge },
-  { title: '틀린 곳만 고치기', beats: FIX_BEATS, Scene: Fix },
-  { title: '한쪽만 닿았나', beats: 6, Scene: OneSide },
-  { title: '층 쌓기 → MLP', beats: LAYER_BEATS, Scene: Layers },
+  { title: '오류 기반 수정', beats: FIX_BEATS, Scene: Fix },
+  { title: '한쪽만 닿은 경우', beats: 6, Scene: OneSide },
+  { title: '층 쌓기와 MLP', beats: LAYER_BEATS, Scene: Layers },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

@@ -33,5 +33,5 @@
   <path d="M510,144 A42,42 0 0,1 514,196" fill="none" stroke="#a99ad6" stroke-width="2" marker-end="url(#av)"/>
   <text x="555.0" y="270.0" fill="#d88b8b" font-size="12" text-anchor="middle">gravity torque 0.5 × 9.81 × 0.05 = 0.245 N·m</text>
   <text x="555.0" y="292.0" fill="#a99ad6" font-size="12" text-anchor="middle">패드 두 개의 torsional friction 0.049 N·m (F = 14.8 N)</text>
-  <text x="555.0" y="314.0" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="600">버티지 못해 물체가 패드 사이에서 돈다</text>
+  <text x="555.0" y="314.0" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="600">버티지 못해 물체가 패드 사이에서 회전한다</text>
 </svg>

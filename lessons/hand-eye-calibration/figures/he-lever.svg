@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>rotation 오차가 거리만큼 커지는 lever arm. 1° 틀린 X 로 0.5 m 앞 물체를 계산하면 0.5 × tan 1° ≈ 8.7 mm 옆이 나온다. 같은 1° 는 50 mm 받침대 끝에서 0.87 mm 다</title>
+  <title>rotation 오차가 거리만큼 커지는 lever arm. 1° 틀린 X 로 0.5 m 앞 물체를 계산하면 0.5 m × 0.0175 ≈ 8.7 mm 옆이 나온다. 같은 1° 는 50 mm 받침대 끝에서 0.87 mm 다</title>
   <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker></defs>
   <rect x="1" y="1" width="718" height="258" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <g transform="translate(80,130)"><rect x="-22" y="-14" width="30" height="28" rx="4" fill="#0f2a3d" stroke="#7cb4d8" stroke-width="1.8"/><rect x="8" y="-7" width="8" height="14" fill="#7cb4d8"/></g>
@@ -14,7 +14,7 @@
   <text x="380.0" y="156.0" fill="#7fc4a2" font-size="13" text-anchor="middle">0.5 m</text>
   <text x="624.0" y="154.0" fill="#7fc4a2" font-size="12" text-anchor="end">실제 물체</text>
   <text x="621.1" y="62.2" fill="#d88b8b" font-size="12" text-anchor="end">계산한 위치</text>
-  <text x="360.0" y="34.0" fill="#e2e8f0" font-size="13" text-anchor="middle">X 의 rotation 이 1° 틀리면 0.5 m 앞 물체는 0.5 × tan 1° ≈ 0.0087 m 옆으로 계산된다</text>
-  <text x="360.0" y="222.0" fill="#94a3b8" font-size="12" text-anchor="middle">같은 1° 라도 카메라 받침대 50 mm 끝에서는 50 × tan 1° ≈ 0.87 mm 만 어긋난다</text>
+  <text x="360.0" y="34.0" fill="#e2e8f0" font-size="13" text-anchor="middle">X 의 rotation 이 1° 틀리면 0.5 m 앞 물체는 0.5 m × 0.0175 ≈ 0.0087 m 옆으로 계산된다</text>
+  <text x="360.0" y="222.0" fill="#94a3b8" font-size="12" text-anchor="middle">같은 1° 라도 카메라 받침대 50 mm 끝에서는 50 mm × 0.0175 ≈ 0.87 mm 만 어긋난다</text>
   <text x="360.0" y="242.0" fill="#64748b" font-size="11" text-anchor="middle">(그림의 각도는 보기 좋게 6 배 키움)</text>
 </svg>

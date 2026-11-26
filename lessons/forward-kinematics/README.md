@@ -30,8 +30,8 @@ forward-kinematics-intro
 읽을 수 있는 숫자는 저마다 몇 도 돌아가 있는지뿐입니다. 각도밖에 모르는 팔은 지금 집게 끝이 컵에서 몇 cm 떨어져 있는지 어떻게 알까요?
 
 로봇은 자기 몸의 치수를 적은 파일에서 관절이 어디에 있고 어느 축으로 도는지를 읽고, 지금 각도를 넣어 base 에서 집게 끝까지 관절을 하나씩
-거치며 위치를 계산합니다. 이 계산이 forward kinematics 입니다. ROS 2 로봇에서는 `robot_state_publisher` 가 URDF 와 지금의 관절 각도로 joint 마다
-transform 을 계산해 tf2 에 보내고, RViz 도 이 결과로 화면에 팔을 그립니다.
+거치며 위치를 계산합니다. 이 계산이 forward kinematics 입니다. ROS 2 로봇에서는 `robot_state_publisher` 라는 프로그램이 URDF 와 지금의 관절 각도로 joint 마다
+transform 을 계산해 tf2(frame 사이의 transform 을 모아 두는 ROS 2 library)에 보내고, ROS 의 3D 화면 도구인 RViz 도 이 결과로 화면에 팔을 그립니다.
 
 ## link 와 joint
 
@@ -60,10 +60,10 @@ joint angle 에서 손끝의 위치와 방향을 계산하는 일을 **forward k
 집는 목표는 손끝이 갈 위치로 주어지는데 로봇이 직접 아는 것은 joint angle 뿐이라서, 손끝이 목표에서 얼마나 떨어져 있는지 재려면 FK 가 있어야
 합니다.
 
-거꾸로 손끝을 $(0.8, 1.4)$ 에 두는 joint angle 을 구하는 일은 inverse kinematics(IK)라고 합니다. IK 를 반복 계산으로 푸는 방법은 그 안에서
-FK 를 여러 번 되풀이하므로 FK 를 먼저 알아야 합니다.
+거꾸로 손끝을 $(0.8, 1.4)$ 에 두는 joint angle 을 구하는 일은 inverse kinematics(IK)라고 합니다. IK 를 반복 계산으로 풀 때는 매번 FK 를
+쓰므로 FK 를 먼저 알아야 합니다.
 
-**확인 문제.** (가) "joint angle 이 $(10°, 20°)$ 일 때 손끝은 어디 있을까요?" 와 (나) "손끝을 $(0.5, 0)$ 에 대려면 joint angle 이 얼마여야
+**확인 문제.** (가) "joint angle 이 $(10°, 20°)$ 일 때 손끝은 어디 있을까요?" 와 (나) "손끝을 $(0.5, 0)$ 에 두려면 joint angle 이 얼마여야
 할까요?" 중 forward kinematics 로 답하는 것은 무엇일까요?
 
 <details><summary>답 보기</summary>
@@ -95,7 +95,7 @@ $30° + 60° = 90°$ 방향인 똑바로 위를 가리킵니다. 손끝은 팔�
 
 ![link 길이 1, θ₁ = 30°, θ₂ = 60° 인 팔. 팔꿈치는 (0.866, 0.5) 에 있고, link 2 는 30° + 60° = 90° 방향이라 손끝은 (0.866, 1.5) 에 온다](figures/two-link-arm.svg)
 
-표를 기호로 쓰면 아래 두 식이 되는데, 팔꿈치의 위치에 link 2 가 더하는 이동량을 더한다는 뜻입니다.
+표를 기호로 쓰면 아래 두 식이 되는데, link 2 가 만드는 이동량을 팔꿈치 위치에 더한다는 뜻입니다.
 
 $$
 x = L_1\cos\theta_1 + L_2\cos(\theta_1 + \theta_2), \qquad y = L_1\sin\theta_1 + L_2\sin(\theta_1 + \theta_2)
@@ -198,15 +198,17 @@ joint angle 을 정하면 손끝은 식에 따라 하나로 정해지지만, 거
 위 그림에서 빨간 화살표가 각 frame 의 $x$ 축이고, frame 1 과 frame 2 의 $x$ 축은 각자의 link 를 따라 놓입니다. 손끝은 frame 2 에서 보면
 언제나 $x$ 축 방향으로 link 2 의 길이만큼 간 $(1, 0)$ 이고, FK 는 이 좌표를 base frame(frame 0)의 좌표 $(0.866, 1.5)$ 로 바꾸는 일입니다.
 
-[Rigid Transforms](../transforms/README.md) 에서 본 homogeneous transform 으로 joint 하나를 적어 봅시다. 원점은 그대로 두고 $\theta$ 만큼
-돌리는 transform 을 $R(\theta)$ 라 하고, 돌리지 않고 $x$ 축 방향으로 $L$ 만큼 옮기는 transform 을 $\mathrm{Tr}(L)$ 이라 하겠습니다. 앞 frame 에서
-다음 frame 으로 가려면 joint 자리까지 옮긴 뒤 joint angle 만큼 돌립니다.
+[Rigid Transforms](../transforms/README.md) 에서 본 homogeneous transform 으로 joint 하나를 적어 봅시다. 평면에서는 이 transform 을 $3 \times 3$ 행렬로
+적습니다. $2 \times 2$ rotation matrix 오른쪽에 원점의 위치를 열로 붙이고 맨 아래에 $(0, 0, 1)$ 행을 둔 행렬이고, 점의 좌표도 끝에 1 을 붙여 씁니다.
+
+원점은 그대로 두고 $\theta$ 만큼 돌리는 transform 을 $R(\theta)$ 라 하고, 돌리지 않고 $x$ 축 방향으로 $L$ 만큼 옮기는 transform 을 $\mathrm{Tr}(L)$ 이라
+하겠습니다. 앞 frame 에서 다음 frame 으로 가려면 joint 자리까지 옮긴 뒤 joint angle 만큼 돌립니다.
 
 | 단계 | 하는 일 | transform |
 | --- | --- | --- |
-| base → frame 1 | joint 1 이 원점에 있어 옮기지 않고 $\theta_1$ 만큼 돈다 | $T_{01} = R(\theta_1)$ |
-| frame 1 → frame 2 | link 1 을 따라 $L_1$ 만큼 옮겨 팔꿈치에 간 뒤 $\theta_2$ 만큼 돈다 | $T_{12} = \mathrm{Tr}(L_1)\,R(\theta_2)$ |
-| frame 2 → 손끝 | link 2 를 따라 $L_2$ 만큼 옮긴다. 손끝에는 joint 가 없다 | $T_{2h} = \mathrm{Tr}(L_2)$ |
+| base → frame 1 | 이동 없이 $\theta_1$ 만큼 회전(joint 1 이 원점에 있음) | $T_{01} = R(\theta_1)$ |
+| frame 1 → frame 2 | link 1 을 따라 $L_1$ 만큼 이동해 팔꿈치에 간 뒤 $\theta_2$ 만큼 회전 | $T_{12} = \mathrm{Tr}(L_1)\,R(\theta_2)$ |
+| frame 2 → 손끝 | link 2 를 따라 $L_2$ 만큼 이동(손끝에는 joint 가 없음) | $T_{2h} = \mathrm{Tr}(L_2)$ |
 
 $T_{01}$ 은 frame 0 에서 본 frame 1 의 pose 이고, $h$ 는 손끝(hand) frame 입니다. 옮기는 $\mathrm{Tr}$ 은 link 길이로 고정되고, 돌리는 $R$ 은 joint
 angle 에 따라 바뀝니다. base 에서 본 손끝은 이 셋을 base 쪽부터 곱한 것입니다.
@@ -215,22 +217,25 @@ $$
 T_{0h} = T_{01}\,T_{12}\,T_{2h} = R(\theta_1)\ \mathrm{Tr}(L_1)\ R(\theta_2)\ \mathrm{Tr}(L_2)
 $$
 
-이 곱을 왼쪽부터 하나씩 적용하면 frame 이 팔을 따라 손끝까지 옮겨 갑니다. 오른쪽에 $R(\theta)$ 를 곱하면 원점은 그대로이고 축만 $\theta$ 만큼
-더 돌고, 오른쪽에 $\mathrm{Tr}(L)$ 을 곱하면 원점이 지금 frame 의 $x$ 축 방향으로 $L$ 만큼 갑니다.
+[Rigid Transforms](../transforms/README.md) 에서 본 대로 같은 곱을 두 가지로 읽을 수 있습니다. frame 을 따라 움직일 때는 왼쪽부터 읽어
+frame 이 base 에서 출발해 팔을 따라 손끝까지 움직이고, 점 하나에 곱할 때는 오른쪽 끝의 transform 부터 점에 적용합니다. 어느 쪽으로 읽어도 결과는 같습니다.
+
+오른쪽에 $R(\theta)$ 를 곱하면 원점은 그대로이고 축만 $\theta$ 만큼 더 돌고, 오른쪽에 $\mathrm{Tr}(L)$ 을 곱하면 원점이 지금 frame 의 $x$ 축 방향으로
+$L$ 만큼 갑니다.
 
 ![base frame 에서 시작해 R(30°), 1 만큼 이동, R(60°), 1 만큼 이동을 차례로 적용하면 frame 이 팔을 따라 움직여 손끝 (0.866, 1.5) 에 닿는다](figures/transform-chain.svg)
 
 위 그림은 $\theta_1 = 30°$, $\theta_2 = 60°$, $L_1 = L_2 = 1$ 일 때 이 네 단계를 보여 줍니다. ① $R(30°)$ 로 축이 $30°$ 를 가리키고, ② $\mathrm{Tr}(1)$ 로
 그 방향을 따라 1 만큼 가 팔꿈치 $(0.866, 0.5)$ 에 닿습니다. ③ $R(60°)$ 로 축이 $30° + 60° = 90°$ 를 가리키고, ④ $\mathrm{Tr}(1)$ 로 위쪽으로
 1 만큼 가 손끝 $(0.866, 1.5)$ 에 닿습니다. 마지막 frame 의 $x$ 축 방향 $90°$ 가 집게 방향 $\theta_1 + \theta_2$ 와 같으므로, transform 을 곱하면
-손끝의 위치와 방향이 한꺼번에 나옵니다. ③ 까지 곱한 값은 base 에서 본 link 2 의 pose 라서, 충돌 검사에 쓰는 link 하나하나의 pose 도
+손끝의 위치와 방향이 한꺼번에 나옵니다. ③ 까지 곱한 값은 base 에서 본 link 2 의 pose 라서, link 가 물체에 부딪히는지 검사할 때 쓰는 link 하나하나의 pose 도
 같은 곱에서 얻습니다.
 
 3 차원에서는 transform 이 $4 \times 4$ 행렬이 되고 joint 마다 축이 다르지만 곱하는 방법은 같아서, joint 가 하나 늘면 곱셈도 하나 늡니다.
 
 > **오해** joint 의 변환은 아무 순서로나 곱해도 됩니다.
 >
-> **사실** $R(30°)\,\mathrm{Tr}(1)$ 을 적용하면 원점이 $(0.866, 0.5)$ 에 닿고 $\mathrm{Tr}(1)\,R(30°)$ 를 적용하면 $(1, 0)$ 에 머뭅니다. joint 는 base 에서 손끝 쪽으로 link
+> **사실** $R(30°)\,\mathrm{Tr}(1)$ 을 적용하면 원점이 $(0.866, 0.5)$ 에 닿고 $\mathrm{Tr}(1)\,R(30°)$ 를 적용하면 $(1, 0)$ 에 닿습니다. joint 는 base 에서 손끝 쪽으로 link
 > 가 이어진 순서대로 곱해야 합니다.
 
 **확인 문제.** $\theta_1 = 0°$, $\theta_2 = 90°$, $L_1 = L_2 = 1$ 일 때 $R(\theta_1)\,\mathrm{Tr}(1)\,R(\theta_2)\,\mathrm{Tr}(1)$ 을 왼쪽부터
@@ -251,8 +256,8 @@ $$
 
 <details><summary><b>심화: 점에 오른쪽부터 곱하는 계산</b></summary>
 
-같은 곱을 손끝 frame 의 원점 $(0, 0, 1)$ 에 오른쪽 transform 부터 곱해도 같은 답이 나옵니다. 점 끝의 1 은 homogeneous 좌표에서 이동을
-더하게 하는 성분이고, 식에서 점에 가장 가까운 것이 오른쪽 끝이라 그쪽부터 곱합니다.
+같은 곱을 손끝 frame 의 원점에 오른쪽 transform 부터 곱해도 같은 답이 나옵니다. 점은 $3 \times 3$ 행렬에 곱할 수 있도록 $(0, 0, 1)$ 로 적는데,
+끝의 1 은 행렬의 이동 열이 계산에 반영되게 하는 성분입니다. 식에서 점에 가장 가까운 것이 오른쪽 끝이라 그쪽부터 곱합니다.
 
 | 차례 | 곱하는 transform | 계산 | 결과 |
 | --- | --- | --- | --- |
@@ -265,22 +270,29 @@ $$
 마지막 줄은 가로가 $1.299 - 0.433 = 0.866$ 이고 세로가 $0.75 + 0.75 = 1.5$ 입니다. 중간 결과의 뜻은 왼쪽부터 곱할 때와 다릅니다. 1 단계의 $(1, 0)$ 은
 손끝을 frame 2 에서 본 좌표이고, 3 단계의 $(1.5, 0.866)$ 은 frame 1 에서 본 좌표입니다.
 
-앞의 흔한 오해에 나온 두 곱은 $3 \times 3$ 행렬 곱으로 확인할 수 있습니다. $R(30°)\,\mathrm{Tr}(1)$ 의 위치 열에서 첫 성분은 $R(30°)$ 의 첫 행
-$(0.866, -0.5, 0)$ 과 $\mathrm{Tr}(1)$ 의 셋째 열 $(1, 0, 1)$ 을 짝지어 곱해 더한 $0.866$ 이고, 둘째 성분은 둘째 행 $(0.5, 0.866, 0)$ 과
-짝지은 $0.5$ 라서 원점이 $(0.866, 0.5)$ 에 갑니다. $\mathrm{Tr}(1)\,R(30°)$ 의 위치 열에서는 첫 성분이 $\mathrm{Tr}(1)$ 의 첫 행 $(1, 0, 1)$ 과
-$R(30°)$ 의 셋째 열 $(0, 0, 1)$ 을 짝지은 $1$ 이고, 둘째 성분이 둘째 행 $(0, 1, 0)$ 과 짝지은 $0$ 이라 원점이 $(1, 0)$ 에 머뭅니다.
+앞의 흔한 오해에 나온 두 곱은 $3 \times 3$ 행렬 곱에서 원점의 위치가 담기는 셋째 열로 확인할 수 있습니다. 각 성분은 앞 행렬의 한 행과 뒤 행렬의
+셋째 열을 짝지어 곱해 더합니다.
+
+| 곱 | 성분 | 앞 행렬의 행 | 뒤 행렬의 셋째 열 | 계산 | 값 |
+| --- | --- | --- | --- | --- | --- |
+| $R(30°)\,\mathrm{Tr}(1)$ | 첫째 | $(0.866, -0.5, 0)$ | $(1, 0, 1)$ | $0.866 \times 1 - 0.5 \times 0 + 0 \times 1$ | $0.866$ |
+| $R(30°)\,\mathrm{Tr}(1)$ | 둘째 | $(0.5, 0.866, 0)$ | $(1, 0, 1)$ | $0.5 \times 1 + 0.866 \times 0 + 0 \times 1$ | $0.5$ |
+| $\mathrm{Tr}(1)\,R(30°)$ | 첫째 | $(1, 0, 1)$ | $(0, 0, 1)$ | $1 \times 0 + 0 \times 0 + 1 \times 1$ | $1$ |
+| $\mathrm{Tr}(1)\,R(30°)$ | 둘째 | $(0, 1, 0)$ | $(0, 0, 1)$ | $0 \times 0 + 1 \times 0 + 0 \times 1$ | $0$ |
+
+그래서 $R(30°)\,\mathrm{Tr}(1)$ 은 원점을 $(0.866, 0.5)$ 에 두고 $\mathrm{Tr}(1)\,R(30°)$ 는 $(1, 0)$ 에 둡니다.
 
 </details>
 
 ## URDF
 
-로봇마다 link 길이, joint 의 자리, 도는 축이 다르므로 이 정보를 정해진 형식의 파일 하나에 적어 둡니다. ROS 와 MoveIt, Gazebo, Isaac Sim 이
+로봇마다 link 길이, joint 의 자리, 도는 축이 다르므로 이 정보를 정해진 형식의 파일 하나에 적어 둡니다. ROS 와 MoveIt(로봇 팔의 경로를 계획하는 ROS 2 software), Gazebo, Isaac Sim 이
 모두 읽는 형식이 URDF(Unified Robot Description Format)이고, `<joint>` 같은 태그로 항목을 적는 XML 파일입니다.
 
 ![관절 두 개짜리 평면 팔을 적은 URDF. joint 마다 parent, child, origin, axis 가 있고 각 joint 가 transform 하나가 된다](figures/urdf-arm.svg)
 
-위 그림은 2 관절 팔을 link 네 개와 joint 세 개로 적은 URDF 이고, joint 하나가 앞 절의 transform 하나가 됩니다. joint 하나에 적는 항목은
-아래와 같습니다.
+위 그림은 2 관절 팔을 link 네 개와 joint 세 개로 적은 URDF 입니다. joint1 과 joint2 는 앞 절의 transform 하나씩이 되고, 세 번째 `hand_joint` 는 link 2 끝에
+손끝 link 를 붙여 두는 fixed joint 입니다. joint 하나에 적는 항목은 아래와 같습니다.
 
 | 태그·속성 | 뜻 | 2 관절 팔의 joint2 |
 | --- | --- | --- |
@@ -292,29 +304,35 @@ $R(30°)$ 의 셋째 열 $(0, 0, 1)$ 을 짝지은 $1$ 이고, 둘째 성분이 
 | `<axis>` | joint frame 에서 본 회전축 방향 | `0 0 1` |
 | `<limit>` | joint 가 움직일 수 있는 범위와 속도·힘 한계 | (그림에서는 생략) |
 
-`rpy` 는 roll·pitch·yaw 의 머리글자로 $x$ 축, $y$ 축, $z$ 축을 중심으로 돌리는 세 각도입니다. URDF 의 joint 하나는 바뀌지 않는 `<origin>`
-부분과 `<axis>`·$q$ 로 움직이는 부분으로 나뉘어, 늘 아래 꼴로 계산합니다.
+`rpy` 는 roll·pitch·yaw 의 머리글자로 $x$ 축, $y$ 축, $z$ 축을 중심으로 돌리는 세 각도입니다. [Rigid Transforms](../transforms/README.md) 에서 본 대로
+$R_z(\text{yaw})\,R_y(\text{pitch})\,R_x(\text{roll})$ 이 되어, 점에 곱할 때 오른쪽 끝의 roll 이 가장 먼저 적용됩니다.
+
+URDF 의 joint 하나는 바뀌지 않는 `<origin>` 부분과 `<axis>` 를 중심으로 움직이는 부분으로 나뉘어, 아래 식으로 계산합니다.
 
 $$
 T_{\text{parent},\,\text{child}} = T^{\text{origin}}\ T^{\text{motion}}(q)
 $$
 
-$T^{\text{origin}}$ 은 `<origin>` 의 xyz 와 rpy 로 만든 고정 transform 이고, $T^{\text{motion}}(q)$ 는 `<axis>` 를 중심으로 $q$ 만큼 돌리는
-transform 입니다. joint 값을 $\theta$ 대신 $q$ 로 적으면 회전 각도와 이동 거리를 한 기호로 함께 가리킬 수 있습니다. joint2 에 넣으면 $T^{\text{origin}} = \mathrm{Tr}(1)$, $T^{\text{motion}} = R(\theta_2)$ 라서 앞의 $T_{12}$ 와 같습니다.
+$T^{\text{origin}}$ 은 `<origin>` 의 xyz 와 rpy 로 만든 고정 transform 이고, $T^{\text{motion}}(q)$ 는 `<axis>` 를 중심으로 $q$ 만큼 움직이는
+transform 입니다. $q$ 는 joint 의 값으로, 돌아가는 joint 에서는 회전 각도이고 미끄러지는 joint 에서는 이동 거리라서 한 기호로 함께 가리킵니다.
+joint2 에 넣으면 $T^{\text{origin}} = \mathrm{Tr}(1)$, $T^{\text{motion}} = R(\theta_2)$ 라서 앞의 $T_{12}$ 와 같습니다.
 
 ![joint 하나의 변환. parent link frame 에서 origin 만큼 옮긴 joint frame 을 axis 기준으로 q 만큼 돌리면 child link frame 이 된다](figures/joint-transform.svg)
 
 위 그림의 점선이 joint frame 이고, $q = 0$ 이면 joint frame 과 child link frame 이 겹칩니다.
 
+$q$ 의 단위는 joint 의 type 이 정합니다. 돌아가는 joint 는 radian(rad)이고 미끄러지는 joint 는 m 입니다. radian 은 반지름과 같은 길이의 호가 이루는
+각도를 1 로 세는 단위로, 반 바퀴 $180°$ 가 $\pi \approx 3.1416$ rad 이라 $90°$ 는 1.5708 rad 이고 $1°$ 는 0.01745 rad 입니다. URDF 는 각도를 모두
+radian 으로 적습니다.
+
 | type | 움직임 | $T^{\text{motion}}(q)$ | $q$ 의 단위 |
 | --- | --- | --- | --- |
-| revolute | `lower` ~ `upper` 사이에서 돈다 | 축 회전 | rad |
-| continuous | 한계 없이 돈다(바퀴) | 축 회전 | rad |
-| prismatic | 축 방향으로 미끄러진다(레일) | 축 방향 이동 | m |
-| fixed | 두 link 를 붙여 둔다 | 변화 없음 | 없음 |
+| revolute | `lower` ~ `upper` 범위 안의 회전 | 축 회전 | rad |
+| continuous | 한계 없는 회전(바퀴) | 축 회전 | rad |
+| prismatic | 축 방향의 직선 이동(레일) | 축 방향 이동 | m |
+| fixed | 두 link 의 고정 | 변화 없음 | 없음 |
 
-URDF 는 각도를 radian 으로 적습니다. 반 바퀴 $180°$ 가 $\pi \approx 3.1416$ rad 이라 $90°$ 는 1.5708 rad 이고 $1°$ 는 0.01745 rad 입니다. LeRobot 의
-`RobotKinematics.forward_kinematics` 는 SO-101 의 joint 값을 도 단위로 받아 `np.deg2rad` 로 radian 으로 바꾼 뒤 URDF 계산에 넘깁니다.
+SO-101 을 다루는 LeRobot 의 `RobotKinematics.forward_kinematics` 는 joint 값을 도 단위로 받아 `np.deg2rad` 로 radian 으로 바꾼 뒤 URDF 계산에 씁니다.
 
 > **오해** URDF 의 `upper="1.57"` 은 1.57° 라서 joint 가 거의 움직이지 못합니다.
 >
@@ -351,22 +369,15 @@ TheRobotStudio 가 공개한 저가형 로봇 팔 SO-101 의 URDF(`so101_new_cal
 자리만 나타내는 link 입니다. 이 파일은 joint 를 집게 쪽부터 거꾸로 적어 두었기 때문에, FK 를 계산할 때는 파일에 적힌 순서를 쓰지 않고
 parent·child 로 tree 를 세운 뒤 그 순서를 따라 곱합니다.
 
-모든 joint angle 이 0 인 자세에서 SO-101 은 위팔이 위로 서고 아래팔부터 앞쪽($+x$)으로 수평하게 뻗습니다. 이 URDF 의 origin 과 axis 로 FK 를
-직접 계산해 보면 link 원점의 위치는 아래와 같습니다(단위 m).
-
-| link | x | y | z |
-| --- | --- | --- | --- |
-| `shoulder_link` | 0.039 | 0.000 | 0.062 |
-| `upper_arm_link` | 0.069 | −0.018 | 0.117 |
-| `lower_arm_link` | 0.097 | −0.018 | 0.229 |
-| `wrist_link` | 0.232 | −0.018 | 0.234 |
-| `gripper_link` | 0.293 | 0.000 | 0.234 |
-| `gripper_frame_link` | 0.391 | 0.000 | 0.226 |
+모든 joint angle 이 0 인 자세에서 SO-101 은 위팔이 위로 서고 아래팔부터 앞쪽($+x$)으로 수평하게 뻗으며, 집게 끝점 `gripper_frame_link` 는
+base 에서 앞쪽 0.391 m, 위쪽 0.226 m 에 있습니다. 이 값은 URDF 의 origin 과 axis 로 FK 를 계산한 결과입니다.
 
 SO-101 의 joint 는 `<axis>` 가 모두 `0 0 1` 인데도 joint 마다 도는 방향이 다른데, `<origin>` 의 `rpy` 가 joint frame 자체를 돌려 놓았기
-때문입니다. `shoulder_pan` 의 origin 은 `rpy="3.14159 0 -3.14159"` 라서 joint frame 의 $z$ 축이 base 의 아래쪽($-z$)을 향합니다. 그래서
-`shoulder_pan` 을 $+90°$ 돌리면 위에서 내려다볼 때 팔이 시계 방향으로 돌고, 집게 끝점은 $(0.391, 0, 0.226)$ 에서 $(0.039, -0.353, 0.226)$
-으로 옮겨 갑니다. 회전축의 실제 방향은 `<axis>` 와 `rpy` 를 함께 봐야 알 수 있습니다.
+때문입니다. `shoulder_pan` 의 origin 은 `rpy="3.14159 0 -3.14159"` 입니다. roll 이 $x$ 축 중심 반 바퀴라서 $z$ 축이 뒤집혀 $-z$ 를 향하고,
+yaw 는 $z$ 축 둘레의 회전이라 이 방향을 바꾸지 않습니다.
+
+그래서 joint frame 의 $z$ 축이 base 의 아래쪽($-z$)을 향하고, `shoulder_pan` 을 $+90°$ 돌리면 위에서 내려다볼 때 팔이 시계 방향으로 돌아
+집게 끝점이 $(0.391, 0, 0.226)$ 에서 $(0.039, -0.353, 0.226)$ 으로 옮겨 갑니다. 회전축의 실제 방향은 `<axis>` 와 `rpy` 를 함께 봐야 알 수 있습니다.
 
 **확인 문제.** 손목에서 두 손가락이 갈라지는 로봇에서 왼쪽 손가락 끝의 pose 를 구할 때 오른쪽 손가락 joint 의 transform 도 곱해야 할까요?
 
@@ -379,26 +390,30 @@ SO-101 의 joint 는 `<axis>` 가 모두 `0 0 1` 인데도 joint 마다 도는 �
 
 ## robot_state_publisher 와 tf2
 
-ROS 2 로봇에서는 FK 를 두 프로그램이 나눠 맡습니다. `robot_state_publisher` 는 시작할 때 URDF 를 `robot_description` parameter 로 받아 tree 를
-세우고, `/joint_states` topic 으로 joint 이름과 각도가 들어올 때마다 joint 하나하나의 $T^{\text{origin}}\,T^{\text{motion}}(q)$ 를 계산해
-parent → child transform 으로 보냅니다. base 에서 손끝까지 곱하는 일은 transform 을 모아 두는 tf2 가 맡아서, 다른 프로그램이 물어볼 때
-계산합니다.
+ROS 2 로봇에서는 FK 를 두 프로그램이 나눠 맡습니다. node, topic, tf2 는 [ROS 2 Basics](../ros2-basics/README.md) 에서 본 것입니다.
+
+`robot_state_publisher` 는 시작할 때 URDF 를 `robot_description` parameter(실행할 때 넣어 주는 설정값)로 읽어 tree 를 세웁니다. 이후 `/joint_states` topic 으로 joint 이름과
+각도가 들어올 때마다 joint 하나하나의 $T^{\text{origin}}\,T^{\text{motion}}(q)$ 를 계산해 parent → child transform 으로 보냅니다.
+base 에서 손끝까지 곱하는 일은 transform 을 모아 두는 tf2 가 맡아서, 다른 프로그램이 물어볼 때 계산합니다.
 
 ![ROS 2 에서 FK 가 계산되는 흐름. joint driver 가 /joint_states 로 각도를 보내면 robot_state_publisher 가 URDF 로 joint 마다 transform 을 계산해, 움직이는 joint 6 개는 /tf 에 보내고 fixed joint 1 개는 /tf_static 에 보낸다. tf2 는 그 transform 을 곱해 base_link 에서 본 gripper_frame_link 의 pose 를 돌려준다](figures/rsp-pipeline.svg)
 
-`robot_state_publisher` 는 값이 바뀌지 않는 fixed joint 를 시작할 때 한 번 `/tf_static` 에 보내는데, 이 topic 은 마지막 메시지를 남겨
-두어서 나중에 구독한 node 도 그 값을 받습니다. 움직이는 joint 는 `/joint_states` 가 올 때마다 `/tf` 에 보내고, 1초에 보내는 최대 횟수는
-`publish_frequency` parameter 로 정하며 기본값은 20 Hz 입니다.
+`robot_state_publisher` 는 값이 바뀌지 않는 fixed joint 의 transform 을 시작할 때 한 번 `/tf_static` 에 보냅니다. 이 topic 은 마지막 메시지를
+남겨 두므로, 나중에 이 topic 을 받기 시작한 node 도 그 값을 읽을 수 있습니다. 움직이는 joint 는 `/joint_states` 가 올 때마다 `/tf` 에 보내고,
+초당 최대 전송 횟수는 `publish_frequency` parameter 로 정하며 기본값은 20 Hz(1 초에 20 번)입니다.
 
 tf2 buffer 는 받은 transform 을 frame 쌍마다 시각과 함께 보관하고, 기본으로 최근 10 초 동안의 값을 남겨 둡니다. RViz 나 직접 만든 node 가
-`lookupTransform("base_link", "gripper_frame_link")` 를 부르면 tf2 가 tree 에서 두 frame 을 잇는 길을 찾아 그 위의 transform 을 곱합니다.
-SO-101 이라면 revolute joint 5 개와 fixed joint 1 개의 transform 을 곱합니다. 시각을 함께 주면 그 시각 앞뒤의 값을 보간해 돌려주므로, 손목 카메라가 찍은
-사진의 시각으로 물으면 팔이 움직이는 중에도 사진을 찍던 순간의 집게 pose 를 얻습니다.
+`lookupTransform("base_link", "gripper_frame_link")` 를 호출하면 tf2 가 tree 에서 두 frame 을 잇는 길을 찾아 그 위의 transform 을 곱합니다.
+SO-101 이라면 revolute joint 5 개와 fixed joint 1 개의 transform 을 곱합니다.
 
-`/joint_states` 에 joint 하나가 빠지면 그 joint 의 transform 이 tf2 에 없어서 그 아래 link 를 묻는 lookup 이 모두 실패하는데, 실제 로봇 없이
-URDF 를 확인할 때 `joint_state_publisher` 로 각도를 대신 보내는 것도 이 때문입니다. MoveIt 과 LeRobot 은 tf2 를 거치지 않고 FK 를 직접
-계산합니다. MoveIt 은 URDF 로 만든 `RobotState` 의 `getGlobalLinkTransform` 을 쓰고, LeRobot 의 `RobotKinematics` 는 pinocchio 위에 만든
-placo 라이브러리로 `gripper_frame_link` 의 $4 \times 4$ pose 를 구합니다.
+시각을 함께 주면 tf2 가 그 시각 앞뒤의 값을 보간해 알려 주므로, 손목 카메라가 찍은 사진의 시각으로 물으면 팔이 움직이는 중에도 사진을 찍던
+순간의 집게 pose 를 얻을 수 있습니다.
+
+`/joint_states` 에 joint 하나가 빠지면 그 joint 의 transform 이 tf2 에 없어서 그 아래 link 를 묻는 lookup 이 모두 실패합니다.
+실제 로봇 없이 URDF 를 확인할 때는 `joint_state_publisher` 가 각도를 대신 보내 이 빈자리를 채웁니다. `robot_state_publisher` 는 각도로
+transform 을 계산하는 프로그램이고, `joint_state_publisher` 는 그 각도 값을 만들어 보내는 프로그램입니다.
+
+MoveIt 과 LeRobot 은 tf2 를 거치지 않고 자기 안에서 FK 를 직접 계산합니다. LeRobot 은 SO-101 의 `gripper_frame_link` 의 $4 \times 4$ pose 를 구합니다.
 
 **확인 문제.** SO-101 에서 `lookupTransform("base_link", "wrist_link")` 를 부르면 tf2 는 joint transform 을 몇 개 곱할까요? 그중 `/tf_static`
 에서 온 것은 몇 개일까요?
@@ -419,8 +434,15 @@ joint 하나를 숫자 4 개로 적는 방법을 내놓았습니다. joint 의 �
 
 ![DH parameter 네 개. joint i 의 축 z(i−1) 과 다음 축 z(i) 사이의 a(두 축에 모두 직각인 선의 길이), α(두 축이 비틀린 각도), d(축을 따라 비켜난 거리), θ(joint angle)](figures/dh-params.svg)
 
-위 그림에서 $a_i$ 는 두 joint 축 사이의 거리이고 $\alpha_i$(alpha)는 두 축이 서로 비틀린 각도입니다. $d_i$ 는 축을 따라 비켜난 거리이고,
-$\theta_i$ 는 joint angle 입니다. 앞의 셋은 로봇을 만들 때 정해지고 $\theta_i$ 만 움직입니다. Universal Robots 가 공개한 UR5e 의 DH parameter 는 아래와 같습니다.
+위 그림에서 $a_i$ 는 이웃한 두 joint 축 사이의 거리이고 $\alpha_i$(alpha)는 두 축이 서로 비틀린 각도입니다. $d_i$ 는 축을 따라 비켜난 거리이고,
+$\theta_i$ 는 joint angle 입니다. 앞의 셋은 로봇을 만들 때 정해지고 $\theta_i$ 만 움직입니다.
+
+joint 하나의 transform 은 $z$ 축으로 $\theta$ 만큼 돌고 $d$ 만큼 올라간 뒤 $x$ 축으로 $a$ 만큼 가서 $\alpha$ 만큼 기울이는 네 동작입니다.
+2 관절 평면 팔($L_1 = L_2 = 1$)은 두 축이 모두 종이를 뚫고 나오는 방향이라 서로 평행하므로 $\alpha = 0$ 이고, 모든 frame 이 종이 위에 있어 $d = 0$ 입니다.
+$a$ 는 link 길이입니다. 마지막 joint 뒤에는 다음 축이 없으므로 손끝에 frame 을 둡니다. 두 joint 모두 $(a, d, \alpha) = (1, 0, 0)$ 입니다.
+
+$d = 0$, $\alpha = 0$ 이면 네 동작 가운데 $R(\theta)$ 와 $\mathrm{Tr}(a)$ 만 남아 앞 절의 곱 $R(\theta_1)\,\mathrm{Tr}(1)\,R(\theta_2)\,\mathrm{Tr}(1)$ 과 같아집니다.
+Universal Robots 가 공개한 UR5e 의 DH parameter 는 아래와 같습니다.
 
 | joint | $a$ (m) | $d$ (m) | $\alpha$ (rad) |
 | --- | --- | --- | --- |
@@ -431,28 +453,32 @@ $\theta_i$ 는 joint angle 입니다. 앞의 셋은 로봇을 만들 때 정해�
 | 5 | 0 | 0.0997 | $-\pi/2$ |
 | 6 | 0 | 0.0996 | 0 |
 
-$d_1 = 0.1625$ m 는 base 에서 어깨 축까지의 높이이고, $a_2 = -0.425$ m 와 $a_3 = -0.3922$ m 는 위팔과 아래팔의 길이입니다. 모든 각도를 0 으로
-두고 이 표로 직접 계산하면 flange(공구를 다는 마지막 면)는 $(-0.817, -0.233, 0.063)$ m 에 옵니다. 이 점은 base 의 수직축에서 수평으로
-$\sqrt{0.817^2 + 0.233^2} \approx 0.850$ m 떨어져 있어 datasheet 의 reach 850 mm 와 맞습니다. UR 의 ROS 2 description package 는 같은 치수를
-`default_kinematics.yaml` 에 URDF 처럼 joint 마다 x·y·z·roll·pitch·yaw 로 다시 적어서, shoulder 에는 `z: 0.1625` 가 있고 forearm 에는
-`x: -0.425` 가 있습니다.
+$d_1 = 0.1625$ m 는 base 에서 어깨 축까지의 높이이고, $a_2 = -0.425$ m 와 $a_3 = -0.3922$ m 는 위팔과 아래팔의 길이입니다.
+$\alpha_1 = \pi/2$ 는 base 의 수직축과 어깨 축이 직각이라는 뜻입니다. $a$ 가 음수인 것은 $x$ 축의 방향을 규칙이 정하기 때문이고,
+UR5e 는 모든 각도가 0 일 때 팔이 $-x$ 쪽으로 뻗어서 두 길이가 음수로 적힙니다.
 
-DH 에는 UR 이 쓰는 원래 규약과 Franka 가 FR3 의 표에 쓰는 Craig 규약(modified DH)이 있고, 한 규약의 표를 다른 규약의 식에 넣으면 다른 팔이
-계산됩니다.
+모든 각도를 0 으로 두고 이 표로 계산하면 flange(공구를 다는 마지막 면)는 $(-0.817, -0.233, 0.063)$ m 에 옵니다. 이 점은 base 의 수직축에서 수평으로
+$\sqrt{0.817^2 + 0.233^2} \approx 0.850$ m 떨어져 있어 datasheet 의 reach 850 mm 와 맞습니다.
 
-DH 는 숫자가 적어 손으로 계산하기 편하고, UR 과 Franka 같은 제조사는 지금도 문서에 이 표를 싣습니다. 대신 frame 을 규칙이 정한 자리에만 놓을 수 있어서
-설계 도면의 좌표를 그대로 옮기기 어렵고, 두 축이 평행에 가까우면 두 축에 모두 직각인 선의 자리가 작은 오차에도 크게 바뀝니다. URDF 는
-숫자 2 개를 더 쓰는 대신 frame 을 원하는 자리에 놓을 수 있습니다.
+DH 에는 UR 이 쓰는 원래 규약과 Franka 가 FR3 의 표에 쓰는 Craig 규약(modified DH)이 있습니다. 원래 규약은 $z$ 축 쪽 동작($\theta$, $d$)을 먼저 하고
+Craig 규약은 $x$ 축 쪽 동작($\alpha$, $a$)을 먼저 하므로, 한 규약의 표를 다른 규약의 식에 넣으면 다른 팔이 계산됩니다.
 
-**확인 문제.** 이 강의의 2 관절 평면 팔($L_1 = L_2 = 1$)을 원래 DH 규약으로 적으면 두 joint 의 $(a, d, \alpha)$ 는 무엇일까요?
+DH 는 숫자가 적어 손으로 계산하기 편하고, UR 과 Franka 같은 제조사는 지금도 문서에 이 표를 싣습니다. 대신 frame 을 규칙이 정한 자리에만
+놓을 수 있어서 설계 도면의 좌표를 그대로 옮기기 어렵습니다.
+
+또 두 축이 평행하면 두 축에 모두 직각인 선이 축 방향의 어느 자리에서든 그어져 하나로 정해지지 않고, 평행에 가까우면 작은 오차에도 그 선의
+자리가 크게 바뀝니다. URDF 는 숫자 2 개를 더 쓰는 대신 frame 을 원하는 자리에 놓을 수 있습니다.
+
+**확인 문제.** link 길이가 $L_1 = 0.4$, $L_2 = 0.25$ 인 2 관절 평면 팔을 원래 DH 규약으로 적으면 두 joint 의 $(a, d, \alpha)$ 는 무엇일까요?
 
 <details><summary>답 보기</summary>
 
-1. 두 joint 축이 모두 종이를 뚫고 나오는 방향이라 서로 평행하므로 비틀림 $\alpha$ 는 0 입니다
-2. 모든 frame 을 종이 평면 위에 두면 축을 따라 비켜난 거리 $d$ 도 0 입니다
-3. 이웃한 축 사이의 거리 $a$ 는 link 길이라서, 두 joint 모두 $(a, d, \alpha) = (1, 0, 0)$ 입니다
+1. 두 joint 축이 모두 종이를 뚫고 나오는 방향이라 서로 평행하므로 비틀린 각도 $\alpha$ 는 0 입니다
+2. 모든 frame 이 종이 위에 있어 축을 따라 비켜난 거리 $d$ 도 0 입니다
+3. $a$ 는 이웃한 축 사이의 거리인 link 길이라서, joint 1 은 0.4 이고 joint 2 는 손끝까지의 0.25 입니다
 
-이 값을 원래 규약 식에 넣으면 joint 하나가 $R(\theta_i)\,\mathrm{Tr}(1)$ 이 되어 앞 절의 곱 $R(\theta_1)\,\mathrm{Tr}(1)\,R(\theta_2)\,\mathrm{Tr}(1)$ 과 같습니다.
+그래서 $(a, d, \alpha)$ 는 joint 1 이 $(0.4, 0, 0)$ 이고 joint 2 가 $(0.25, 0, 0)$ 입니다. 이 값이면 joint 하나가 $R(\theta_i)\,\mathrm{Tr}(a_i)$ 가 되어
+$R(\theta_1)\,\mathrm{Tr}(0.4)\,R(\theta_2)\,\mathrm{Tr}(0.25)$ 와 같습니다.
 
 </details>
 
@@ -465,19 +491,22 @@ $$
 T_{i-1,\,i} = R_z(\theta_i)\ \mathrm{Tr}_z(d_i)\ \mathrm{Tr}_x(a_i)\ R_x(\alpha_i)
 $$
 
-$R_z$ 는 $z$ 축을 중심으로 돌리는 transform 이고, $\mathrm{Tr}_z$ 는 $z$ 축을 따라 옮기는 transform 입니다. Craig 규약은 $x$ 축 쪽 두 동작을 먼저 합니다.
+$R_z$·$R_x$ 는 $z$ 축·$x$ 축을 중심으로 돌리는 transform 이고, $\mathrm{Tr}_z$·$\mathrm{Tr}_x$ 는 그 축을 따라 옮기는 transform 입니다.
+Craig 규약은 $x$ 축 쪽 두 동작을 먼저 합니다.
 
 $$
 T_{i-1,\,i} = R_x(\alpha_{i-1})\ \mathrm{Tr}_x(a_{i-1})\ R_z(\theta_i)\ \mathrm{Tr}_z(d_i)
 $$
 
-Craig 규약에서는 $a$ 와 $\alpha$ 의 아래첨자가 하나 앞이라, 같은 팔이라도 표의 줄이 한 칸씩 밀려 보입니다. Franka 표의 joint 4 줄에 있는
-$a = 0.0825$ 는 joint 3 축과 joint 4 축 사이의 거리입니다. datasheet 의 DH 표를 쓸 때는 어느 규약인지부터 확인합니다.
+Craig 규약 표는 한 줄에 $a_{i-1}$, $\alpha_{i-1}$ 을 $d_i$, $\theta_i$ 와 함께 적어서, 같은 팔이라도 표의 줄이 한 칸씩 밀려 보입니다.
+Franka 표의 joint 4 줄에 있는 $a = 0.0825$ 는 식의 $a_3$ 이고, joint 3 축과 joint 4 축 사이의 거리입니다.
+datasheet 의 DH 표를 쓸 때는 어느 규약인지부터 확인합니다.
 
-FR3 의 표는 $d_1 = 0.333$, $d_3 = 0.316$, $a_4 = 0.0825$, $a_5 = -0.0825$, $d_5 = 0.384$, $a_7 = 0.088$ m 이고 flange 까지 $d = 0.107$ m
-가 더 붙으며, $\alpha$ 는 joint 1 이 0 이고 나머지가 $\pm\pi/2$ 입니다. Craig 규약으로 직접 계산하면 모든 각도가 0 일 때는 팔이 위로 곧게
-서고 flange 가 $(0.088, 0, 0.926)$ m 에 옵니다. libfranka 예제가 시작 자세로 쓰는 $(0, -\pi/4, 0, -3\pi/4, 0, \pi/2, \pi/4)$ 에서는
-flange 가 $(0.307, 0, 0.590)$ m 에 오고, flange 의 $z$ 축이 아래를 향합니다.
+FR3 표의 $d$ 는 joint 1 줄이 0.333, joint 3 줄이 0.316, joint 5 줄이 0.384 m 이고, flange 줄이 0.107 m 입니다. $a$ 는 joint 4 줄이 0.0825,
+joint 5 줄이 −0.0825, joint 7 줄이 0.088 m 이고, $\alpha$ 는 joint 1 줄이 0 이며 나머지가 $\pm\pi/2$ 입니다.
+이 표를 Craig 규약 식에 넣어 계산하면 모든 각도가 0 일 때 팔이 위로 곧게 서고 flange 가 $(0.088, 0, 0.926)$ m 에 옵니다.
+libfranka 예제가 시작 자세로 쓰는 $(0, -\pi/4, 0, -3\pi/4, 0, \pi/2, \pi/4)$ 에서는 flange 가 $(0.307, 0, 0.590)$ m 에 오고,
+flange 의 $z$ 축이 아래를 향합니다.
 
 </details>
 
@@ -490,9 +519,12 @@ joint 부터 그 축을 중심으로 joint angle 만큼 차례로 돌립니다.
 2 관절 팔의 zero configuration 은 오른쪽으로 쭉 뻗은 자세입니다. 이 자세에서 joint 1 축은 $(0, 0)$ 을 지나고 joint 2 축은 $(1, 0)$ 을 지나며,
 손끝은 $(2, 0)$ 에 있습니다.
 $\theta_1 = 30°$, $\theta_2 = 60°$ 이면 손끝 $(2, 0)$ 을 먼저 $(1, 0)$ 중심으로 $60°$ 돌리고, 그 결과를 $(0, 0)$ 중심으로 $30°$ 돌려
-$(0.866, 1.5)$ 를 얻습니다. joint 2 를 돌릴 때는 joint 1 이 아직 움직이지 않았으므로 joint 2 의 축이 적어 둔 $(1, 0)$ 그대로이고, 손끝 쪽부터
-돌리는 덕에 축을 한 번만 적으면 됩니다. Modern Robotics 교과서는 FK 를 이 방법으로 설명하면서, link 마다 frame 을 정할 필요 없이 base
-frame 과 손끝 frame 만 있으면 되는 것을 장점으로 꼽습니다.
+$(0.866, 1.5)$ 를 얻습니다.
+
+손끝 쪽 joint 부터 돌리는 이유는 다음과 같습니다. joint 2 를 돌릴 때는 joint 1 이 아직 $0°$ 라서 joint 2 의 축이 적어 둔 $(1, 0)$ 에 그대로 있고,
+그다음 joint 1 을 돌리면 joint 2 로 꺾인 팔 전체가 $(0, 0)$ 둘레를 함께 돕니다. 그래서 축마다 zero configuration 의 자리 하나만 적으면 됩니다.
+
+Modern Robotics 교과서는 FK 를 이 방법으로 설명하면서, link 마다 frame 을 정할 필요 없이 base frame 과 손끝 frame 만 있으면 되는 것을 장점으로 꼽습니다.
 
 **확인 문제.** PoE 로 2 관절 팔에서 $\theta_1 = 90°$, $\theta_2 = 0°$ 일 때 손끝을 구해 봅시다.
 
@@ -508,8 +540,8 @@ frame 과 손끝 frame 만 있으면 되는 것을 장점으로 꼽습니다.
 
 <details><summary><b>심화: PoE 식</b></summary>
 
-zero configuration 에서 손끝의 pose 를 $M$ 이라 하고, joint $i$ 의 회전축을 base frame 에서 적은 것을 screw axis $\mathcal S_i$ 라고 하면
-FK 는 아래와 같습니다.
+zero configuration 에서 손끝의 pose 를 $M$ 이라 하고, joint $i$ 의 회전축의 자리와 방향을 base frame 에서 적은 것을 $\mathcal S_i$ 라고 하면
+FK 는 아래와 같습니다. Modern Robotics 는 이 $\mathcal S_i$ 를 screw axis 라고 부릅니다.
 
 $$
 T_{0h}(\theta) = e^{[\mathcal S_1]\theta_1}\ e^{[\mathcal S_2]\theta_2} \cdots e^{[\mathcal S_n]\theta_n}\ M
@@ -520,12 +552,13 @@ $$
 | 차례 | 하는 일 | 손끝 위치 |
 | --- | --- | --- |
 | 시작 | zero configuration 의 손끝 | $(2, 0)$ |
-| 1 | $(1, 0)$ 을 중심으로 $60°$ 돌린다 | $(1 + \cos 60°,\ \sin 60°) = (1.5, 0.866)$ |
-| 2 | $(0, 0)$ 을 중심으로 $30°$ 돌린다 | $(1.5 \times 0.866 - 0.866 \times 0.5,\ 1.5 \times 0.5 + 0.866 \times 0.866) = (0.866, 1.5)$ |
+| 1 | $(1, 0)$ 중심으로 $60°$ 회전 | $(1 + \cos 60°,\ \sin 60°) = (1.5, 0.866)$ |
+| 2 | $(0, 0)$ 중심으로 $30°$ 회전 | $(1.5 \times 0.866 - 0.866 \times 0.5,\ 1.5 \times 0.5 + 0.866 \times 0.866) = (0.866, 1.5)$ |
 
-$e^{[\mathcal S_i]\theta_i}$ 는 축 $\mathcal S_i$ 를 중심으로 $\theta_i$ 만큼 돌리는(prismatic joint 라면 축을 따라 옮기는) transform 이고,
-exponential 이라는 이름은 이 transform 을 matrix exponential 로 적는 데서 왔습니다. 위 표처럼 오른쪽 끝 $M$ 에 가까운 손끝 쪽 joint 부터
-적용합니다. 2 관절 팔에서 $M$ 은 위치 $(2, 0)$ 에 방향 $0°$ 이고, $\mathcal S_1$ 은 $(0, 0)$ 을 지나는 $z$ 축이며 $\mathcal S_2$ 는
+$e^{[\mathcal S_i]\theta_i}$ 는 축 $\mathcal S_i$ 를 중심으로 $\theta_i$ 만큼 돌리는(prismatic joint 라면 축을 따라 옮기는) transform 을 적는 기호이고,
+계산하는 방법은 Modern Robotics 4장에 있습니다. 위 표처럼 오른쪽 끝 $M$ 에 가까운 손끝 쪽 joint 부터 적용합니다.
+
+2 관절 팔에서 $M$ 은 위치 $(2, 0)$ 에 방향 $0°$ 이고, $\mathcal S_1$ 은 $(0, 0)$ 을 지나는 $z$ 축이며 $\mathcal S_2$ 는
 $(1, 0)$ 을 지나는 $z$ 축입니다.
 
 </details>
@@ -536,17 +569,17 @@ FK 계산이 정확해도 실제 손끝은 계산한 자리에서 조금 어긋�
 계산하지만, 실물은 그 숫자와 조금씩 다릅니다.
 
 - encoder 의 0 점이 실제 joint 의 0 점과 다르면 joint angle 이 늘 그만큼 틀리고, 이 기준을 실물에 맞추는 작업이 calibration 입니다
-- link 길이와 joint 자리가 제작 공차만큼 URDF 값과 다릅니다
+- link 길이와 joint 자리가 제작할 때 생기는 허용 오차(공차)만큼 URDF 값과 다릅니다
 - 기어의 틈(backlash) 때문에 motor 가 멈춰도 link 가 틈만큼 흔들립니다
 - 무거운 물건을 들면 link 와 기어가 조금 휘지만 FK 는 휘지 않는다고 가정합니다
 
-joint 하나의 작은 각도 오차는 손끝에서 커집니다. 반지름 $r$ 인 원에서 $\theta$ rad 만큼 돈 호의 길이가 $r \times \theta$ 이므로, joint 에서
-손끝까지 거리가 $r$ 이면 $\Delta\theta$ rad 의 오차가 손끝을 약 $r\,\Delta\theta$ 만큼 옮깁니다.
+반지름 $r$ 인 원에서 $\theta$ rad 만큼 돈 호의 길이는 $r \times \theta$ 입니다. radian 이 반지름과 같은 길이의 호를 1 로 세는 단위라서 그렇습니다.
+그래서 joint 에서 손끝까지 거리가 $r$ 이고 joint angle 이 $\varepsilon$ rad 틀리면, 손끝은 약 $r \times \varepsilon$ 만큼 옮겨 갑니다.
 
 ![길이 2 인 팔에서 base joint 각도가 5° 어긋나면 손끝은 약 2 × 0.0873 ≈ 0.175 만큼 어긋난다](figures/angle-error.svg)
 
 위 그림은 길이 2 로 편 팔의 joint 1 이 $20°$ 대신 $25°$ 로 돈 경우입니다. $5° = 5 \times 0.01745 \approx 0.0873$ rad 이라 손끝은 약
-$2 \times 0.0873 \approx 0.175$ 만큼 어긋납니다. SO-101 의 URDF 로 직접 계산해 보면, 모든 joint angle 이 0 인 자세에서 joint 하나만 $1°$
+$2 \times 0.0873 \approx 0.175$ 만큼 어긋납니다. SO-101 의 URDF 로 계산하면, 모든 joint angle 이 0 인 자세에서 joint 하나만 $1°$
 틀리게 넣었을 때 집게 끝점은 아래 표만큼 옮겨 갑니다.
 
 | joint | 집게 끝점의 이동 |
@@ -562,10 +595,11 @@ $2 \times 0.0873 \approx 0.175$ 만큼 어긋납니다. SO-101 의 URDF 로 직�
 움직입니다. 같은 계산을 UR5e 의 DH 표로 하면, 모든 각도가 0 인 자세에서 base joint 가 $1°$ 틀릴 때 flange 는 $0.850 \times 0.01745 \approx 0.0148$ m,
 약 15 mm 어긋납니다.
 
-repeatability 는 같은 joint angle 로 다시 보냈을 때 같은 자리에 돌아오는 정도이고, accuracy 는 계산한 자리와 실제 자리가 얼마나 맞는지입니다.
-UR5e datasheet 는 pose repeatability 를 ISO 9283 기준 ±0.03 mm 로 적지만, accuracy 는 URDF 의 숫자가 실물과 얼마나 맞는지에 달려 있습니다.
-그래서 UR 의 ROS 2 driver 문서는 공장에서 로봇마다 잰 kinematics
-calibration 을 `ur_calibration` 으로 꺼내 URDF 에 반영하라고 권하면서, 반영하지 않으면 손끝 위치가 cm 단위로 어긋날 수 있다고 적습니다.
+repeatability 는 같은 joint angle 을 다시 주었을 때 같은 자리로 돌아오는 정도이고, accuracy 는 계산한 자리와 실제 자리가 맞는 정도입니다.
+UR5e datasheet 의 pose repeatability 는 ±0.03 mm 로 아주 작지만, accuracy 는 URDF 의 숫자가 실물과 얼마나 맞는지에 달려 있습니다.
+
+그래서 UR 의 ROS 2 driver 문서는 공장에서 로봇마다 잰 kinematics calibration 값을 URDF 에 반영하라고 권하면서, 반영하지 않으면 손끝 위치가
+cm 단위로 어긋날 수 있다고 적습니다.
 
 **확인 문제.** 손끝이 base joint 축에서 0.5 m 떨어진 팔에서 base joint 각도가 $2°$ 틀리면 손끝은 대략 몇 mm 어긋날까요?
 
@@ -606,7 +640,7 @@ ROS 2 에서 `robot_state_publisher` 와 tf2 는 FK 를 어떻게 나눠 맡을�
 <details><summary>답 보기</summary>
 
 `robot_state_publisher` 는 URDF 로 tree 를 세워 두고, `/joint_states` 로 각도가 올 때마다 joint 하나하나의 transform 을 계산해 `/tf` 에 보냅니다(fixed
-joint 는 한 번 `/tf_static` 에 보냅니다). base 에서 손끝까지 곱하는 일은 tf2 가 맡아서, `lookupTransform` 으로 물으면 tree 의 길 위의 transform 을 곱해 돌려줍니다.
+joint 는 한 번 `/tf_static` 에 보냅니다). base 에서 손끝까지 곱하는 일은 tf2 가 맡아서, `lookupTransform` 으로 물으면 tree 의 길 위의 transform 을 곱해 알려 줍니다.
 
 </details>
 
@@ -635,11 +669,11 @@ link 치수의 제작 공차, 기어의 틈, 휘어짐 때문입니다. 각도 �
 - [ros/robot_state_publisher README](https://github.com/ros/robot_state_publisher) — `/tf` 와 `/tf_static` 의 구분, `publish_frequency` 같은
   parameter 의 기본값
 - MoveIt 2, [Robot Model and Robot State](https://moveit.picknik.ai/main/doc/examples/robot_model_and_robot_state/robot_model_and_robot_state_tutorial.html)
-  — `RobotState` 로 FK 계산
+  — MoveIt 안에서 FK 를 계산하는 방법
 - [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100/tree/main/Simulation/SO101) — SO-101 의 URDF 원본
 - Universal Robots, [DH parameters for calculations of kinematics and dynamics](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/)
   — UR 모델별 DH 표
 - Franka Robotics, [Robot specifications](https://frankarobotics.github.io/docs/robot_specifications.html) — FR3 의 Craig 규약 DH 표
 - [ur_calibration README](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/main/ur_calibration) — 공장 calibration 을 URDF 에 반영하는 방법
-- Lynch & Park, [Modern Robotics](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) 4장 — product of exponentials 로 적는 FK.
-  손으로 따라 하는 예는 강의 영상 [Chapter 4: Forward Kinematics Example](https://www.youtube.com/watch?v=cKHsil0V6Qk) 에 있습니다
+- Lynch & Park, [Modern Robotics](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) 4장 — product of exponentials 로 적는 FK 와,
+  손으로 따라 하는 예인 강의 영상 [Chapter 4: Forward Kinematics Example](https://www.youtube.com/watch?v=cKHsil0V6Qk)

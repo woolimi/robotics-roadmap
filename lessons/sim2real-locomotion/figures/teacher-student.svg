@@ -31,7 +31,7 @@
   <rect x="456" y="296" width="244" height="92" rx="8" fill="#111a2e" stroke="#a99ad6" stroke-width="1.8"/>
   <text x="470" y="320" fill="#e2e8f0" font-size="13" text-anchor="start">loss = (aᵀ − aˢ)² + (lᵀ − lˢ)²</text>
   <text x="470" y="342" fill="#94a3b8" font-size="12" text-anchor="start">student 가 움직인 상태마다</text>
-  <text x="470" y="360" fill="#94a3b8" font-size="12" text-anchor="start">teacher 가 정답 aᵀ, lᵀ 를 낸다</text>
+  <text x="470" y="360" fill="#94a3b8" font-size="12" text-anchor="start">teacher 가 정답 aᵀ, lᵀ 를 알려 준다</text>
   <text x="470" y="378" fill="#7fc4a2" font-size="12" text-anchor="start">실제 로봇에는 student 만 올린다</text>
   <path d="M347,188 L347,232 L578,232 L578,292" fill="none" stroke="#a99ad6" stroke-width="1.6" marker-end="url(#arrow-violet)"/>
   <text x="586" y="250" fill="#a99ad6" font-size="12" text-anchor="start">정답 제공</text>

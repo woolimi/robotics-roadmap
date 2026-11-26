@@ -68,7 +68,7 @@ const R1 = { top: 80, bottom: 240, mid: 160 }
 const BAND1 = 30
 const slide1 = (p: number) => (p < 0.35 ? (BAND1 / 0.35) * p : BAND1 + 175 * (p - 0.35) * (p - 0.35))
 const at1 = (p: number) => ({ x: 90 + 620 * p, y: R1.mid + slide1(p) })
-const SLIDE_BEATS = 5
+const SLIDE_BEATS = 6
 
 function Slide({ f }: { f: number }) {
   const p = interpolate(f, [0, 2 * BEAT, 3 * BEAT, 4 * BEAT, 5 * BEAT], [0, 0, 0.35, 0.6, 1], clampOpt)
@@ -104,7 +104,8 @@ function Slide({ f }: { f: number }) {
           { from: 1 * BEAT, text: '전문가는 늘 차선 가운데 근처만 달렸습니다' },
           { from: 2 * BEAT, text: '배운 차에게 운전을 맡기면 조금씩 옆으로 밀려납니다' },
           { from: 3 * BEAT, text: '전문가가 한 번도 가 본 적 없는 곳으로 들어섭니다' },
-          { from: 4 * BEAT, text: '거기서는 어떻게 꺾을지 배운 적이 없어 더 크게 틀리고, 결국 차선 밖으로 나갑니다' },
+          { from: 4 * BEAT, text: '거기서는 어떻게 꺾을지 배운 적이 없어 더 크게 틀립니다' },
+          { from: 5 * BEAT, text: '결국 차선 밖으로 나갑니다' },
         ]}
       />
     </>
@@ -172,7 +173,7 @@ function Gap({ f }: { f: number }) {
           { from: 0 * BEAT, text: '전문가의 운전을 열 배로 더 모으면 어떨까요?' },
           { from: 1 * BEAT, text: '전문가는 어차피 가운데 근처만 달리니, 기록도 그곳에만 쌓입니다' },
           { from: 2 * BEAT, text: '가장자리 쪽에는 아무리 모아도 기록이 하나도 없습니다' },
-          { from: 3 * BEAT, text: '정답이 필요한 곳은 배운 차가 밀려나 들어가는 바로 그곳입니다' },
+          { from: 3 * BEAT, text: '정답이 필요한 곳은 배운 차가 밀려난 그 자리입니다' },
           { from: 4 * BEAT, text: '그러니 배운 차가 직접 달리고, 간 곳마다 전문가에게 물으면 됩니다' },
         ]}
       />
@@ -307,10 +308,10 @@ function Wider({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '처음 배운 차는 가운데 근처만 알아서 금방 밀려나 버립니다' },
-          { from: 1 * BEAT, text: '한 바퀴를 돌아 밀려난 곳의 정답까지 모으면 기록이 넓어집니다' },
+          { from: 0 * BEAT, text: '가운데 근처밖에 모르는 처음 배운 차는 금방 밀려납니다' },
+          { from: 1 * BEAT, text: '한 바퀴 달려 밀려난 곳의 정답까지 모으면 기록이 넓어집니다' },
           { from: 2 * BEAT, text: '다시 배운 차는 훨씬 멀리까지 버팁니다' },
-          { from: 3 * BEAT, text: '한 바퀴를 더 돌면 기록이 차선 가장자리까지 퍼집니다' },
+          { from: 3 * BEAT, text: '한 바퀴를 더 달리면 기록이 차선 가장자리까지 퍼집니다' },
           { from: 4 * BEAT, text: '이제 차는 차선 안에서 끝까지 달립니다' },
           { from: 5 * BEAT, text: '차가 실제로 가는 곳이 모두 기록 안에 들어 있기 때문입니다' },
         ]}
@@ -387,7 +388,8 @@ function Share({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '처음의 차는 서툴러서, 혼자 두면 금방 위험한 곳으로 갑니다' },
-          { from: 1 * BEAT, text: '그래서 가끔은 전문가가 운전대를 잡게 합니다. 그동안은 차가 밀려나지 않습니다' },
+          { from: 1 * BEAT, text: '그래서 가끔은 전문가가 운전대를 잡습니다' },
+          { from: 1 * BEAT + 60, text: '그동안은 차가 밀려나지 않습니다' },
           { from: 2 * BEAT, text: '누가 잡을지는 걸음마다 동전을 던져 정합니다' },
           { from: 3 * BEAT, text: '누가 운전했든 기록하는 정답은 늘 전문가의 것입니다' },
         ]}
@@ -422,7 +424,7 @@ function Arm({ x, y, a1, a2, color }: { x: number; y: number; a1: number; a2: nu
   )
 }
 
-const HUMAN_BEATS = 6
+const HUMAN_BEATS = 7
 
 function Human({ f }: { f: number }) {
   const duo = fade(f, 10, 34) * (1 - beat(f, 1, 20))
@@ -508,7 +510,8 @@ function Human({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그래서 사람은 지켜보다가 위험할 때만 운전대를 넘겨받습니다' },
           { from: 3 * BEAT, text: '넘겨받은 구간의 조작만 정답으로 기록합니다' },
           { from: 4 * BEAT, text: '로봇 팔도 같습니다. 사람이 조종용 팔로 넘겨받아 바로잡습니다' },
-          { from: 5 * BEAT, text: '로봇이 간 곳의 정답을 모아 다시 가르치는 이 반복을 DAgger 라고 부릅니다' },
+          { from: 5 * BEAT, text: '로봇이 간 곳의 정답을 모아 다시 가르칩니다' },
+          { from: 6 * BEAT, text: '이 반복을 DAgger 라고 부릅니다' },
         ]}
       />
     </>
@@ -520,7 +523,7 @@ const CHAPTERS = [
   { title: '시연의 빈자리', beats: GAP_BEATS, Scene: Gap },
   { title: '정답 모으기 한 바퀴', beats: LOOP_BEATS, Scene: Loop },
   { title: '넓어지는 기록', beats: WIDER_BEATS, Scene: Wider },
-  { title: '운전대 나눠 잡기', beats: SHARE_BEATS, Scene: Share },
+  { title: '운전 주체의 분담', beats: SHARE_BEATS, Scene: Share },
   { title: '사람 전문가', beats: HUMAN_BEATS, Scene: Human },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

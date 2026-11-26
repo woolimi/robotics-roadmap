@@ -129,7 +129,7 @@ function Scarce({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '휴머노이드에게 컵을 그릇에 옮기는 일을 가르치고 싶습니다' },
           { from: 1 * BEAT, text: '가르치려면 사람이 로봇을 직접 조종한 기록이 필요합니다' },
-          { from: 2 * BEAT, text: '손가락, 두 팔, 허리, 목까지 움직여야 해서 한 건 모으기가 무척 힘듭니다' },
+          { from: 2 * BEAT, text: '손가락, 두 팔, 허리, 목까지 움직여야 해서 기록 하나 모으기가 무척 힘듭니다' },
           { from: 3 * BEAT, text: '그래서 모은 기록은 필요한 양에 한참 모자랍니다' },
           { from: 4 * BEAT, text: '다른 로봇의 공개 기록은 몸이 달라서 그냥 합칠 수 없습니다' },
           { from: 5 * BEAT, text: '로봇 기록 말고 쓸 수 있는 데이터는 없을까요?' },
@@ -196,8 +196,9 @@ function Pyramid({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '바닥에는 사람이 찍은 영상과 인터넷의 사진, 글이 있습니다. 많지만 관절 값이 없습니다' },
-          { from: 1 * BEAT, text: '가운데에는 컴퓨터 안에서 만든 로봇 기록과 영상 생성 모델이 만든 로봇 영상이 있습니다' },
+          { from: 0 * BEAT, text: '바닥에는 사람이 찍은 영상과 인터넷의 사진, 글이 있습니다' },
+          { from: 0 * BEAT + 60, text: '많지만 관절 값이 없습니다' },
+          { from: 1 * BEAT, text: '가운데에는 컴퓨터 안에서 만든 로봇 기록과 로봇 영상이 있습니다' },
           { from: 2 * BEAT, text: '사람이 조종하지 않아도 컴퓨터 시간만 들이면 얼마든지 늘어납니다' },
           { from: 3 * BEAT, text: '꼭대기에는 진짜 로봇을 조종한 기록이 있습니다. 적지만 진짜입니다' },
           { from: 4 * BEAT, text: '이렇게 층층이 쌓은 데이터를 한 모델이 함께 배웁니다' },
@@ -292,8 +293,8 @@ function Guess({ f }: { f: number }) {
           { from: 1 * BEAT, text: '배우려면 한 장면에서 다음 장면으로 가는 동작이 정답으로 필요합니다' },
           { from: 2 * BEAT, text: '첫 방법은 두 장면을 비교해 움직임을 짧은 암호로 요약하는 것입니다' },
           { from: 3 * BEAT, text: '사람 영상이든 로봇 영상이든 같은 움직임이면 비슷한 암호가 나옵니다' },
-          { from: 4 * BEAT, text: '둘째 방법은 진짜 기록으로 익힌 모델이 두 장면 사이의 동작을 짐작하는 것입니다' },
-          { from: 5 * BEAT, text: '이렇게 붙인 동작이 영상의 정답이 되어, 영상도 학습에 쓰입니다' },
+          { from: 4 * BEAT, text: '둘째 방법은 진짜 기록으로 익힌 모델이 두 장면 사이의 동작을 짐작합니다' },
+          { from: 5 * BEAT, text: '이렇게 붙인 동작이 영상의 정답이 되어 영상도 학습에 쓸 수 있습니다' },
         ]}
       />
     </>
@@ -416,8 +417,8 @@ function TwoParts({ f }: { f: number }) {
           { from: 0 * BEAT, text: '이 모델은 눈과 말을 맡는 부분과 손을 맡는 부분으로 나뉩니다' },
           { from: 1 * BEAT, text: '앞부분은 사진과 "컵을 그릇에 옮겨" 를 읽고 무엇을 할지 천천히 이해합니다' },
           { from: 2 * BEAT, text: '뒷부분은 그 이해를 바탕으로 팔과 손의 움직임을 빠르게 만듭니다' },
-          { from: 3 * BEAT, text: '이해한 내용 가운데 지금 필요한 것만 골라 많이 가져옵니다' },
-          { from: 4 * BEAT, text: '앞부분은 뒷부분이 만든 움직임을 들여다보지 않습니다' },
+          { from: 3 * BEAT, text: '이해한 내용 가운데 지금 필요한 것만 골라 가져옵니다' },
+          { from: 4 * BEAT, text: '앞부분은 뒷부분의 출력을 입력으로 받지 않습니다' },
           { from: 5 * BEAT, text: '로봇마다 관절 수가 달라서 움직임을 적은 숫자의 길이도 다릅니다' },
           { from: 6 * BEAT, text: '그래서 로봇마다 입구와 출구를 따로 두고, 가운데는 모두 함께 씁니다' },
         ]}
@@ -435,7 +436,7 @@ const NOISE = [
   [10, -38], [-14, 30], [8, 44], [-6, -30], [16, 20], [-10, -44], [12, 36], [-16, -24],
   [6, 40], [-12, -36], [14, 28], [-8, -42], [10, 34], [-14, -20], [8, 44], [-6, -32],
 ]
-const FINISH_BEATS = 6
+const FINISH_BEATS = 7
 
 function Finish({ f }: { f: number }) {
   const p = fade(f, BEAT + 10, 3 * BEAT - 10)
@@ -541,10 +542,12 @@ function Finish({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '움직임은 흐릿한 잡음에서 시작합니다' },
           { from: 1 * BEAT, text: '그 잡음을 네 번에 나눠 조금씩 걷어 냅니다' },
-          { from: 2 * BEAT, text: '걷어 낼수록 움직임이 또렷해집니다. 이 방식을 flow matching 이라고 부릅니다' },
+          { from: 2 * BEAT, text: '걷어 낼수록 움직임이 또렷해집니다' },
+          { from: 2 * BEAT + 60, text: '이 방식을 flow matching 이라고 부릅니다' },
           { from: 3 * BEAT, text: '만든 움직임은 앞부분만 실행하고, 그동안 다음 움직임을 계산합니다' },
           { from: 4 * BEAT, text: '시연이 적을 때 먼저 쌓은 데이터로 배운 모델이 훨씬 잘합니다' },
-          { from: 5 * BEAT, text: '이 모델이 GR00T N1 입니다. 층층이 쌓은 데이터는 data pyramid 라고 부릅니다' },
+          { from: 5 * BEAT, text: '이 모델이 GR00T N1 입니다' },
+          { from: 6 * BEAT, text: '층층이 쌓은 데이터는 data pyramid 라고 부릅니다' },
         ]}
       />
     </>
@@ -553,10 +556,10 @@ function Finish({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '모자란 데이터', beats: DATA_BEATS, Scene: Scarce },
-  { title: '데이터 쌓기', beats: PYR_BEATS, Scene: Pyramid },
-  { title: '영상에 동작 붙이기', beats: GUESS_BEATS, Scene: Guess },
+  { title: '데이터 층', beats: PYR_BEATS, Scene: Pyramid },
+  { title: '영상의 동작 보충', beats: GUESS_BEATS, Scene: Guess },
   { title: '두 부분의 모델', beats: MODEL_BEATS, Scene: TwoParts },
-  { title: '동작 만들기', beats: FINISH_BEATS, Scene: Finish },
+  { title: '동작 생성', beats: FINISH_BEATS, Scene: Finish },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

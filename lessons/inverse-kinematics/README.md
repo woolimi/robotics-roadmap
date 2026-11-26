@@ -41,9 +41,6 @@ inverse-kinematics-intro
 손끝 위치에서 관절 각도를 거꾸로 구하는 계산이 inverse kinematics(IK)입니다. 관절이 두 개인 평면 팔은 삼각형 하나로 답이 바로 나오고,
 관절이 6 ~ 7 개인 팔은 관절 각도를 조금씩 고쳐 가며 손끝을 목표에 맞추는 반복 계산으로 답을 찾습니다.
 
-ROS 2 의 motion planning framework 인 MoveIt 2 는 이런 반복 계산을 하는 KDL plugin 을 기본 IK plugin 으로 쓰고, 설정 도구 MoveIt Setup
-Assistant 가 만드는 설정 파일에는 IK 한 번에 쓸 시간이 5 ms 로 들어갑니다.
-
 ## FK 와 IK
 
 이 강의는 [Forward Kinematics](../forward-kinematics/README.md) 의 평면 팔을 그대로 씁니다. 원점의 joint 1 에서 길이 $L_1 = 1$ 인 link 1 이
@@ -61,19 +58,19 @@ $(30°, 60°)$ 를 넣으면 손끝은 $(0.866, 1.5)$ 에 옵니다. 이렇게 j
 
 | 목표 손끝 | IK 의 답 | 이유 |
 | --- | --- | --- |
-| $(0.866, 1.5)$ | 둘: $(30°, 60°)$, $(90°, -60°)$ | 팔꿈치를 어느 쪽으로 꺾어도 닿는다 |
-| $(2, 0)$ | 하나: $(0°, 0°)$ | 팔을 일직선으로 펴야만 닿는다 |
-| $(3, 0)$ | 없음 | 원점에서 $L_1 + L_2 = 2$ 보다 멀다 |
-| 3 관절 팔의 손끝 위치 | 끝없이 많음 | 맞출 숫자 2 개보다 joint 가 많다 |
+| $(0.866, 1.5)$ | 둘: $(30°, 60°)$, $(90°, -60°)$ | 팔꿈치를 어느 쪽으로 꺾어도 닿습니다 |
+| $(2, 0)$ | 하나: $(0°, 0°)$ | 팔을 일직선으로 펴야만 닿습니다 |
+| $(3, 0)$ | 없음 | 원점에서 $L_1 + L_2 = 2$ 보다 멀리 있습니다 |
+| 3 관절 팔의 손끝 위치 | 끝없이 많음 | 맞출 숫자 2 개보다 joint 가 많습니다 |
 
-식을 정리해 공식으로 답을 바로 구하는 **해석적 풀이**(analytic solution)는 모든 답을 정확히 내지만 로봇 구조마다 식을 따로 유도해야 합니다.
+식을 정리해 공식으로 답을 바로 구하는 **해석적 풀이**(analytic solution)는 모든 답을 정확히 구하지만 로봇 구조마다 식을 따로 유도해야 합니다.
 한편 Jacobian 으로 joint angle 을 조금씩 고치는 **반복 계산**(numerical IK)은 어떤 팔에도 쓸 수 있지만, 시작 자세에 따라 답이 달라지고
 실패하기도 합니다.
 
 ## 2 관절 팔의 해석적 풀이
 
-원점, 팔꿈치, 손끝을 이으면 세 변이 $L_1$, $L_2$ 와 원점에서 목표까지의 거리 $d$ 인 삼각형이 생깁니다. joint 1 을 돌리면 이 삼각형이
-통째로 돌 뿐이라서 $d$ 는 팔꿈치가 접힌 정도($\theta_2$)만으로 정해지는데, 이 관계를 적은 식이 코사인 법칙입니다.
+원점, 팔꿈치, 손끝을 이으면 세 변이 $L_1$, $L_2$ 와 원점에서 목표까지의 거리 $d$ 인 삼각형이 생깁니다. joint 1 을 돌려도 이 삼각형은 통째로 돌 뿐입니다.
+그래서 $d$ 는 팔꿈치가 접힌 정도($\theta_2$)만으로 정해지고, 그 관계를 적은 식이 코사인 법칙입니다.
 
 $$
 d^2 = L_1^2 + L_2^2 + 2L_1L_2\cos\theta_2
@@ -85,7 +82,8 @@ $$
 각도는 $60°$ 와 $-60°$ 둘인데, 위로 꺾은 팔과 아래로 꺾은 팔은 팔꿈치가 접힌 정도가 같아서 $d$ 도 같습니다.
 
 $\theta_2$ 로 팔의 모양이 정해졌으니 이제 팔 전체를 얼마나 돌릴지만 정하면 됩니다. 원점에서 본 목표의 방향 $\varphi$(phi)에서
-$\theta_1 = 0°$ 인 팔의 손끝이 놓인 방향 $\beta$(beta)를 빼면 되는데, 점 $(x, y)$ 의 방향 각도는 프로그램에서 $\mathrm{atan2}(y, x)$ 로 구합니다.
+$\theta_1 = 0°$ 인 팔의 손끝이 놓인 방향 $\beta$(beta)를 빼면 팔 전체를 돌릴 각도가 나옵니다.
+점 $(x, y)$ 의 방향 각도는 프로그램에서 $\mathrm{atan2}(y, x)$ 로 구합니다.
 
 | 단계 | $\theta_2 = 60°$ | $\theta_2 = -60°$ |
 | --- | --- | --- |
@@ -169,7 +167,7 @@ $(0.5, 0)$ 이면 $\cos\theta_2 = (0.25 - 4 - 1) \div (2 \times 2 \times 1) = -1
 
 ![팔이 닿는 범위. L₁ = L₂ = 1 이면 반지름 2 인 원 안이 모두 닿고, L₁ = 2, L₂ = 1 이면 반지름 1 과 3 사이의 고리만 닿는다](figures/workspace.svg)
 
-IK 프로그램은 반복 계산을 시작하기 전에 이 판정을 먼저 해서, 닿지 않는 목표면 바로 실패를 돌려줄 수 있습니다.
+IK 프로그램은 반복 계산을 시작하기 전에 이 판정을 먼저 해서, 닿지 않는 목표면 바로 실패로 끝낼 수 있습니다.
 
 ## Jacobian
 
@@ -178,7 +176,7 @@ IK 프로그램은 반복 계산을 시작하기 전에 이 판정을 먼저 해
 [Derivatives & Gradients](../derivatives/README.md) 에서 다뤘고, 평면 팔에서는 그림으로도 바로 구할 수 있습니다.
 
 joint 1 만 돌리면 손끝은 원점을 중심으로 원을 그리고, joint 2 만 돌리면 팔꿈치를 중심으로 원을 그립니다. 원 위의 점은 중심에서 그 점으로 그은 선에 직각으로
-움직이고, 반지름이 $r$ 이면 $\Delta\theta$ rad 돌 때 $r\Delta\theta$ 만큼 움직이지요. 그래서 Jacobian 에서 joint 하나의 열은 그 joint 에서
+움직이고, 반지름이 $r$ 이면 $\Delta\theta$ rad 돌 때 $r\Delta\theta$ 만큼 움직입니다. 그래서 Jacobian 에서 joint 하나의 열은 그 joint 에서
 손끝까지의 vector 를 시계 반대 방향으로 $90°$ 돌린 vector 입니다. $(a, b)$ 를 $90°$ 돌리면 $(-b, a)$ 가 됩니다. 자세 $(0°, 90°)$ 에서는 팔꿈치가
 $(1, 0)$ 에 있고 손끝이 $(1, 1)$ 에 있습니다.
 
@@ -193,11 +191,14 @@ $$
 J(0°, 90°) = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}, \qquad \Delta\mathbf p \approx J\,\Delta\mathbf q
 $$
 
-$\Delta\mathbf q$ 는 joint angle 의 변화이고 $\Delta\mathbf p$ 는 손끝 위치의 변화인데요. $\Delta\mathbf q = (0.01, 0.02)$ rad 이면 첫째 열 × 0.01 과
-둘째 열 × 0.02 를 더한 $(-0.03, 0.01)$ 이 예측이고, FK 로 직접 구한 변화는 $(-0.0300, 0.0095)$ 입니다. 손끝은 실제로 원을 따라 휘어 가는데
-Jacobian 은 지금 방향으로 곧게 간다고 보기 때문에, 이 식은 조금 움직일 때만 맞습니다. 움직임을 10 배 키우면 차이는 약 100 배가 됩니다. Jacobian 은
-자세마다 값도 달라서 $(30°, 60°)$ 에서는 첫째 열이 $(-1.5, 0.866)$ 이 되는데, 반복 IK 가 조금씩만 움직이고 그때마다 Jacobian 을 다시 구하는 이유가
-여기에 있습니다.
+$\Delta\mathbf q$ 는 joint angle 의 변화이고 $\Delta\mathbf p$ 는 손끝 위치의 변화입니다. $\Delta\mathbf q = (0.01, 0.02)$ rad 이면 첫째 열 × 0.01 과
+둘째 열 × 0.02 를 더한 $(-0.03, 0.01)$ 이 예측이고, FK 로 직접 구한 변화는 $(-0.0300, 0.0095)$ 입니다.
+
+손끝은 실제로 원을 따라 휘어 가는데 Jacobian 은 지금 방향으로 곧게 간다고 보기 때문에, 이 식은 조금 움직일 때만 맞습니다.
+움직임을 10 배 키우면 차이는 약 100 배가 됩니다.
+
+Jacobian 은 자세마다 값도 달라서 $(30°, 60°)$ 에서는 첫째 열이 $(-1.5, 0.866)$ 이 됩니다. 그래서 반복 IK 는 조금씩만 움직이고,
+그때마다 Jacobian 을 다시 구합니다.
 
 <details><summary><b>심화: 선형 근사의 범위와 3 차원 팔의 Jacobian</b></summary>
 
@@ -210,6 +211,8 @@ Jacobian 은 지금 방향으로 곧게 간다고 보기 때문에, 이 식은 �
 | $(0.5, 0.5)$ | $(-1, 0.5)$ | $(-0.964, 0.020)$ | 0.48 |
 
 3 차원 팔은 joint 마다 도는 축 방향이 달라서 "$90°$ 돌리기" 대신 두 vector 에 모두 직각인 vector 를 만드는 cross product 를 씁니다.
+cross product 는 $(a_1, a_2, a_3) \times (b_1, b_2, b_3) = (a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1)$ 로 계산합니다.
+
 joint $i$ 의 축 방향을 가리키는 길이 1 인 vector 를 $\hat\omega_i$ 라 합시다. 축 위의 한 점을 $\mathbf p_i$ 라 하고 손끝을 $\mathbf p_e$ 라 하면
 joint $i$ 의 열은 아래와 같습니다.
 
@@ -219,13 +222,17 @@ $$
 
 ![joint i 하나만 돌 때 손끝의 속도. 축 방향 ω̂ᵢ 와 축에서 손끝까지의 vector 의 cross product 다](figures/jacobian-column.svg)
 
-윗칸 세 숫자는 손끝 위치가 변하는 속도이고, 아랫칸 세 숫자는 손끝 방향이 도는 속도인데요. 평면 팔은 모든 축이 $(0, 0, 1)$ 이고
-$(0, 0, 1) \times (1, 1, 0) = (-1, 1, 0)$ 이라 $90°$ 돌리기와 같습니다. [Forward Kinematics](../forward-kinematics/README.md) 의 SO-101 을 모든
-joint angle 이 0 인 자세에 두면 `shoulder_pan` 의 축은 $(0, 0, -1)$ 이고 축 위의 점은 $(0.039, 0, 0.062)$ m 이며, 집게 끝점은
-$(0.391, 0, 0.226)$ m 에 있습니다.
-반올림 전 값으로 빼면 $\mathbf p_e - \mathbf p_i = (0.353, 0, 0.164)$ 이고 $(0, 0, -1) \times (0.353, 0, 0.164) = (0, -0.353, 0)$ 이라, 이 열은
-$(0, -0.353, 0, 0, 0, -1)$ 입니다. `shoulder_pan` 을 1 rad/s 로 돌리면 집게 끝이 $-y$ 방향으로 0.353 m/s 로 움직인다는 뜻입니다. 위치 3 개와
-방향 3 개를 함께 다루면 행이 6 개라서, joint 가 $n$ 개인 팔의 Jacobian 은 $6 \times n$ 행렬입니다.
+윗칸 세 숫자는 손끝 위치가 변하는 속도입니다. joint $i$ 를 1 rad/s 로 돌리면 손끝의 방향도 같은 축 둘레로 1 rad/s 로 돌기 때문에,
+아랫칸 세 숫자는 축 방향 $\hat\omega_i$ 그대로입니다.
+
+평면 팔은 모든 축이 $(0, 0, 1)$ 이고 $(0, 0, 1) \times (1, 1, 0) = (0 \cdot 0 - 1 \cdot 1,\ 1 \cdot 1 - 0 \cdot 0,\ 0) = (-1, 1, 0)$ 이라 $90°$ 돌리기와 같습니다.
+
+[Forward Kinematics](../forward-kinematics/README.md) 의 SO-101 로 열 하나를 계산해 봅시다. 모든 joint angle 이 0 인 자세에서 `shoulder_pan` 의 축은
+$(0, 0, -1)$ 이고 축 위의 점은 $(0.039, 0, 0.062)$ m 이며, 집게 끝점은 $(0.391, 0, 0.226)$ m 에 있습니다.
+반올림 전 값으로 빼면 $\mathbf p_e - \mathbf p_i = (0.353, 0, 0.164)$ 이고
+$(0, 0, -1) \times (0.353, 0, 0.164) = (0 \cdot 0.164 - (-1) \cdot 0,\ (-1)(0.353) - 0 \cdot 0.164,\ 0) = (0, -0.353, 0)$ 이라, 이 열은
+$(0, -0.353, 0, 0, 0, -1)$ 입니다. `shoulder_pan` 을 1 rad/s 로 돌리면 집게 끝이 $-y$ 방향으로 0.353 m/s 로 움직인다는 뜻입니다.
+위치 3 개와 방향 3 개를 함께 다루면 행이 6 개라서, joint 가 $n$ 개인 팔의 Jacobian 은 $6 \times n$ 행렬입니다.
 
 </details>
 
@@ -272,9 +279,9 @@ joint 1 만 0.5 rad($28.65°$) 돌리라는 답인데, 0.5 rad 은 작은 움직
 합니다. 원하는 손끝 속도에서 Jacobian 의 inverse 로 joint 속도를 구하는 방법은 1969 년 Whitney 가 resolved motion rate control 이라는 이름으로
 발표했습니다.
 
-반복 계산은 시작 자세 근처에서 오차를 줄이는 쪽으로만 움직이므로 어느 답에 도착할지는 시작 자세가 정합니다. 같은 목표를 $(90°, -90°)$ 에서
-시작하면 남은 거리가 똑같이 줄며 elbow-up 답 $(109.33°, -75.52°)$ 에 도착합니다. 그래서 움직이는 로봇에서는 지금 자세를 시작 자세(seed)로
-넘겨 가까운 답을 얻는데, MoveIt 2 의 IK 호출도 seed 를 받습니다.
+반복 계산은 시작 자세 근처에서 오차를 줄이는 쪽으로만 움직이므로, 어느 답에 도착하는지는 어디서 시작하느냐에 달렸습니다.
+같은 목표를 $(90°, -90°)$ 에서 시작하면 남은 거리가 똑같이 줄며 elbow-up 답 $(109.33°, -75.52°)$ 에 도착합니다.
+그래서 움직이는 로봇에서는 지금 자세를 시작 자세(seed)로 넘겨 가까운 답을 얻고, MoveIt 2 의 IK 호출도 seed 를 인자로 줍니다.
 
 joint 수와 맞출 숫자의 수가 다르면 $J$ 가 정사각이 아니라서 inverse 가 없습니다. 이때 쓰는 **pseudo-inverse** $J^+$ 는 $J\Delta\mathbf q$ 와
 $\mathbf e$ 사이 차이의 제곱이 가장 작은 $\Delta\mathbf q$ 를 찾고, 그런 $\Delta\mathbf q$ 가 여럿이면 길이가 가장 짧아 joint 를 가장 적게
@@ -299,7 +306,7 @@ $J^\top$ 는 행과 열을 맞바꾼 transpose 입니다. 정사각인 $J(0°, 9
 | $J^\top(JJ^\top)^{-1}$ | 첫 행 $(-1 + 1,\ -1 + 2)$, 둘째 행 $(-1 + 0,\ -1 + 0)$ | $\begin{bmatrix} 0 & 1 \\ -1 & -1 \end{bmatrix}$ |
 
 결과가 $J^{-1}$ 과 같습니다. 행이 열보다 많을 때(joint 5 개로 pose 의 숫자 6 개를 맞출 때)는 $J^+ = (J^\top J)^{-1}J^\top$ 이고, 오차를 완전히 없앨 수
-없어서 제곱 합이 가장 작은 타협점을 냅니다. 1920 년 Moore 와 1955 년 Penrose 가 각각 정의해 Moore–Penrose pseudo-inverse 라고도 부릅니다.
+없어서 제곱 합이 가장 작은 타협한 자세를 구합니다. 1920 년 Moore 와 1955 년 Penrose 가 각각 정의해 Moore–Penrose pseudo-inverse 라고도 부릅니다.
 
 elbow-up 답의 $\theta_1$ 은 해석적 풀이로 $\varphi = \mathrm{atan2}(1.5, 0.5) = 71.57°$, $\beta = \mathrm{atan2}(\sin(-75.52°),\ 1 + \cos(-75.52°))
 = -37.76°$ 라서 $109.33°$ 입니다. $(90°, -90°)$ 에서 시작한 반복은 $\theta_1$ 이 $90° \to 118.65° \to 109.60° \to 109.33°$ 로 움직입니다.
@@ -327,8 +334,11 @@ $$
 \Delta\mathbf q = \alpha\, J^\top\mathbf e
 $$
 
-$\alpha$(alpha)는 한 번에 얼마나 움직일지 정하는 작은 양수입니다. 남은 거리를 제곱해 반으로 나눈 $\frac{1}{2}\lVert\mathbf e\rVert^2$ 을 loss 로 두면
-그 gradient 가 $-J^\top\mathbf e$ 라서, 이 식은 joint angle 을 gradient 의 반대 방향으로 고치는 gradient descent 와 같습니다.
+$\alpha$(alpha)는 한 번에 얼마나 움직일지 정하는 작은 양수입니다. $J^\top\mathbf e$ 의 각 칸은 $J$ 의 열 하나와 $\mathbf e$ 의 dot product 입니다.
+그 joint 를 늘릴 때 손끝이 가는 방향이 $\mathbf e$ 와 비슷하면 값이 양수로 커서 그 joint 를 늘리고, 반대면 음수라서 줄입니다.
+
+남은 거리를 제곱해 반으로 나눈 $\frac{1}{2}\lVert\mathbf e\rVert^2$ 을 loss 로 두면 그 gradient 가 $-J^\top\mathbf e$ 라서,
+이 식은 joint angle 을 gradient 의 반대 방향으로 고치는 gradient descent 와 같습니다.
 
 $(0°, 90°)$, $\mathbf e = (-0.5, 0.5)$ 에서는 $J^\top\mathbf e = (1, 0.5)$ 라서 $\alpha = 0.5$ 면 $\Delta\mathbf q = (0.5, 0.25)$ 입니다.
 pseudo-inverse 의 $(0.5, 0)$ 과 방향이 다른데, transpose 는 loss 를 가장 빨리 줄이는 방향으로 가고 pseudo-inverse 는 선형 근사로 오차가 0 이
@@ -336,18 +346,19 @@ pseudo-inverse 의 $(0.5, 0)$ 과 방향이 다른데, transpose 는 loss 를 �
 
 ![step 마다 남은 거리. pseudo-inverse 는 step 3 에 거의 0 이 되고, Jacobian transpose 는 α = 0.5 에서 천천히 줄며, α = 1 에서는 줄었다 늘었다를 되풀이하고 α = 2 에서는 오히려 커진다](figures/error-steps.svg)
 
-위 그림은 같은 목표 $(0.5, 1.5)$ 를 향해 반복할 때 step 마다 남은 거리를 보여 주는데요. $\alpha = 0.5$ 에서는 남은 거리가 꾸준히 줄지만 step 40
-에야 0.0004 가 될 만큼 느립니다. 오차가 작아지면 $J^\top\mathbf e$ 도 작아져 걸음이 함께 줄기 때문입니다. transpose 법은 inverse 가 필요 없어 계산이 싸고 singularity 근처에서도 움직임이
-끝없이 커지지 않지만, 같은 정확도까지 가는 데 step 이 훨씬 많이 듭니다.
+위 그림은 같은 목표 $(0.5, 1.5)$ 를 향해 반복할 때 step 마다 남은 거리를 보여 줍니다. $\alpha = 0.5$ 에서는 남은 거리가 꾸준히 줄지만
+step 40 에야 0.0004 가 될 만큼 느립니다. 오차가 작아지면 $J^\top\mathbf e$ 도 작아져 step 이 함께 짧아지기 때문입니다.
+
+transpose 법은 inverse 가 필요 없어 계산이 싸고 singularity 근처에서도 움직임이 끝없이 커지지 않지만, 같은 정확도까지 가는 데 step 이 훨씬 많이 듭니다.
 
 > **오해** $\alpha$ 를 크게 잡으면 빨리 수렴합니다.
 >
-> **사실** $\alpha = 1$ 이면 첫 걸음 $(1, 0.5)$ rad 이 너무 커서 손끝이 목표를 지나쳐 $(-0.457, 0.912)$ 로 가고, 그 뒤로도 남은 거리가 0.4 와 1.7 사이를 오갑니다. learning rate 가 큰
-> gradient descent 처럼 한 걸음이 선형 근사가 맞는 범위를 넘어 목표를 지나치기를 되풀이합니다.
+> **사실** $\alpha = 1$ 이면 첫 step $(1, 0.5)$ rad 이 너무 커서 손끝이 목표를 지나쳐 $(-0.457, 0.912)$ 로 가고, 그 뒤로도 남은 거리가 줄었다 늘었다를 되풀이해 40 step 안에서 0.15 와 1.7 사이를 오갑니다. learning rate 가 큰
+> gradient descent 처럼 한 step 이 선형 근사가 맞는 범위를 넘어 목표를 지나치기를 되풀이합니다.
 
 <details><summary><b>심화: step 별 남은 거리와 gradient 가 −Jᵀe 인 이유</b></summary>
 
-그림의 값을 표로 옮기면 아래와 같습니다. $\alpha = 0.5$ 의 step 20 은 0.009 입니다.
+step 별 남은 거리는 아래와 같습니다. $\alpha = 0.5$ 의 step 20 은 0.009 입니다.
 
 | step | pseudo-inverse | transpose $\alpha = 0.5$ | transpose $\alpha = 1$ | transpose $\alpha = 2$ |
 | --- | --- | --- | --- | --- |
@@ -390,15 +401,18 @@ $$
 
 ![쭉 편 팔 (0°, 0°). joint 1 과 joint 2 가 손끝을 움직이는 방향이 둘 다 세로라서, 가로(x) 방향으로는 손끝을 움직일 수 없다](figures/singular-arm.svg)
 
-첫째 행이 $(0, 0)$ 이라 어떤 $\Delta\mathbf q$ 로도 $\Delta x$ 는 0 인데요. 이렇게 Jacobian 의 determinant 가 0 이 되어 손끝을 움직일 수 없는
-방향이 생기는 자세가 **singularity** 입니다. 2 관절 팔은 $\det J = L_1L_2\sin\theta_2$ 라서 팔을 쭉 편 $\theta_2 = 0°$ 와 완전히 접은 $180°$ 가
-singularity 입니다. Lynch 와 Park 의 Modern Robotics 5.3 절은 6 관절 팔의 예로 두 joint 축이 일직선이 되는 자세(손목), 평행한 세 축이 한 평면에
-놓이는 자세(팔꿈치를 쭉 폄), 네 축이 한 점에서 만나는 자세(손목 중심이 joint 1 축 위)를 듭니다.
+첫째 행이 $(0, 0)$ 이라 어떤 $\Delta\mathbf q$ 로도 $\Delta x$ 는 0 입니다. 이렇게 Jacobian 의 determinant 가 0 이 되어, Jacobian 으로는
+손끝을 움직일 수 없는 방향이 생기는 자세가 **singularity** 입니다. 실제로 그 방향으로 갈 수 없다는 뜻은 아닙니다.
 
-쭉 편 팔에서 joint 를 $(2, 1)$ 방향으로 돌리면 손끝이 $(0, 5)$ 만큼 움직여 배율이 $5 \div \sqrt 5 \approx 2.236$ 인데, $(1, -2)$ 방향이면
-$J\Delta\mathbf q = (0, 0)$ 이라 배율이 0 입니다. joint 1 이 손끝을 올리는 만큼 joint 2 가 내려서 두 움직임이 서로 지워집니다. Jacobian 이 방향마다 늘리는
-이 배율을 **singular value** $\sigma$(sigma)라 하고, 행렬을 배율과 방향으로 나누는 계산을 SVD(singular value decomposition)라고 합니다. 배율이
-0 인 방향이 생기면 Jacobian 의 rank(독립인 열의 수)가 2 에서 1 로 줄어듭니다.
+2 관절 팔은 $\det J = L_1L_2\sin\theta_2$ 라서 팔을 쭉 편 $\theta_2 = 0°$ 와 완전히 접은 $180°$ 가 singularity 입니다.
+
+쭉 편 팔에서 두 joint 를 함께 돌려 손끝이 얼마나 움직이는지 재 봅시다. joint 를 $(2, 1)$ rad 만큼 돌리면 손끝이 $(0, 5)$ 만큼 세로로 움직입니다.
+돌린 길이가 $\sqrt 5 \approx 2.236$ 이므로 1 rad 당 손끝이 $5 \div \sqrt 5 \approx 2.236$ 움직이는 배율입니다.
+$(1, -2)$ rad 만큼 돌리면 $J\Delta\mathbf q = (0, 0)$ 이라 배율이 0 입니다. joint 1 이 손끝을 올리는 만큼 joint 2 가 내려서 두 움직임이 서로 지워집니다.
+
+joint 를 1 rad 돌릴 때 손끝이 움직이는 길이(배율)를 **singular value** $\sigma$(sigma)라고 하고, 손끝이 가는 방향마다 하나씩 있습니다.
+쭉 편 팔의 $\sigma$ 는 세로 방향이 2.236 이고 가로(팔 길이) 방향이 0 입니다.
+가로 방향의 $\sigma$ 가 0 이면 Jacobian 에서 독립인 방향이 둘에서 하나로 줄었다는 뜻이고, 이를 rank 가 줄었다고 합니다.
 
 로봇이 정확히 singularity 자세에 놓일 일은 드물지만, 문제는 그 근처에서 생깁니다. $\theta_2 = s$ 가 작은, 거의 펴진 팔에서 손끝을 원점 쪽으로
 0.01 만 당기는 오차 $\mathbf e = (-0.01, 0)$ 을 pseudo-inverse 로 풀면 아래와 같습니다.
@@ -412,14 +426,30 @@ $J\Delta\mathbf q = (0, 0)$ 이라 배율이 0 입니다. joint 1 이 손끝을 
 
 ![거의 펴진 팔에서 손끝을 0.01 당길 때 pseudo-inverse 가 요구하는 joint 움직임. θ₂ 가 0.5, 0.1, 0.01, 0.001 로 작아지면 ‖Δq‖ 가 0.043, 0.223, 2.236, 22.36 으로 커진다](figures/near-singular.svg)
 
-$\theta_2$ 가 10 분의 1 이 될 때마다 $\Delta\mathbf q$ 는 10 배 커지는데요. $s = 0.001$ 이면 pseudo-inverse 는 손끝을 0.01 당기려고
-joint 2 를 20 rad, 세 바퀴 넘게 돌리라고 합니다. 실제로 필요한 팔꿈치 각도는 약 0.2 rad 인데, 이 명령을 그대로 보내면 손끝이 $x = -1.68$ 까지 갑니다. pseudo-inverse 는 방향마다
-오차 $e$ 를 배율 $\sigma$ 로 나눈 $e \div \sigma$ 만큼 joint 를 돌리므로, $\sigma$ 가 0 에 가까우면 아주 작은 오차도 아주 큰 움직임이 됩니다. MoveIt 2 의 KDL plugin 은 SVD 로 pseudo-inverse 를 계산하면서 0.001 보다
-작은 singular value 의 역수를 0 으로 두어, 그 방향으로는 joint 를 아예 움직이지 않습니다.
+$\theta_2$ 가 10 분의 1 이 될 때마다 $\Delta\mathbf q$ 는 10 배 커집니다. $s = 0.001$ 이면 pseudo-inverse 는 손끝을 0.01 당기려고
+joint 2 를 20 rad, 세 바퀴 넘게 돌리라고 합니다. 실제로 필요한 팔꿈치 각도는 약 0.2 rad 인데, 이 명령을 그대로 보내면 손끝이 $x = -1.68$ 까지 갑니다.
+
+pseudo-inverse 는 방향마다 오차 $e$ 를 $\sigma$ 로 나눈 $e \div \sigma$ 만큼 joint 를 돌립니다. 가로 방향의 $\sigma$ 가 0 에 가까우면 아주 작은 오차도 아주 큰 움직임이 됩니다.
+표의 $s = 0.01$ 에서는 이 $\sigma$ 가 약 0.0045 라서 $0.01 \div 0.0045 \approx 2.2$ 로 $\lVert\Delta\mathbf q\rVert$ 와 같습니다.
+
+MoveIt 2 의 KDL plugin 은 pseudo-inverse 를 계산할 때 0.001 보다 작은 singular value 의 역수($1 \div \sigma$)를 0 으로 두어,
+그 방향으로는 joint 를 아예 움직이지 않습니다.
 
 > **오해** singularity 에서는 손끝이 그 방향으로 전혀 못 움직입니다.
 >
-> **사실** 쭉 편 팔도 팔꿈치를 굽히면 손끝이 원점 쪽으로 당겨지는데, 움직이기 시작하는 순간의 비율이 0 이라 Jacobian 의 선형 근사에 보이지 않을 뿐입니다. 문제는 로봇이 아니라 Jacobian 으로 하는 계산에서 생깁니다.
+> **사실** 쭉 편 팔도 팔꿈치를 굽히면 손끝이 원점 쪽으로 당겨집니다. 움직이기 시작하는 순간의 비율이 0 이라 Jacobian 의 선형 근사에 보이지 않을 뿐이고,
+> 문제는 로봇이 아니라 Jacobian 으로 하는 계산에서 생깁니다.
+
+<details><summary><b>심화: singularity 의 종류와 SVD</b></summary>
+
+$\sigma$ 를 방향마다 구하는 계산을 SVD(singular value decomposition)라고 합니다. SVD 는 Jacobian 을 "joint 를 돌리는 방향과 손끝이 가는 방향의 짝" 으로 나누고,
+짝마다 배율 $\sigma$ 를 줍니다. 쭉 편 팔에서는 joint 의 $(2, 1)$ 방향이 손끝의 세로 방향과 짝이고 배율이 2.236 이며,
+joint 의 $(1, -2)$ 방향이 가로 방향과 짝이고 배율이 0 입니다.
+
+Lynch 와 Park 의 Modern Robotics 5.3 절은 6 관절 팔의 예로 두 joint 축이 일직선이 되는 자세(손목), 평행한 세 축이 한 평면에 놓이는 자세(팔꿈치를 쭉 폄),
+네 축이 한 점에서 만나는 자세(손목 중심이 joint 1 축 위)를 듭니다.
+
+</details>
 
 **확인 문제.** 어떤 방향의 배율이 $\sigma = 0.02$ 이고 그 방향 오차가 $e = 0.01$ 이면 pseudo-inverse 의 joint 움직임은 얼마일까요? $\sigma = 0.002$ 이면 어떻게 될까요?
 
@@ -431,8 +461,10 @@ $0.01 \div 0.02 = 0.5$ 와 $0.01 \div 0.002 = 5$ 입니다. 배율이 10 분의 
 
 ## damped least squares
 
-pseudo-inverse 는 오차만 줄일 뿐 joint 를 얼마나 돌리는지는 따지지 않습니다. joint 움직임의 크기에도 벌점을 매기는 방법이 **damped
-least squares**(DLS)이고, 1986 년 Wampler 와 Nakamura·Hanafusa 가 각각 IK 에 처음 썼습니다. 배율 $\sigma$ 인 한 방향에서 joint 를 $\Delta$ 만큼 돌릴 때
+pseudo-inverse 는 오차만 줄일 뿐 joint 를 얼마나 돌리는지는 따지지 않습니다. 그래서 joint 를 크게 돌릴수록 벌점을 더하는 방법이
+**damped least squares**(DLS)이고, 1986 년 Wampler 와 Nakamura·Hanafusa 가 각각 IK 에 처음 썼습니다.
+
+배율 $\sigma$ 가 정해진 한 방향만 보면 식이 숫자 하나로 간단해집니다. 그 방향의 오차를 $e$, joint 를 돌리는 양을 $\Delta$ 라 하고
 아래 값을 가장 작게 하는 $\Delta$ 를 찾습니다.
 
 $$
@@ -453,16 +485,19 @@ $\sigma$ 가 0 에 가까워도 분모가 $\lambda^2$ 아래로 내려가지 않
 
 ![배율 σ 에 따른 joint 움직임. pseudo-inverse e/σ 는 σ 가 0 에 가까워지면 끝없이 커지고, DLS σe/(σ² + λ²) 는 σ = λ = 0.05 에서 가장 큰 0.1 을 넘지 않는다](figures/dls-curve.svg)
 
-$\sigma$ 가 $\lambda$ 보다 충분히 크면 두 방법이 거의 같습니다. DLS 의 움직임은 $\sigma = \lambda$ 에서 가장 크지만 그래도 $e \div (2\lambda) = 0.1$
-을 넘지 않습니다. joint 가 여럿이면 pseudo-inverse 공식의 $JJ^\top$ 대각선에 $\lambda^2$ 을 더한 $\Delta\mathbf q = J^\top(JJ^\top + \lambda^2 I)^{-1}\mathbf e$
-를 쓰는데, 대각선에 양수가 더해지면 determinant 가 0 이 되지 않아 inverse 를 언제나 구할 수 있습니다.
+$\sigma$ 가 $\lambda$ 보다 충분히 크면 두 방법이 거의 같습니다. DLS 의 움직임은 $\sigma = \lambda$ 에서 가장 크고, 그 값이 $e \div (2\lambda)$ 입니다.
+이 예에서는 $0.01 \div (2 \times 0.05) = 0.1$ 이라 표의 어떤 $\sigma$ 에서도 0.1 을 넘지 않습니다. joint 가 여럿일 때의 행렬 식은 심화에 있습니다.
 
-거의 펴진 팔 $(0°, 0.001\ \text{rad})$ 에서 손끝을 $(1.99, 0)$ 으로 당겨 봅시다. pseudo-inverse 는 결국 손끝을 맞추지만, 첫 step 에 joint 를
-22.36 rad 돌린 탓에 $(-725.73°, 1451.46°)$ 에 도착합니다. joint 1 이 두 바퀴를 더 돌고 joint 2 가 네 바퀴를 더 돈 자세라서, 실제 로봇이라면
-케이블이 감기거나 joint 범위를 벗어납니다. $\lambda = 0.05$ 인 DLS 는 한 step 에 0.08 rad 을 넘지 않고 가까운 답 $(-5.73°, 11.46°)$ 근처에 닿습니다.
+거의 펴진 팔 $(0°, 0.001\ \text{rad})$ 에서 손끝을 $(1.99, 0)$ 으로 당겨 봅시다. 손끝이 $(2, 0)$ 근처에 있으므로 오차는 $\lVert\mathbf e\rVert = 0.01$ 입니다.
+pseudo-inverse 는 결국 손끝을 맞추지만, 첫 step 에 joint 를 22.36 rad 돌린 탓에 $(-725.73°, 1451.46°)$ 에 도착합니다.
+joint 1 이 두 바퀴를 더 돌고 joint 2 가 네 바퀴를 더 돈 자세라서, 실제 로봇이라면 케이블이 감기거나 joint 범위를 벗어납니다.
+
+$\lambda = 0.05$ 인 DLS 는 같은 오차에서 한 step 이 $\lVert\mathbf e\rVert \div (2\lambda) = 0.01 \div 0.1 = 0.1$ rad 을 넘지 않습니다.
+실제 첫 step 은 0.0018 rad 이고, 가까운 답 $(-5.73°, 11.46°)$ 근처에 9 step 만에 닿습니다.
 
 다만 $\lambda$ 를 키울수록 수렴이 느려집니다. 목표 $(0.5, 1.5)$ 에서 step 3 의 남은 거리는 pseudo-inverse 가 0.00009 이고, $\lambda = 0.5$
-에서는 0.038 이며 $\lambda = 1$ 에서는 0.141 입니다. Buss 도 damping 이 singularity 근처의 답을 안정시킬 만큼 커야 하지만 너무 크면 수렴이 지나치게 느려진다고 적습니다.
+에서는 0.038 이며 $\lambda = 1$ 에서는 0.141 입니다. Buss 도 damping 이 singularity 근처의 답을 안정시킬 만큼 커야 하지만
+너무 크면 수렴이 지나치게 느려진다고 적습니다.
 
 <details><summary><b>심화: DLS 식의 유도, 행렬 손계산, λ 에 따른 반복</b></summary>
 
@@ -475,7 +510,16 @@ $\sigma$ 가 $\lambda$ 보다 충분히 크면 두 방법이 거의 같습니다
 $\sigma = 2$, $e = 1$, $\lambda = 1$ 이면 pseudo-inverse 는 $0.5$ 이고 DLS 는 $2 \div 5 = 0.4$ 입니다. $f(0.5) = 0 + 0.25 = 0.25$ 이고
 $f(0.4) = (0.8 - 1)^2 + 0.16 = 0.2$ 로 DLS 쪽이 더 작아서, DLS 는 오차를 조금 남기는 대신 joint 를 덜 돌려 둘의 합을 줄입니다.
 
-행렬 식은 $J(0°, 90°)$, $\mathbf e = (-0.5, 0.5)$, $\lambda = 1$ 로 계산하면 아래와 같습니다.
+joint 가 여럿이면 한 방향 식의 항을 아래처럼 행렬로 바꿔 씁니다. $JJ^\top$ 의 대각선에 양수 $\lambda^2$ 을 더하면 determinant 가 0 이 되지 않아 inverse 를 언제나 구할 수 있습니다.
+
+| 한 방향 식 | 행렬 식 |
+| --- | --- |
+| 오차 $e$ | 오차 vector $\mathbf e$ |
+| 돌리는 양 $\Delta$ | joint angle 의 변화 $\Delta\mathbf q$ |
+| 배율 $\sigma$ | Jacobian $J$ |
+| $\Delta = \sigma e / (\sigma^2 + \lambda^2)$ | $\Delta\mathbf q = J^\top(JJ^\top + \lambda^2 I)^{-1}\mathbf e$ |
+
+이 행렬 식을 $J(0°, 90°)$, $\mathbf e = (-0.5, 0.5)$, $\lambda = 1$ 로 계산하면 아래와 같습니다.
 
 | 단계 | 계산 | 결과 |
 | --- | --- | --- |
@@ -530,9 +574,12 @@ DLS 가 움직임을 5 분의 1 로 줄입니다.
 ![닿지 않는 목표 (3, 0). pseudo-inverse 의 손끝(빨강)은 여기저기 튀고, DLS 의 손끝(초록)은 팔을 쭉 편 (2, 0) 에 다가가 남은 거리 1 에서 멈춘다](figures/unreachable.svg)
 
 닿지 않는 목표를 쫓으면 팔은 그 방향으로 쭉 펴지고, 쭉 편 팔은 singularity 라서 문제가 생깁니다. pseudo-inverse 는 팔을 펴다가 singularity 근처인 step 4 에서
-joint 를 42 rad(약 7 바퀴) 돌리라는 값을 내고, 그 뒤로도 남은 거리가 1.5 와 2.2 사이를 오갑니다. $\lambda = 0.5$ 인 DLS 는 손끝을 $(2, 0)$ 에 두고
-멈추는데, 남은 거리 $3 - 2 = 1$ 은 이 팔이 목표에 가장 가까이 갈 수 있는 거리입니다. $\lambda = 0.1$ 이면 벌점이 약해서 오차가 큰 동안 한 step 에
-24 rad 까지 움직이므로, 오차가 클 때 $\lambda$ 가 너무 작으면 DLS 도 안전하지 않습니다.
+joint 를 42 rad(약 7 바퀴) 돌리라고 하고, 그 뒤로도 남은 거리가 1.5 와 2.2 사이를 오갑니다.
+
+$\lambda = 0.5$ 인 DLS 는 손끝을 $(2, 0)$ 에 두고 멈춥니다. 남은 거리 $3 - 2 = 1$ 은 이 팔이 목표에 가장 가까이 갈 수 있는 거리입니다.
+
+$\lambda = 0.1$ 이면 벌점이 약합니다. 팔이 여기저기 움직이다 남은 거리 $\lVert\mathbf e\rVert$ 가 4.97 까지 커진 step 7 에서는 한 step 에 24.2 rad 을 움직이는데,
+상한 $\lVert\mathbf e\rVert \div (2\lambda) = 4.97 \div 0.2 \approx 24.8$ rad 에 가까운 값입니다. 오차가 클 때 $\lambda$ 가 너무 작으면 DLS 도 안전하지 않습니다.
 
 Buss 는 한 step 에 쓰는 오차의 길이에 상한 $D_{\max}$ 를 두면 목표가 닿지 않는 곳에 있을 때 흔들림이 줄고, 그만큼 작은 $\lambda$ 를 써서
 빨리 수렴할 수 있다고 적습니다.
@@ -562,15 +609,26 @@ $d = 2.5$ 는 최대 거리 2 보다 커서 닿지 않습니다. 팔이 목표 �
 
 물건을 집으려면 손끝 위치와 함께 집게가 향하는 방향도 맞춰야 합니다. 위치와 방향을 합친 pose 는 3 차원에서 숫자 6 개라서 오차 vector 도 6 칸입니다.
 
+위치 오차 3 개는 목표 위치에서 지금 위치를 뺀 값입니다. 방향 오차 3 개는 지금 방향에서 목표 방향까지 더 돌아야 하는 회전을
+"회전축 방향 × 돌릴 각도(rad)" 로 적은 숫자 3 개입니다. 회전 행렬에서 이 숫자를 구하는 법은 [Rigid Transforms](../transforms/README.md) 에서 다뤘고, 식은 심화에 있습니다.
+
+이 오차에 $6 \times n$ Jacobian 을 써서 같은 반복을 합니다. 위치 오차의 단위는 m 이고 방향 오차의 단위는 rad 이라서, 그대로 두면 1 cm(0.01 m)와
+$0.57°$(0.01 rad)가 같은 크기로 계산됩니다. 그래서 두 칸에 서로 다른 가중치를 곱하기도 합니다.
+
+MoveIt 2 의 KDL plugin 은 이 가중치를 `orientation_vs_position`(기본 1.0)으로 정하고, `position_only_ik` 를 켜면 위치만 맞춥니다.
+
+<details><summary><b>심화: 방향 오차의 식</b></summary>
+
+$R$ 이 지금 방향의 회전 행렬이고 $R_d$ 가 목표 방향의 회전 행렬이면 6 칸 오차 vector 는 아래와 같습니다.
+
 $$
 \mathbf e = \begin{bmatrix} \mathbf p_d - \mathbf p \\ \log(R_d R^\top) \end{bmatrix}
 $$
 
-아랫칸은 지금 방향 $R$ 에서 목표 방향 $R_d$ 까지 더 돌아야 하는 회전 $R_dR^\top$ 을 rotation vector 로 바꾼 값인데요. rotation vector 는
-회전축 방향을 가리키고 길이가 회전 각도인 숫자 3 개인데, 회전 행렬에서 이 vector 를 구하는 방법은 [Rigid Transforms](../transforms/README.md)
-에서 다뤘습니다. 이 오차에 $6 \times n$ Jacobian 을 써서 같은 반복을 합니다. 위치 오차의 단위는 m 이고 방향 오차의 단위는 rad 이라서, 그대로 두면 1 cm 와 $0.57°$(0.01 rad)가 같은 크기로 계산됩니다. 그래서 두
-칸에 다른 무게를 곱하기도 하는데, MoveIt 2 의 KDL plugin 은 이 무게를 `orientation_vs_position`(기본 1.0)으로 정하고 `position_only_ik` 를
-켜면 위치만 맞춥니다.
+$R_dR^\top$ 는 지금 방향에서 목표 방향까지 더 돌아야 하는 회전이고, $\log$ 는 이 회전 행렬에서 회전축 × 각도를 숫자 3 개로 뽑는 계산입니다.
+이 숫자 3 개를 rotation vector 라고 합니다.
+
+</details>
 
 joint 가 맞출 숫자보다 많으면 답이 끝없이 많습니다. link 길이가 모두 1 인 3 관절 평면 팔은 $(30°, 30°, 30°)$, $(60°, -30°, 60°)$,
 $(90°, -60°, 30°)$ 가 모두 손끝 $(1.366, 2.366)$ 에 닿습니다. 세 자세 모두 $30°$, $60°$, $90°$ 방향을 가리키는 길이 1 인 vector 세 개를 순서만
@@ -578,10 +636,13 @@ $(90°, -60°, 30°)$ 가 모두 손끝 $(1.366, 2.366)$ 에 닿습니다. 세 �
 
 ![link 길이 1 인 3 관절 팔의 세 자세가 같은 손끝 (1.366, 2.366) 에 닿는다. 같은 vector 세 개를 다른 순서로 더했다](figures/redundant.svg)
 
-$\theta_1$ 을 $30°$ 와 $90°$ 사이 어느 값으로 정해도 나머지 두 joint 로 손끝을 맞출 수 있습니다. 이런 팔을 **redundant** 하다고 하는데, 7 관절 팔인
-Franka Panda 나 KUKA iiwa 로 숫자 6 개인 pose 를 맞출 때가 그렇습니다. 남는 joint 로는 장애물을 피하거나 joint 범위 한가운데에 머무는 자세를 고를 수
-있고요. MoveIt 2 문서는 `kinematics_solver_search_resolution` 을 7 관절 팔에서 남는 joint 하나의 값을 바꿔 가며 답을 찾을 때 쓰는 간격이라고
-설명합니다. 반대로 집게를 뺀 joint 가 5 개인 SO-101 은 임의로 고른 pose 에 대부분 정확히 닿지 못해서, IK 는 위치와 방향 사이의 타협점을 냅니다.
+세 자세의 $\theta_1$ 은 $30°$, $60°$, $90°$ 로 다른데도 나머지 두 joint 로 손끝을 맞출 수 있습니다. 이런 팔을 **redundant** 하다고 하는데,
+7 관절 팔인 Franka Panda 나 KUKA iiwa 로 숫자 6 개인 pose 를 맞출 때가 그렇습니다.
+
+남는 joint 로는 장애물을 피하거나 joint 범위 한가운데에 머무는 자세를 고를 수 있습니다. MoveIt 2 문서는 `kinematics_solver_search_resolution` 을
+7 관절 팔에서 남는 joint 하나의 값을 바꿔 가며 답을 찾을 때 쓰는 간격이라고 설명합니다.
+
+반대로 집게를 뺀 joint 가 5 개인 SO-101 은 임의로 고른 pose 에 대부분 정확히 닿지 못해서, IK 는 위치와 방향 사이에서 타협한 자세를 구합니다.
 
 **확인 문제.** joint 가 7 개인 팔로 손끝의 위치와 방향을 맞출 때 Jacobian 의 크기는 얼마일까요? $J\Delta\mathbf q = \mathbf e$ 의 해는 하나일까요?
 
@@ -594,34 +655,52 @@ pseudo-inverse 는 그중 joint 를 가장 적게 돌리는 해를 고릅니다.
 
 ## joint limit 과 IK solver
 
-실제 joint 는 URDF 의 `<limit>` 에 적힌 범위 안에서만 돕니다. 반복 계산이 이 joint limit 밖의 값을 내면 로봇이 갈 수 없으므로 step 마다 joint
-angle 을 범위 안으로 자르는데(clip), 그러면 계산이 limit 에 걸려 목표에 닿지 못한 채 멈추기도 합니다. $\theta_1$ 의 범위가 $-90°$ ~ $90°$ 인
-팔로 목표 $(0.5, 1.5)$ 를 pseudo-inverse 로 풀어 봅시다. $(90°, -90°)$ 에서 출발하면 첫 step 의 $\theta_1 = 118.65°$ 가 $90°$ 로 잘려 제자리로
-돌아오고, 이를 되풀이하다 남은 거리 0.707 에서 멈춥니다. 같은 팔도 $(0°, 90°)$ 에서 출발하면 elbow-down 답 $(33.80°, 75.52°)$ 에 닿기 때문에, joint
-limit 안에서 무작위로 고른 자세에서 다시 푸는 **random restart** 를 씁니다.
+실제 joint 는 URDF 의 `<limit>` 에 적힌 범위 안에서만 돕니다. 반복 계산이 이 joint limit 밖의 값을 구하면 로봇이 갈 수 없으므로 step 마다 joint
+angle 을 범위 안으로 자르는데(clip), 그러면 계산이 limit 에 걸려 목표에 닿지 못한 채 멈추기도 합니다.
 
-MoveIt 2 에서는 IK solver 를 plugin 으로 바꿔 끼울 수 있습니다. 어떤 plugin 을 쓸지와 IK 한 번에 쓸 시간 `kinematics_solver_timeout` 은 로봇 설정
-package 의 `kinematics.yaml` 에 적습니다. timeout 은 값이 없으면 0.05 초이고, Setup Assistant 가 만든 파일에는 0.005 초가 들어갑니다.
+$\theta_1$ 의 범위가 $-90°$ ~ $90°$ 인 팔로 목표 $(0.5, 1.5)$ 를 pseudo-inverse 로 풀어 봅시다. $(90°, -90°)$ 에서 출발하면 첫 step 의 $\Delta\mathbf q$ 는
+$(0.5, 0)$ rad 이라 $\theta_1 = 90° + 28.65° = 118.65°$ 가 되고, 이 값이 $90°$ 로 잘려 자세가 $(90°, -90°)$ 로 돌아옵니다.
+$\theta_2$ 는 처음부터 움직이지 않으므로 같은 계산을 되풀이해도 자세가 그대로이고, 남은 거리 0.707 에서 멈춥니다.
 
-| plugin | 푸는 방식 | 기본 설정 (MoveIt 2 / ROS 2 Jazzy 소스와 문서) |
+같은 팔도 $(0°, 90°)$ 에서 출발하면 elbow-down 답 $(33.80°, 75.52°)$ 에 닿습니다. 그래서 막힐 때는 joint limit 안에서
+무작위로 고른 자세에서 다시 푸는 **random restart** 를 씁니다.
+
+MoveIt 2 에서는 IK solver 를 plugin 으로 바꿔 끼울 수 있고, 기본 plugin 은 KDL 입니다. 어떤 plugin 을 쓸지와 IK 한 번에 쓸 시간 `kinematics_solver_timeout` 은
+로봇 설정 package 의 `kinematics.yaml` 에 적습니다. timeout 은 값이 없으면 0.05 초이고, 설정 도구인 MoveIt Setup Assistant 가 만든 파일에는 0.005 초(5 ms)가 적힙니다.
+
+| plugin | 다른 점 | 기본 설정 (MoveIt 2 / ROS 2 Jazzy 소스와 문서) |
 | --- | --- | --- |
-| KDL | SVD pseudo-inverse 의 Newton 반복, random restart | 한 번에 최대 500 step, 오차 1e-5 이하에서 성공 |
-| TRAC-IK | KDL 식 반복과 SQP 최적화를 동시에 실행 | 오차 1e-5, `solve_type` 기본 Distance |
-| pick_ik | bio_ik 를 다시 구현한 gradient descent 와 evolutionary algorithm | 튜토리얼 예시: 위치 0.001 m, 방향 0.01 rad |
-| IKFast | OpenRAVE 가 로봇마다 생성한 해석적 풀이 C++ 코드 | 몇 microsecond, 6·7 관절 팔에서 시험 |
+| KDL | 이 강의의 pseudo-inverse 반복에 random restart 를 더함 | 한 번에 최대 500 step, 오차 1e-5(= 0.00001) 이하에서 성공 |
+| TRAC-IK | KDL + random restart(KDL-RR)와 SQP 최적화를 동시에 실행 | 오차 1e-5, `solve_type` 기본 Distance |
+| pick_ik | gradient descent 로 오차를 줄임 | 튜토리얼 예시: 위치 0.001 m, 방향 0.01 rad |
+| IKFast | 로봇마다 생성한 해석적 풀이 코드 | 몇 microsecond, 6·7 관절 팔에서 시험 |
 
-KDL plugin 은 위치 오차와 방향 오차 중 큰 쪽이 1e-5(위치로는 0.01 mm) 아래로 내려가면 성공으로 보고, 오차가 커지면 걸음을 줄이는데요. joint limit 을
-넘으려는 joint 는 limit 까지만 움직이게 자르고 다음 step 에서 그 joint 의 무게를 0.01 로 낮춰 덜 움직이게 합니다. 첫 시도가 실패하면 무작위 시작
-자세로 timeout 까지 다시 풉니다. TRAC-IK 는 joint limit 이 있는 팔에서 KDL 의 Newton 반복이 자주 수렴하지 못하는 문제를 고치려고 만든 solver 입니다. limit 에 막히면
-무작위로 건너뛰는 KDL-RR 과, joint limit 을 제약으로 다루는 SQP(sequential quadratic programming) 최적화를 동시에 실행합니다. ROS 2 Jazzy 용 plugin 의 기본
-`solve_type` 인 Distance 는 timeout 을 다 쓴 뒤 seed 에 가장 가까운 답을 돌려줍니다.
+KDL plugin 은 위치 오차와 방향 오차 중 큰 쪽이 1e-5(위치로는 0.01 mm) 아래로 내려가면 성공으로 봅니다. 오차가 커지면 step 의 크기를 줄입니다.
+joint limit 을 넘으려는 joint 는 limit 까지만 움직이게 자르고 다음 step 에서 그 joint 의 가중치를 0.01 로 낮춰 덜 움직이게 합니다.
+첫 시도가 실패하면 무작위 시작 자세로 timeout 까지 다시 풉니다.
+
+TRAC-IK 는 joint limit 이 있는 팔에서 KDL 의 Newton 반복이 자주 수렴하지 못하는 문제를 고치려고 만든 solver 입니다.
+limit 에 막히면 무작위로 건너뛰는 KDL-RR 과, joint limit 을 제약 조건으로 넣고 푸는 최적화 SQP(sequential quadratic programming)를 동시에 실행합니다.
+ROS 2 Jazzy 용 plugin 의 기본 `solve_type` 인 Distance 는 timeout 을 다 쓴 뒤 seed 에 가장 가까운 답을 고릅니다.
 
 ![IK 성공률 비교. 손이 닿는 무작위 자세 10,000 개, 오차 1e-5, 시간 5 ms 에서 KDL·KDL-RR·TRAC-IK 의 성공률. Franka Panda 62.0%·93.2%·99.9%, KUKA iiwa 14 38.1%·95.2%·99.9%, UR5 16.5%·88.6%·99.2%, Jaco2 26.3%·97.9%·99.9%](figures/trac-ik-rates.svg)
 
 TRAC-IK README 의 비교에서는 팔마다 손이 닿는 무작위 자세 10,000 개를 만들고, joint limit 한가운데의 자세에서 출발해 pose 를 오차 1e-5 로
-5 ms 안에 풀게 했습니다. 이때 TRAC-IK 는 첫 답을 찾자마자 돌려주는 Speed 모드였습니다. 위 그림의 KDL 은 KDL library 의 joint limit 을 지키는 Newton
-solver 이고, MoveIt 의 KDL plugin 은 여기에 joint 무게 조절과 random restart 를 더한 별도 구현입니다. README 에 따르면 두 solver 모두 mesh 를 보지
-않으므로, IK 답이 로봇 자신이나 주변 물체와 부딪히는지는 MoveIt 같은 상위 프로그램이 따로 검사합니다.
+5 ms 안에 풀게 했습니다. 이때 TRAC-IK 는 첫 답을 찾자마자 끝내는 설정이었습니다.
+
+위 그림의 KDL 은 KDL library 의 joint limit 을 지키는 Newton solver 이고, KDL-RR 은 여기에 random restart 를 더한 것입니다.
+MoveIt 의 KDL plugin 은 이 KDL library 를 바탕으로 joint 가중치 조절과 random restart 를 더해 따로 만든 plugin 입니다.
+README 에 따르면 KDL 과 TRAC-IK 모두 mesh 를 쓰지 않으므로, IK 답이 로봇 자신이나 주변 물체와 부딪히는지는 MoveIt 같은 상위 프로그램이 따로 검사합니다.
+
+<details><summary><b>심화: plugin 의 세부 구성</b></summary>
+
+KDL plugin 은 SVD 로 pseudo-inverse 를 계산합니다. TRAC-IK 의 `solve_type` 이 Speed 이면 첫 답을 찾자마자 반환하고, Distance 이면 timeout 을 다 쓴 뒤
+seed 에 가장 가까운 답을 고릅니다.
+
+pick_ik 는 bio_ik 를 다시 구현한 solver 로, gradient descent 와 evolutionary algorithm 을 함께 씁니다. IKFast 는 OpenRAVE 가 로봇마다
+해석적 풀이를 C++ 코드로 생성합니다.
+
+</details>
 
 **확인 문제.** $\theta_1$ 의 범위가 $-90°$ ~ $90°$ 일 때 반복 계산이 $\theta_1 = 109.33°$ 를 냈습니다. clip 하면 몇 도가 되고, 목표 $(0.5, 1.5)$ 에는
 어떤 답을 써야 할까요?
@@ -652,8 +731,8 @@ $\cos\theta_2$ 가 $-1$ 과 $1$ 사이를 벗어나면 목표가 workspace 밖�
 <details><summary>답 보기</summary>
 
 오차 $\mathbf e$ 를 재고 $J\Delta\mathbf q = \mathbf e$ 를 풀어 joint angle 을 고치기를 되풀이합니다. pseudo-inverse 는 선형 근사로 오차가 0 이 되는 곳으로
-가서 남은 거리가 $0.707 \to 0.176 \to 0.013 \to 0.00009$ 로 빠르게 줄고요. Jacobian transpose 는 inverse 없이 gradient 의 반대 방향으로 가서 느리고,
-$\alpha$ 가 크면 목표를 지나쳐 발산합니다. 어느 답에 도착할지는 시작 자세가 정합니다.
+가서 남은 거리가 $0.707 \to 0.176 \to 0.013 \to 0.00009$ 로 빠르게 줄어듭니다. Jacobian transpose 는 inverse 없이 gradient 의 반대 방향으로 가서 느리고,
+$\alpha$ 가 크면 목표를 지나쳐 발산합니다. 어느 답에 도착하는지는 시작 자세에 달렸습니다.
 
 </details>
 
@@ -672,7 +751,7 @@ pseudo-inverse 는 방향마다 오차를 배율 $\sigma$ 로 나눠서 돌릴 �
 <details><summary>답 보기</summary>
 
 반복 계산에는 답이 있는지 판단하는 단계가 없어서 닿지 않는 목표도 계속 쫓습니다. pseudo-inverse 는 팔을 펴다가 singularity 근처에서 joint 를
-42 rad 돌리라는 값을 내고, $\lambda = 0.5$ 인 DLS 는 팔을 쭉 펴고 남은 거리 1 에서 멈춥니다. joint limit 에 막혀 멈추면 limit 안에서 무작위로 고른
+42 rad 돌리라고 하고, $\lambda = 0.5$ 인 DLS 는 팔을 쭉 펴고 남은 거리 1 에서 멈춥니다. joint limit 에 막혀 멈추면 limit 안에서 무작위로 고른
 시작 자세에서 다시 푸는 random restart 를 씁니다.
 
 </details>
@@ -681,8 +760,8 @@ MoveIt 2 의 IK plugin 은 서로 어떻게 다를까요?
 
 <details><summary>답 보기</summary>
 
-KDL 은 SVD pseudo-inverse 의 Newton 반복에 random restart 를 더합니다. TRAC-IK 는 KDL 식 반복과 SQP 최적화를 동시에 실행해 joint limit 에 막히는
-실패를 줄이고, 그림의 비교에서는 성공률이 네 팔 모두 99.2% ~ 99.9% 입니다. pick_ik 는 gradient descent 와 evolutionary algorithm 을 쓰고, IKFast 는 로봇마다 해석적
+KDL 은 pseudo-inverse 의 Newton 반복에 random restart 를 더합니다. TRAC-IK 는 KDL 식 반복과 joint limit 을 제약으로 넣는 SQP 최적화를 동시에 실행해 joint limit 에 막히는
+실패를 줄이고, 그림의 비교에서는 성공률이 네 팔 모두 99.2% ~ 99.9% 입니다. pick_ik 는 gradient descent 를 쓰고, IKFast 는 로봇마다 해석적
 풀이 코드를 생성해 몇 microsecond 에 풉니다.
 
 </details>
@@ -695,7 +774,7 @@ IK 로 구하는 것은 목표 자세의 joint angle 뿐입니다. 지금 자세
 ## 참고 자료
 
 - Samuel R. Buss, [Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares methods](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/ikmethods/iksurvey.pdf)
-  — Jacobian transpose·pseudo-inverse·DLS 를 한 문서에서 비교합니다. 5 절(DLS)과 6 절(SVD)에서 이 강의의 $\sigma$ 표처럼 방향마다 나눠서 봅니다
+  — Jacobian transpose·pseudo-inverse·DLS 를 한 문서에서 비교합니다. 5 절(DLS)과 6 절(SVD)에서 이 강의의 $\sigma$ 표처럼 방향마다 나눠 설명합니다
 - Lynch & Park, [Modern Robotics](https://hades.mech.northwestern.edu/index.php/Modern_Robotics) 5 장·6 장 — 3 차원 팔의 Jacobian,
   singularity 의 종류(5.3 절), Newton 법 IK 를 수식으로 정리합니다
 - Russ Tedrake, [Robotic Manipulation — Ch. 3](https://manipulation.csail.mit.edu/pick.html) 의 "Differential inverse kinematics"·"Are
@@ -704,7 +783,7 @@ IK 로 구하는 것은 목표 자세의 joint angle 뿐입니다. 지금 자세
   — `kinematics.yaml` 의 parameter 와 KDL·TRAC-IK plugin 설정. [pick_ik](https://moveit.picknik.ai/main/doc/how_to_guides/pick_ik/pick_ik_tutorial.html)·[IKFast](https://moveit.picknik.ai/main/doc/examples/ikfast/ikfast_tutorial.html)
   튜토리얼도 같은 문서에 있습니다
 - MoveIt 2 소스, [kdl_kinematics_plugin.cpp](https://github.com/moveit/moveit2/blob/main/moveit_kinematics/kdl_kinematics_plugin/src/kdl_kinematics_plugin.cpp)
-  — `searchPositionIK` 에는 random restart 가 있고, `CartToJnt` 에서는 걸음 줄이기와 joint limit 자르기를 봅니다
+  — `searchPositionIK` 에 random restart 가 구현돼 있고, `CartToJnt` 에 step 줄이기와 joint limit 자르기가 구현돼 있습니다
 - TRACLabs, [trac_ik](https://github.com/traclabs/trac_ik) — README 에 팔 25 개 chain 의 KDL·KDL-RR·TRAC-IK 성공률과 평균 시간 표가 있습니다
 - [mink](https://github.com/kevinzakka/mink) — MuJoCo 위에서 반복 IK 를 푸는 Python library. joint 위치·속도 한계와 충돌 회피를 IK 의 제약으로
   함께 다룹니다

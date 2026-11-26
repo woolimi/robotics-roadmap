@@ -221,7 +221,7 @@ function Words({ f }: { f: number }) {
           { from: 1 * BEAT, text: '"이 사진에 뭐가 있어?" 하고 물으면 "바나나" 라고 씁니다' },
           { from: 2 * BEAT, text: '글은 한 조각씩 이어 쓰면서 완성합니다' },
           { from: 3 * BEAT, text: '그렇다면 답으로 글 대신 로봇이 할 행동을 쓰게 하면 어떨까요?' },
-          { from: 4 * BEAT, text: '사진과 지시를 읽고, 행동을 글 쓰듯 이어 쓰는 모델이 됩니다' },
+          { from: 4 * BEAT, text: '사진과 지시를 읽고 행동을 글 쓰듯 이어 쓰는 모델이 만들어집니다' },
         ]}
       />
     </>
@@ -369,7 +369,7 @@ function Know({ f }: { f: number }) {
           { from: 0 * BEAT, text: '이제 로봇은 "바나나 집어" 를 받고 바나나 쪽으로 손을 뻗습니다' },
           { from: 1 * BEAT, text: '손을 뻗어 집는 동작은 시연에서 배운 것입니다' },
           { from: 2 * BEAT, text: '어느 물건이 바나나인지는 인터넷에서 배운 것입니다' },
-          { from: 3 * BEAT, text: '하지만 "셔츠를 개" 는 뜻을 알아도, 개는 손동작이 시연에 없으면 못 합니다' },
+          { from: 3 * BEAT, text: '하지만 "셔츠를 접어" 의 뜻을 알아도 접는 손동작이 시연에 없으면 못 합니다' },
           { from: 4 * BEAT, text: '인터넷은 말과 물체를 알려 줄 뿐, 새 동작을 만들어 주지는 않습니다' },
         ]}
       />
@@ -430,9 +430,9 @@ function NewRobot({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '같은 글자도 로봇마다 다른 각도를 뜻할 수 있어서, 새 로봇에는 맞춰 줘야 합니다' },
+          { from: 0 * BEAT, text: '같은 글자도 로봇마다 다른 각도를 뜻할 수 있어 새 로봇에는 맞춰야 합니다' },
           { from: 1 * BEAT, text: '그래서 새 로봇의 시연을 보여 주고 조금 더 학습시킵니다' },
-          { from: 2 * BEAT, text: '큰 모델 전체를 고치지 않고 작은 덧붙임만 학습해도, 거의 같은 결과가 나옵니다' },
+          { from: 2 * BEAT, text: '큰 모델 전체 말고 작은 덧붙임만 학습해도 거의 같은 결과가 나옵니다' },
         ]}
       />
     </>
@@ -539,7 +539,7 @@ const CHAPTERS = [
   { title: '처음 보는 물건', beats: SEEN_BEATS, Scene: Banana1 },
   { title: '글로 답하는 모델', beats: WORDS_BEATS, Scene: Words },
   { title: '각도를 글자로', beats: WRITE_BEATS, Scene: Angle },
-  { title: '알려 주는 것과 못 하는 것', beats: KNOW_BEATS, Scene: Know },
+  { title: '인터넷이 주는 것과 못 주는 것', beats: KNOW_BEATS, Scene: Know },
   { title: '새 로봇', beats: NEW_BEATS, Scene: NewRobot },
   { title: '남은 한계', beats: HARD_BEATS, Scene: Hard },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

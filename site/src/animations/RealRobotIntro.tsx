@@ -103,7 +103,7 @@ function Setup({ f }: { f: number }) {
           { from: 1 * BEAT, text: '먼저 사람이 팔을 조종하며 같은 일을 여러 번 보여 줍니다' },
           { from: 2 * BEAT, text: '모델은 그 기록을 보고 움직임을 배웁니다' },
           { from: 3 * BEAT, text: '실행할 때는 사진을 보고, 모델이 정하고, 팔이 움직이는 일을 되풀이합니다' },
-          { from: 4 * BEAT, text: '그런데 시간 간격, 각도 기준, 카메라 위치가 시연 때와 조금만 달라도 실패합니다' },
+          { from: 4 * BEAT, text: '그런데 시간 간격, 각도 기준, 카메라 위치가 조금만 달라도 실패합니다' },
         ]}
       />
     </>
@@ -112,7 +112,7 @@ function Setup({ f }: { f: number }) {
 
 // ---------- chapter 2: the same beat, and bundles waiting in a queue ----------
 
-const BEAT_BEATS = 5
+const BEAT_BEATS = 6
 const QCELLS = 10
 const QX = 190
 
@@ -170,11 +170,12 @@ function Rhythm({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '팔은 시연 때와 같은 박자로 목표를 하나씩 받아야 합니다' },
+          { from: 0 * BEAT, text: '팔은 시연 때와 같은 박자로 목표를 하나씩 전달받아야 합니다' },
           { from: 1 * BEAT, text: '박자가 느려지면 같은 동작이 느린 화면처럼 재생됩니다' },
           { from: 2 * BEAT, text: '그래서 모델은 앞으로 갈 목표를 한 번에 묶음으로 내놓습니다' },
           { from: 3 * BEAT, text: '묶음은 줄에 서 있다가 박자마다 하나씩 팔로 나갑니다' },
-          { from: 4 * BEAT, text: '줄이 비면 사진을 보고 다시 계산합니다. 줄이 있는 동안은 새 사진을 보지 않습니다' },
+          { from: 4 * BEAT, text: '줄이 비면 사진을 보고 다시 계산합니다' },
+          { from: 5 * BEAT, text: '줄이 있는 동안은 새 사진을 보지 않습니다' },
         ]}
       />
     </>
@@ -241,7 +242,7 @@ function Slow({ f }: { f: number }) {
             <rect key={k} x={qx(k)} y={204} width={44} height={40} rx={5} fill={ANIM.accent} opacity={k < 3 ? 0.15 : 0.6} stroke={k < 3 ? ANIM.object : ANIM.border} strokeDasharray={k < 3 ? '4 3' : undefined} />
           ))}
           <Arrow d={line(qx(3) + 22, 150, qx(3) + 22, 198)} t={queueIn} color={ANIM.accent} />
-          <Label x={qx(1) + 22} y={266} text="이미 지난 몫" color={ANIM.object} size={13} />
+          <Label x={qx(1) + 22} y={266} text="이미 지난 부분" color={ANIM.object} size={13} />
         </g>
 
         <g opacity={routes}>
@@ -262,7 +263,7 @@ function Slow({ f }: { f: number }) {
           { from: 1 * BEAT, text: '줄이 빈 뒤에야 계산을 시작하면, 그동안 팔이 멈춰 섭니다' },
           { from: 2 * BEAT, text: '줄이 다 비기 전에 미리 계산을 시작하면 팔이 멈추지 않습니다' },
           { from: 3 * BEAT, text: '늦게 도착한 묶음은 이미 지나간 앞부분을 버리고 이어 붙입니다' },
-          { from: 4 * BEAT, text: '다만 서로 다른 길을 고른 두 묶음을 섞으면 한가운데, 곧 상자로 향합니다' },
+          { from: 4 * BEAT, text: '다만 서로 다른 길을 고른 두 묶음을 섞으면 한가운데, 즉 상자 쪽으로 향합니다' },
         ]}
       />
     </>
@@ -271,7 +272,7 @@ function Slow({ f }: { f: number }) {
 
 // ---------- chapter 4: the same conditions as the demonstrations ----------
 
-const SAME_BEATS = 6
+const SAME_BEATS = 7
 
 const pt = (cx: number, cy: number, r: number, deg: number) => ({ x: cx + r * Math.sin((deg * Math.PI) / 180), y: cy - r * Math.cos((deg * Math.PI) / 180) })
 
@@ -348,11 +349,12 @@ function Same({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '팔은 정해 둔 기준선에서부터 관절 각도를 잽니다' },
-          { from: 1 * BEAT, text: '기준선이 조금 달라지면 같은 자세도 다른 각도로 읽힙니다' },
+          { from: 1 * BEAT, text: '기준선이 조금 달라지면 같은 자세도 각도가 다르게 나옵니다' },
           { from: 2 * BEAT, text: '그 작은 차이가 팔 끝에서는 훨씬 크게 벌어집니다' },
           { from: 3 * BEAT, text: '카메라가 옆으로 조금 밀리면 사진 속 큐브의 자리가 달라집니다' },
-          { from: 4 * BEAT, text: '모델은 사진 속 자리를 보고 움직이므로, 큐브가 그대로여도 옆을 집게 됩니다' },
-          { from: 5 * BEAT, text: '조명이 바뀌어도 사진이 통째로 달라집니다. 카메라와 조명은 시연 때처럼 고정합니다' },
+          { from: 4 * BEAT, text: '모델은 사진 속 자리를 보고 움직여서 큐브가 그대로여도 옆을 집습니다' },
+          { from: 5 * BEAT, text: '조명이 바뀌어도 사진이 통째로 달라집니다' },
+          { from: 6 * BEAT, text: '카메라와 조명은 시연 때처럼 고정합니다' },
         ]}
       />
     </>
@@ -436,7 +438,8 @@ function Safety({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '모델은 시연한 범위 밖에서 무엇을 낼지 알 수 없습니다' },
-          { from: 1 * BEAT, text: '그래서 한 번에 움직일 수 있는 양에 한도를 둡니다. 엉뚱한 목표도 조금씩만 따라갑니다' },
+          { from: 1 * BEAT, text: '그래서 한 번에 움직일 수 있는 양에 한도를 둡니다' },
+          { from: 1 * BEAT + 60, text: '엉뚱한 목표도 조금씩만 따라갑니다' },
           { from: 2 * BEAT, text: '손 닿는 곳에는 팔의 전원을 끊는 스위치를 둡니다' },
           { from: 3 * BEAT, text: '전원이 끊기면 팔이 처지니, 아래를 비워 두고 낮은 자세에서 시작합니다' },
         ]}
@@ -447,7 +450,7 @@ function Safety({ f }: { f: number }) {
 
 // ---------- chapter 6: counting success ----------
 
-const COUNT_BEATS = 7
+const COUNT_BEATS = 11
 const TRIALS = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1]
 
 function Count({ f }: { f: number }) {
@@ -578,7 +581,11 @@ function Count({ f }: { f: number }) {
           { from: 3 * BEAT, text: '두 모델을 비교할 때는 같은 배치에서 순서를 번갈아 시도합니다' },
           { from: 4 * BEAT, text: '실패를 자리별로 모아 보면 한쪽에 몰려 있기도 합니다' },
           { from: 5 * BEAT, text: '그 자리의 시연을 더 모아 다시 학습하고, 다시 실행하고 평가합니다' },
-          { from: 6 * BEAT, text: '박자는 tick, 줄은 queue, 미리 계산은 비동기 추론, 각도의 기준은 calibration, 성공률의 범위는 신뢰 구간이라고 부릅니다' },
+          { from: 6 * BEAT, text: '박자는 tick 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '줄은 queue 입니다' },
+          { from: 8 * BEAT, text: '미리 계산은 비동기 추론입니다' },
+          { from: 9 * BEAT, text: '각도의 기준은 calibration 입니다' },
+          { from: 10 * BEAT, text: '성공률의 범위는 신뢰 구간입니다' },
         ]}
       />
     </>

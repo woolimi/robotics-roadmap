@@ -32,7 +32,7 @@ const SPLIT_X = [60, 320, 580]
 const SPLIT_NAMES = ['카메라', '판단', '바퀴']
 const TICK_GAP = [24, 40, 8] // denser ticks = a faster rhythm
 const RATE_LABEL = ['꾸준히', '천천히', '아주 빠르게']
-const SPLIT_BEATS = 6
+const SPLIT_BEATS = 7
 
 function Split({ f }: { f: number }) {
   const intro = 1 - beat(f, 1, 20)
@@ -128,10 +128,11 @@ function Split({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇이 빨간 컵을 보고 다가가려 합니다' },
           { from: 1 * BEAT, text: '이 일을 카메라, 판단, 바퀴 세 프로그램이 나눠 맡습니다' },
-          { from: 2 * BEAT, text: '셋은 일하는 속도가 제각각이고, 바퀴가 가장 빠릅니다' },
+          { from: 2 * BEAT, text: '셋은 일하는 주기가 제각각이고, 바퀴가 가장 자주 일합니다' },
           { from: 3 * BEAT, text: '프로그램이 하나뿐이면 판단이 오래 걸릴 때 바퀴도 함께 멈춥니다' },
           { from: 4 * BEAT, text: '따로 나눠 두면 판단이 꺼져도 카메라와 바퀴는 계속 일합니다' },
-          { from: 5 * BEAT, text: '이렇게 나눈 프로그램 하나를 node, 프로그램 사이의 통로를 topic 이라고 부릅니다' },
+          { from: 5 * BEAT, text: '이렇게 나눈 프로그램 하나를 node 라고 부릅니다' },
+          { from: 6 * BEAT, text: '프로그램 사이의 통로는 topic 입니다' },
         ]}
       />
     </>
@@ -143,7 +144,7 @@ function Split({ f }: { f: number }) {
 const LEFT = { x: 60, y: 100, w: 150, h: 60 }
 const RIGHT = { x: 590, y: 100, w: 150, h: 60 }
 const LANE_Y = 130
-const TALK_BEATS = 7
+const TALK_BEATS = 9
 
 function Talk({ f }: { f: number }) {
   const streamOn = beat(f, 0, 20) * (1 - beat(f, 2, 20))
@@ -157,8 +158,8 @@ function Talk({ f }: { f: number }) {
   const names = beat(f, 6, 40)
   const pair = 1 - names
   const cols = [
-    { x: 140, term: 'topic', body: '계속 흘려보내기' },
-    { x: 400, term: 'service', body: '묻고 답하기' },
+    { x: 140, term: 'topic', body: '계속 흐르는 값' },
+    { x: 400, term: 'service', body: '질문과 응답' },
     { x: 660, term: 'action', body: '오래 걸리는 일' },
   ]
   return (
@@ -253,7 +254,9 @@ function Talk({ f }: { f: number }) {
           { from: 3 * BEAT, text: '"주방까지 가" 는 오래 걸리는 일입니다' },
           { from: 4 * BEAT, text: '가는 동안 진행 소식이 계속 오고요' },
           { from: 5 * BEAT, text: '길이 막히면 도중에 멈추라고 할 수도 있습니다' },
-          { from: 6 * BEAT, text: '계속 흘리기는 topic, 묻고 답하기는 service, 오래 걸리는 일은 action 이라고 부릅니다' },
+          { from: 6 * BEAT, text: '계속 흘리는 통로는 topic 입니다' },
+          { from: 7 * BEAT, text: '묻고 답하는 방식은 service 입니다' },
+          { from: 8 * BEAT, text: '오래 걸리는 일은 action 입니다' },
         ]}
       />
     </>
@@ -262,7 +265,7 @@ function Talk({ f }: { f: number }) {
 
 // ---------- chapter 3: delivery promises ----------
 
-const PROMISE_BEATS = 6
+const PROMISE_BEATS = 7
 
 function Delivery({ f }: { f: number }) {
   const drop = beat(f, 0, 20) * (1 - beat(f, 1, 16))
@@ -361,7 +364,8 @@ function Delivery({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그래서 보내는 쪽과 받는 쪽이 각자 주고받는 방식을 정합니다' },
           { from: 3 * BEAT, text: '두 약속이 어긋나면 연결이 안 되는데, 오류도 없이 사진만 오지 않습니다' },
           { from: 4 * BEAT, text: '받는 쪽이 느리면 사진이 줄에 쌓이고, 가장 오래된 것부터 꺼냅니다' },
-          { from: 5 * BEAT, text: '줄을 짧게 두면 늘 가장 새 사진을 봅니다. 이 약속을 QoS 라고 부릅니다' },
+          { from: 5 * BEAT, text: '줄을 짧게 두면 늘 가장 새 사진을 봅니다' },
+          { from: 6 * BEAT, text: '이 약속을 QoS 라고 부릅니다' },
         ]}
       />
     </>
@@ -376,7 +380,7 @@ const Y_SCHED = 100
 const Y_WORKER = 170
 const Y_OWN = 240
 const BAR = { from: 3, to: 7 }
-const TURN_BEATS = 6
+const TURN_BEATS = 7
 
 function Turn({ f }: { f: number }) {
   const sched = Array.from({ length: TL.ticks }, (_, k) => fade(f, 8 + k * 7, 20 + k * 7))
@@ -452,8 +456,9 @@ function Turn({ f }: { f: number }) {
           { from: 1 * BEAT, text: '그런데 일꾼이 한 명이면 한 번에 한 가지 일만 합니다' },
           { from: 2 * BEAT, text: '사진 처리가 오래 걸리면 일꾼이 그 일에 붙잡힙니다' },
           { from: 3 * BEAT, text: '그동안 지나간 제어 차례는 건너뛰어 버립니다' },
-          { from: 4 * BEAT, text: '그러면 제어 간격이 들쭉날쭉해집니다' },
-          { from: 5 * BEAT, text: '아주 빠른 제어는 따로 전용 틀에 두는데, 이 틀을 ros2_control 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '그러면 제어 간격이 불규칙해집니다' },
+          { from: 5 * BEAT, text: '아주 빠른 제어는 별도 구조에 따로 둡니다' },
+          { from: 6 * BEAT, text: '이 구조를 ros2_control 이라고 부릅니다' },
         ]}
       />
     </>
@@ -479,7 +484,7 @@ const CUP = [
   { x: 58, y: 44 },
   { x: 84, y: 40 },
 ]
-const FRAME_BEATS = 7
+const FRAME_BEATS = 8
 
 function Frames({ f }: { f: number }) {
   const show = [beat(f, 0, 30), beat(f, 1, 30), beat(f, 2, 30), beat(f, 3, 30)]
@@ -517,7 +522,7 @@ function Frames({ f }: { f: number }) {
         <g opacity={jump}>
           <Arrow d={line(COL_X[2] + COL_W + 6 + wobble, 74 + wobble * 0.6, COL_X[3] - 6 + wobble, 74 + wobble * 0.6)} t={1} color={ANIM.object} width={3} />
           <text x={(COL_X[2] + COL_W + COL_X[3]) / 2} y={44} textAnchor="middle" fill={ANIM.object} fontSize={14}>
-            가끔 확 바뀜
+            가끔 크게 바뀜
           </text>
           <text x={(COL_X[1] + COL_W + COL_X[2]) / 2} y={44} textAnchor="middle" fill={ANIM.accent} fontSize={14}>
             매끄럽게 이어짐
@@ -543,8 +548,9 @@ function Frames({ f }: { f: number }) {
           { from: 2 * BEAT, text: '출발점 기준으로 말해도 달라지고요' },
           { from: 3 * BEAT, text: '지도 기준으로도 달라집니다' },
           { from: 4 * BEAT, text: '기준끼리 이어 두면 어느 기준으로든 컵의 위치를 말할 수 있습니다' },
-          { from: 5 * BEAT, text: '지도와 출발점 사이는 가끔 확 바뀌지만, 출발점과 몸 사이는 매끄럽게 이어집니다' },
-          { from: 6 * BEAT, text: '기준 하나를 frame, 이 관계를 시간과 함께 기록해 두는 도구를 tf2 라고 부릅니다' },
+          { from: 5 * BEAT, text: '지도와 출발점 사이는 가끔 크게 바뀌지만 출발점과 몸 사이는 매끄럽습니다' },
+          { from: 6 * BEAT, text: '기준 하나를 frame 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '이 관계를 시간과 함께 기록하는 도구는 tf2 입니다' },
         ]}
       />
     </>
@@ -552,7 +558,7 @@ function Frames({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '프로그램 나누기', beats: SPLIT_BEATS, Scene: Split },
+  { title: '프로그램 분리', beats: SPLIT_BEATS, Scene: Split },
   { title: '주고받는 방식', beats: TALK_BEATS, Scene: Talk },
   { title: '전달 약속', beats: PROMISE_BEATS, Scene: Delivery },
   { title: '일하는 차례', beats: TURN_BEATS, Scene: Turn },

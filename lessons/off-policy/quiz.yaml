@@ -48,16 +48,16 @@
   section: 따라-움직이는-target
   variants:
     - question: |
-        neural network 로 Q-learning 을 하면 Q 를 target 쪽으로 고칠수록 target 도 달아나 값이 발산할 수 있다. 왜 그런가?
+        neural network 로 Q-learning 을 하면 Q 를 target 쪽으로 고칠수록 target 도 함께 커져 값이 발산할 수 있다. 왜 그런가?
       choices:
-        - 'learning rate 가 너무 작아서, Q 가 target 에 다가가기 전에 target 이 먼저 멀리 달아나기 때문이다'
+        - 'learning rate 가 너무 작아서, Q 가 target 에 다가가기 전에 target 이 먼저 멀리 커지기 때문이다'
         - 'target 에 들어가는 다음 state 의 Q 도 같은 weight 로 계산해서, weight 를 고치면 target 도 바뀌기 때문이다'
         - 'reward 에 잡음이 섞여 target 이 매번 무작위로 바뀌고 그 오차가 쌓이기 때문이다'
         - 'discount factor 가 0 이라 미래 reward 를 무시하고 지금 reward 만 쫓기 때문이다'
       answer: 1
       explanation: |
         target 은 reward 에 다음 state 의 Q 를 더한 값인데, 그 Q 도 학습 중인 weight 로 계산하므로 weight 를 고치는 순간 target 도 움직인다. 다음
-        state 의 Q 가 더 크게 움직이면 차이가 오히려 커져 발산한다. learning rate 가 작으면 느리게 다가갈 뿐 달아나지는 않는다. reward 가 잡음 없이
+        state 의 Q 가 더 크게 움직이면 차이가 오히려 커져 발산한다. learning rate 가 작으면 느리게 다가갈 뿐 target 이 멀어지지는 않는다. reward 가 잡음 없이
         고정되어 있어도 이 문제는 생긴다. discount factor 가 0 이면 target 에 다음 state 의 Q 가 들어가지 않으므로 오히려 target 이 움직이지 않는다.
     - question: |
         DQN 의 target network 는 무엇을 하는가?
@@ -179,11 +179,11 @@
       choices:
         - 'environment 가 준 reward 를 replay buffer 에 실제보다 크게 기록하기 때문이다'
         - 'discount factor 가 1 보다 커서 미래 reward 가 갈수록 부풀기 때문이다'
-        - '잡음 섞인 추정값 가운데 가장 큰 값을 target 에 써서 위로 튄 잡음이 골라지기 때문이다'
+        - '잡음 섞인 추정값 가운데 가장 큰 값을 target 에 써서 잡음 때문에 높게 나온 값이 골라지기 때문이다'
         - 'replay buffer 가 오래된 transition 을 지워 큰 reward 를 받은 경험만 남기 때문이다'
       answer: 2
       explanation: |
-        추정값 하나하나는 평균적으로 맞아도 여럿 가운데 큰 값을 고르면 위로 튄 잡음을 고르게 되어 평균이 진짜보다 커지고, 그 값이 target 을 거쳐 앞
+        추정값 하나하나는 평균적으로 맞아도 여럿 가운데 큰 값을 고르면 잡음 때문에 높게 나온 값을 고르게 되어 평균이 진짜보다 커지고, 그 값이 target 을 거쳐 앞
         state 의 Q 로 번진다. reward 는 environment 가 준 값을 그대로 기록한다. discount factor 는 0 과 1 사이로 둔다. 오래된 transition 을 지우는
         것은 데이터 분포의 문제이지 큰 값을 고르는 쏠림의 원인이 아니다.
     - question: |
@@ -195,7 +195,7 @@
         - 'target 에 max 대신 다음 state 에서 모든 action 의 Q 를 평균해서 쓴다'
       answer: 0
       explanation: |
-        DQN 은 target network 하나로 가장 좋은 action 을 고르고 그 값까지 읽어서, 위로 튄 값을 고르고 그대로 쓴다. Double DQN 은 action 고르기를 online
+        DQN 은 target network 하나로 가장 좋은 action 을 고르고 그 값까지 읽어서, 잡음 때문에 높게 나온 값을 고르고 그대로 쓴다. Double DQN 은 action 고르기를 online
         network 에 맡기고 값 읽기를 target network 에 맡겨, 잡음이 서로 다르게 섞인 두 network 를 함께 쓴다. network 를 깊게 쌓는 것은 표현력을 바꿀 뿐이다.
         buffer 를 둘 두는 것은 Double DQN 의 방법이 아니다. 모든 action 의 평균은 가장 좋은 action 의 값이 아니라서 Q-learning 의 target 이 되지
         못한다.
@@ -208,7 +208,7 @@
         - '두 추정 가운데 작은 쪽을 쓰면 크게 잡는 쏠림이 줄고, 작게 틀린 값은 쌓이지 않기 때문이다'
       answer: 3
       explanation: |
-        clipped double Q 는 처음 weight 가 다른 두 critic 의 작은 값을 써서 위로 튄 잡음이 target 에 들어가는 것을 막는다. 작게 잡는 쪽으로 틀린 값은
+        clipped double Q 는 처음 weight 가 다른 두 critic 의 작은 값을 써서 잡음 때문에 높게 나온 값이 target 에 들어가는 것을 막는다. 작게 잡는 쪽으로 틀린 값은
         policy 가 일부러 찾아가지 않으므로 쏠림이 쌓이지 않는다. 평균과 최솟값의 계산 시간 차이는 이유가 되지 않는다. 작은 값을 쓰는 것과 action
         의 크기 사이에는 관계가 없다. 두 critic 은 같은 target 쪽으로 똑같이 regression 하며, actor 와 temperature 는 각자의 loss 로 따로 학습한다.
 
@@ -220,12 +220,12 @@
         action 이 관절 torque 처럼 연속된 숫자일 때 DQN 대신 actor 와 critic 을 따로 두는 이유는 무엇인가?
       choices:
         - 'critic 만으로는 reward 를 계산할 수 없어서, reward 를 계산하는 actor 를 따로 두어야 하기 때문이다'
-        - '연속 action 은 조합이 너무 많아 max 를 직접 구할 수 없어서, max 대신 action 을 내는 actor 를 둔다'
+        - '연속 action 은 조합이 너무 많아 max 를 직접 구할 수 없어서, max 대신 action 을 출력하는 actor 를 둔다'
         - 'actor 가 바로 action 을 내면 replay buffer 가 필요 없어져 메모리를 아낄 수 있기 때문이다'
         - '연속 action 에서는 discount factor 를 쓸 수 없어서, critic 혼자서는 target 을 만들지 못하기 때문이다'
       answer: 1
       explanation: |
-        관절 6 개에 값 5 개씩만 넣어도 조합이 $5^6 = 15{,}625$ 개라 target 마다 max 를 찾기 어렵다. 그래서 actor 가 action 을 내고 critic 은 그
+        관절 6 개에 값 5 개씩만 넣어도 조합이 $5^6 = 15{,}625$ 개라 target 마다 max 를 찾기 어렵다. 그래서 actor 가 action 을 출력하고 critic 은 그
         action 의 Q 를 매기며, target 의 max 자리에 actor 가 낸 action 의 Q 를 쓴다. reward 는 environment 가 주므로 critic 이 계산할 필요가 없다.
         DDPG·TD3·SAC 같은 actor-critic 도 replay buffer 를 쓴다. discount factor 는 action 이 연속이어도 똑같이 쓴다.
     - question: |

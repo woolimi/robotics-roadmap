@@ -257,7 +257,7 @@ const D0 = -0.5 // slope offset from the best line where the ball starts
 const RATIO = 0.6 // what is left of the offset after one step
 const CX = (d: number) => 600 + d * 230
 const CY = (d: number) => 90 + 170 * (1 - (d / 0.6) ** 2)
-const DESCEND_BEATS = 6
+const DESCEND_BEATS = 7
 
 function Descend({ f }: { f: number }) {
   const sweep = f < 2 * BEAT
@@ -329,11 +329,13 @@ function Descend({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '직선을 눕혔다 세웠다 하면 loss 도 따라서 바뀝니다' },
-          { from: 1 * BEAT, text: '기울기마다 loss 를 그리면 U 자 모양이고, 가장 낮은 곳이 가장 잘 맞는 직선입니다' },
+          { from: 1 * BEAT, text: '기울기마다 loss 를 그리면 U 자 모양입니다' },
+          { from: 1 * BEAT + 60, text: '가장 낮은 곳이 가장 잘 맞는 직선입니다' },
           { from: 2 * BEAT, text: '지금 자리에서 어느 쪽이 내리막인지 살펴봅니다' },
           { from: 3 * BEAT, text: '내리막 쪽으로 한 걸음 옮깁니다. 직선도 조금 달라집니다' },
           { from: 4 * BEAT, text: '되풀이할수록 공이 바닥으로 굴러가고, 직선은 점들에 맞춰집니다' },
-          { from: 5 * BEAT, text: '바닥 가까이에서는 걸음이 저절로 작아집니다. 이 방법을 gradient descent 라고 부릅니다' },
+          { from: 5 * BEAT, text: '바닥 가까이에서는 걸음이 저절로 작아집니다' },
+          { from: 6 * BEAT, text: '이 방법을 gradient descent 라고 부릅니다' },
         ]}
       />
     </>
@@ -353,7 +355,7 @@ const ballAt = (w0: number, c: number, k: number) => {
   const b = w0 * c ** (i + 1)
   return a + (b - a) * ease(k - i)
 }
-const STEP_BEATS = 5
+const STEP_BEATS = 6
 
 function GdPanel({ id, x0, a, w0, c, k, opacity = 1, title, titleOpacity = 1, step = 0 }: { id: string; x0: number; a: number; w0: number; c: number; k: number; opacity?: number; title?: string; titleOpacity?: number; step?: number }) {
   const w = ballAt(w0, c, k)
@@ -423,7 +425,8 @@ function Step({ f }: { f: number }) {
           { from: 1 * BEAT, text: '걸음이 너무 작으면 바닥까지 가는 데 오래 걸립니다' },
           { from: 2 * BEAT, text: '너무 크면 바닥을 넘어 반대편으로 튀고, 점점 더 멀리 갑니다' },
           { from: 3 * BEAT, text: '알맞은 크기면 몇 걸음 만에 바닥에 닿습니다' },
-          { from: 4 * BEAT, text: '입력 단위가 크면 곡선이 가팔라져 같은 걸음도 너무 큽니다. 그래서 학습 전에 크기를 맞춥니다' },
+          { from: 4 * BEAT, text: '입력 단위가 크면 곡선이 가팔라져 같은 걸음도 너무 큽니다' },
+          { from: 5 * BEAT, text: '그래서 학습 전에 입력의 크기를 맞춥니다' },
         ]}
       />
     </>
@@ -434,7 +437,7 @@ function Step({ f }: { f: number }) {
 
 const NG: G = { ox: 200, oy: 270, w: 400, h: 225, uMax: 1.25, vMax: 1.4 }
 const TEST: Pt = [1.1, 0.745]
-const NEW_BEATS = 5
+const NEW_BEATS = 6
 
 function Fresh({ f }: { f: number }) {
   const curveEnd = lerp(0.9, 1.03, fade(f, 2 * BEAT, 2 * BEAT + 50))
@@ -509,11 +512,12 @@ function Fresh({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '점을 모두 지나는 구불구불한 곡선도 그을 수 있고, loss 는 더 작습니다' },
+          { from: 0 * BEAT, text: '점을 모두 지나는 굽은 곡선도 그을 수 있고, loss 는 더 작습니다' },
           { from: 1 * BEAT, text: '이번에는 아직 재지 않은 전기 세기에서 새로 재 봅니다' },
           { from: 2 * BEAT, text: '곡선은 새 점에서 크게 빗나가고, 직선은 조금만 틀립니다' },
           { from: 3 * BEAT, text: '곡선은 흔들린 값까지 외웠기 때문에 새 값에는 약합니다' },
-          { from: 4 * BEAT, text: '그래서 학습에 쓴 점은 train, 새로 잰 점은 test 로 나누어 성능을 확인합니다' },
+          { from: 4 * BEAT, text: '학습에 쓴 점은 train 으로, 새로 잰 점은 test 로 나눕니다' },
+          { from: 5 * BEAT, text: 'test 로 성능을 확인합니다' },
         ]}
       />
     </>
@@ -592,8 +596,9 @@ function Robots({ f }: { f: number }) {
           { from: 0 * BEAT, text: '이렇게 직선을 맞추는 계산은 로봇 곳곳에 들어 있습니다' },
           { from: 1 * BEAT, text: '센서가 읽은 값을 실제 길이로 바꾸는 보정이 하나입니다' },
           { from: 2 * BEAT, text: 'motor 에 흐르는 전류와 힘의 관계도 직선으로 구합니다' },
-          { from: 3 * BEAT, text: '학습한 로봇 팔의 마지막 층도 같은 계산입니다. 여러 숫자에 곱할 값을 정해 더해서 관절 목표를 냅니다' },
-          { from: 4 * BEAT, text: '그래서 직선에서 익힌 loss 와 gradient descent 가 큰 모델의 학습에도 그대로 쓰입니다' },
+          { from: 3 * BEAT, text: '학습한 로봇 팔의 마지막 층도 같은 계산입니다' },
+          { from: 3 * BEAT + 60, text: '여러 숫자에 곱할 값을 정해 더해 관절 목표를 냅니다' },
+          { from: 4 * BEAT, text: '직선에서 익힌 loss 와 gradient descent 는 큰 모델에도 그대로 씁니다' },
         ]}
       />
     </>
@@ -603,10 +608,10 @@ function Robots({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '측정', beats: MEASURE_BEATS, Scene: Measure },
   { title: '틀린 정도', beats: WRONG_BEATS, Scene: Wrong },
-  { title: '내려가기', beats: DESCEND_BEATS, Scene: Descend },
+  { title: '경사 하강', beats: DESCEND_BEATS, Scene: Descend },
   { title: '걸음 크기', beats: STEP_BEATS, Scene: Step },
   { title: '새 측정', beats: NEW_BEATS, Scene: Fresh },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: Robots },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: Robots },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

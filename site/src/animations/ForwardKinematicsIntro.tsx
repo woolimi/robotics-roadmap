@@ -138,8 +138,8 @@ function Reach({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '컵을 집으려는 로봇 팔입니다. 손끝이 컵까지 얼마나 남았는지 알아야 합니다' },
           { from: 1 * BEAT, text: '컵이 어디 있는지는 카메라가 찾아 줍니다' },
-          { from: 2 * BEAT, text: '그런데 손끝이 어디 있는지는 직접 재는 곳이 없습니다' },
-          { from: 3 * BEAT, text: '팔 안의 motor 가 아는 것은 마디가 얼마나 돌았는지, 그 각도뿐입니다' },
+          { from: 2 * BEAT, text: '그런데 손끝 위치를 직접 재는 센서는 없습니다' },
+          { from: 3 * BEAT, text: '팔 안의 motor 에서 읽을 수 있는 것은 마디가 돈 각도뿐입니다' },
           { from: 4 * BEAT, text: '각도만으로 손끝 자리를 알아낼 수 있다면 컵까지의 거리도 알 수 있습니다' },
         ]}
       />
@@ -215,10 +215,11 @@ function Parts({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '팔은 휘지 않는 막대 둘을 돌아가는 마디로 이은 모양입니다' },
+          { from: 0 * BEAT, text: '팔은 휘지 않는 막대 둘을 회전하는 마디로 이은 모양입니다' },
           { from: 1 * BEAT, text: '맨 아래는 책상에 고정되어 있고, 맨 끝에서 물건을 집습니다' },
           { from: 2 * BEAT, text: '첫째 마디가 돌면 그 뒤의 막대가 모두 함께 따라 돕니다' },
-          { from: 3 * BEAT, text: '둘째 마디의 motor 는 첫째 막대 끝에 실려 있습니다. 그래서 첫째 막대가 기준입니다' },
+          { from: 3 * BEAT, text: '둘째 마디의 motor 는 첫째 막대 끝에 실려 있습니다' },
+          { from: 3 * BEAT + 60, text: '그래서 첫째 막대가 기준입니다' },
           { from: 4 * BEAT, text: '둘째 각도를 바닥 기준으로 읽으면 손끝이 엉뚱한 곳에 놓입니다' },
           { from: 5 * BEAT, text: '막대가 향하는 방향은 지나온 마디의 각도를 모두 더한 값입니다' },
         ]}
@@ -232,8 +233,8 @@ function Parts({ f }: { f: number }) {
 const C_BASE: P = { x: 260, y: 290 }
 const C_LEN = 120
 const C_POSE = pose(C_BASE, C_LEN, 30, 60)
-const CHAIN_BEATS = 7
-const STEPS = ['첫째 각도만큼 돌리기', '첫째 막대만큼 걷기', '둘째 각도만큼 돌리기', '둘째 막대만큼 걷기']
+const CHAIN_BEATS = 8
+const STEPS = ['첫째 관절만큼 돌기', '첫째 마디 길이만큼 나아가기', '둘째 관절만큼 돌기', '둘째 마디 길이만큼 나아가기']
 
 /** a small pair of axes that stands for "where I am and which way I face" */
 function Marker({ at, deg, color = ANIM.accent, opacity = 1 }: { at: P; deg: number; color?: string; opacity?: number }) {
@@ -293,11 +294,12 @@ function Chain({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '손끝의 자리는 한 번에 구하지 않고, 마디를 하나씩 지나며 구합니다' },
           { from: 1 * BEAT, text: '먼저 첫째 마디의 각도만큼 방향을 돌립니다' },
-          { from: 2 * BEAT, text: '그 방향으로 첫째 막대의 길이만큼 걸어가 둘째 마디에 도착합니다' },
+          { from: 2 * BEAT, text: '그 방향으로 첫째 막대의 길이만큼 나아가 둘째 마디에 도착합니다' },
           { from: 3 * BEAT, text: '둘째 마디에서는 지금 방향에서 둘째 각도만큼 더 돌립니다' },
-          { from: 4 * BEAT, text: '다시 그 방향으로 둘째 막대의 길이만큼 걸어갑니다' },
+          { from: 4 * BEAT, text: '다시 그 방향으로 둘째 막대의 길이만큼 나아갑니다' },
           { from: 5 * BEAT, text: '도착한 자리가 손끝의 자리이고, 축이 향한 쪽이 손의 방향입니다' },
-          { from: 6 * BEAT, text: '걷기와 돌리기의 순서를 바꾸면 엉뚱한 곳에 닿습니다. 팔의 차례를 지켜야 합니다' },
+          { from: 6 * BEAT, text: '나아가기와 돌리기의 순서를 바꾸면 엉뚱한 곳에 닿습니다' },
+          { from: 7 * BEAT, text: '팔의 차례를 지켜야 합니다' },
         ]}
       />
     </>
@@ -375,10 +377,10 @@ function Diff({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '계산이 정확해도 실물의 손끝은 계산한 자리에서 조금 어긋납니다' },
-          { from: 1 * BEAT, text: 'motor 의 0 점이 틀리거나, 치수가 설계와 다르거나, 기어에 틈이 있어서입니다' },
+          { from: 1 * BEAT, text: 'motor 의 0 점이 틀리거나 치수가 다르거나 기어에 틈이 있어서입니다' },
           { from: 2 * BEAT, text: '첫째 마디의 각도가 조금만 틀려도 먼 손끝은 크게 어긋납니다' },
           { from: 3 * BEAT, text: '손끝에 가까운 마디는 같은 오차라도 손끝을 덜 움직입니다' },
-          { from: 4 * BEAT, text: '그래서 실물을 재어 팔의 치수를 고쳐 주어야 계산이 맞아 갑니다' },
+          { from: 4 * BEAT, text: '그래서 실물을 재어 팔의 치수를 고쳐야 계산이 실물에 맞춰집니다' },
         ]}
       />
     </>
@@ -439,12 +441,13 @@ function Ros({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '로봇마다 막대 길이도, 마디의 자리도, 도는 방향도 다릅니다' },
-          { from: 1 * BEAT, text: '이 치수를 파일 하나에 적어 두면 어느 로봇에나 같은 계산을 쓸 수 있습니다' },
-          { from: 2 * BEAT, text: '파일에는 각도가 없습니다. 각도는 motor 가 매 순간 알려 줍니다' },
-          { from: 3 * BEAT, text: '프로그램 하나가 파일과 각도를 합쳐 마디마다 얼마나 옮겨지는지 계산합니다' },
-          { from: 4 * BEAT, text: '그 값을 모아 두었다가, 손끝 자리를 물으면 이어서 곱해 답합니다' },
-          { from: 5 * BEAT, text: '파일은 URDF 이고, 계산은 robot_state_publisher 와 tf2 가 나눠 맡습니다' },
-          { from: 6 * BEAT, text: '각도에서 손끝 자리를 구하는 이 계산 전체를 forward kinematics 라고 부릅니다' },
+          { from: 1 * BEAT, text: '이 치수를 파일 하나에 적으면 어느 로봇에나 같은 계산을 쓸 수 있습니다' },
+          { from: 2 * BEAT, text: '파일에는 각도가 없습니다. 각도는 motor 에서 매 순간 읽어 옵니다' },
+          { from: 3 * BEAT, text: '프로그램 하나가 파일과 각도를 합쳐 마디마다 이동량을 계산합니다' },
+          { from: 4 * BEAT, text: '그 값을 저장해 두었다가, 손끝 자리 요청이 오면 이어서 곱해 계산합니다' },
+          { from: 5 * BEAT, text: '파일은 URDF 입니다' },
+          { from: 5 * BEAT + 60, text: '계산은 robot_state_publisher 와 tf2 가 나눠 맡습니다' },
+          { from: 6 * BEAT, text: '각도에서 손끝 자리를 구하는 계산을 forward kinematics 라고 부릅니다' },
         ]}
       />
     </>
@@ -454,7 +457,7 @@ function Ros({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '손끝 자리', beats: REACH_BEATS, Scene: Reach },
   { title: '막대와 마디', beats: PARTS_BEATS, Scene: Parts },
-  { title: '마디 차례로 따라가기', beats: CHAIN_BEATS, Scene: Chain },
+  { title: '마디별 계산 순서', beats: CHAIN_BEATS, Scene: Chain },
   { title: '실물과의 차이', beats: DIFF_BEATS, Scene: Diff },
   { title: '로봇에서의 계산', beats: ROS_BEATS, Scene: Ros },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

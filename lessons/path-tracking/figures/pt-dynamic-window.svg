@@ -51,6 +51,6 @@
   <text x="445.0" y="160.0" fill="#e2e8f0" font-size="12" text-anchor="start">창 안의 (v, ω) 조합마다</text>
   <text x="445.0" y="180.0" fill="#e2e8f0" font-size="12" text-anchor="start">앞으로 굴려 본 궤적에 점수를 매기고</text>
   <text x="445.0" y="200.0" fill="#e2e8f0" font-size="12" text-anchor="start">가장 좋은 조합을 보낸다</text>
-  <text x="445.0" y="240.0" fill="#7cb4d8" font-size="12" text-anchor="start">DWB 기본값: v 20 개 × ω 20 개</text>
-  <text x="445.0" y="260.0" fill="#7cb4d8" font-size="12" text-anchor="start">= 400 개 궤적, 각 1.7 초</text>
+  <text x="445.0" y="240.0" fill="#7cb4d8" font-size="12" text-anchor="start">DWB 는 창을 sim_time 1.7 초로 잡고</text>
+  <text x="445.0" y="260.0" fill="#7cb4d8" font-size="12" text-anchor="start">v 20 개 × ω 20 개 = 400 개 궤적</text>
 </svg>

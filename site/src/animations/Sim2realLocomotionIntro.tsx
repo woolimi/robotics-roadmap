@@ -156,7 +156,8 @@ function Virtual({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '4족 로봇이 걷는 법을 배우게 하려 합니다. 먼저 컴퓨터 속 가상 세계에서 연습합니다' },
+          { from: 0 * BEAT, text: '4족 로봇이 걷는 법을 배우게 하려 합니다' },
+          { from: 0 * BEAT + 60, text: '먼저 컴퓨터 속 가상 세계에서 연습합니다' },
           { from: 1 * BEAT, text: '가상 세계에서는 아주 많은 로봇이 동시에 걷고 넘어지며 배울 수 있습니다' },
           { from: 2 * BEAT, text: '진짜 로봇 한 대로 같은 양을 연습하려면 끝도 없이 걷고 넘어져야 합니다' },
           { from: 3 * BEAT, text: '그래서 걸음은 가상 세계에서 배우고, 배운 결과만 진짜 로봇에 옮깁니다' },
@@ -211,11 +212,11 @@ function Pipeline({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇이 아는 것은 센서가 알려 주는 몸의 기울기와 관절의 각도입니다' },
+          { from: 0 * BEAT, text: '로봇이 아는 것은 센서가 읽은 몸의 기울기와 관절의 각도입니다' },
           { from: 1 * BEAT, text: '이 값을 보고 모델이 다음 동작을 정합니다' },
           { from: 2 * BEAT, text: '모델이 내는 것은 관절마다 "여기까지 돌려라" 는 목표 각도입니다' },
           { from: 3 * BEAT, text: '모터가 관절을 그 목표 쪽으로 돌려 로봇이 움직입니다' },
-          { from: 4 * BEAT, text: '잘 걸으면 점수를 받고, 몸이 흔들리거나 힘을 낭비하면 점수가 깎입니다' },
+          { from: 4 * BEAT, text: '잘 걸으면 점수를 얻고, 몸이 흔들리거나 힘을 낭비하면 점수가 깎입니다' },
         ]}
       />
     </>
@@ -409,7 +410,8 @@ function Fill({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그 모델을 가상 모터로 쓰면, 가상 모터도 진짜처럼 반응합니다' },
           { from: 3 * BEAT, text: '한 가지 바닥에서만 연습하면, 그 바닥에서 가장 빠른 걸음을 고릅니다' },
           { from: 4 * BEAT, text: '그래서 연습할 때마다 바닥의 미끄러운 정도를 바꿔 뽑습니다' },
-          { from: 5 * BEAT, text: '그러면 빠른 걸음은 미끄러운 바닥에서 넘어지고, 조심스러운 걸음이 높은 점수를 받습니다' },
+          { from: 5 * BEAT, text: '그러면 빠른 걸음은 미끄러운 바닥에서 넘어집니다' },
+          { from: 5 * BEAT + 60, text: '조심스러운 걸음의 점수가 높아집니다' },
           { from: 6 * BEAT, text: '진짜 바닥이 범위 안에 들어오되, 지나치게 넓지 않게 잡습니다' },
         ]}
       />
@@ -486,7 +488,8 @@ function NoiseTerrain({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '센서 값은 진짜로는 늘 흔들립니다. 그래서 연습 때부터 일부러 잡음을 섞습니다' },
+          { from: 0 * BEAT, text: '센서 값은 진짜로는 늘 흔들립니다' },
+          { from: 0 * BEAT + 60, text: '그래서 연습 때부터 일부러 잡음을 섞습니다' },
           { from: 1 * BEAT, text: '작은 흔들림에 크게 반응하는 모델은 점수를 잃고, 차분한 걸음을 배웁니다' },
           { from: 2 * BEAT, text: '지형도 처음부터 어렵게 두면, 걷는 법을 찾기도 전에 넘어집니다' },
           { from: 3 * BEAT, text: '쉬운 땅에서 시작해, 잘 걷는 로봇만 한 단계씩 어려운 땅으로 옮깁니다' },
@@ -569,12 +572,14 @@ function TeacherStudent({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '바닥이 얼마나 미끄러운지 알면 좋지만, 진짜 로봇에는 그것을 재는 센서가 없습니다' },
+          { from: 0 * BEAT, text: '바닥이 얼마나 미끄러운지 알면 좋지만 진짜 로봇에는 재는 센서가 없습니다' },
           { from: 1 * BEAT, text: '그래서 가상 세계에서는 숨은 정보까지 다 보는 선생을 먼저 키웁니다' },
-          { from: 2 * BEAT, text: '다음은 학생입니다. 센서의 최근 기록만 보고 선생과 같은 동작을 내도록 따라 배웁니다' },
-          { from: 3 * BEAT, text: '발이 평소보다 많이 밀렸다는 기록이 남으니, 학생은 그 기록으로 바닥을 짐작합니다' },
-          { from: 4 * BEAT, text: '진짜 로봇에 올라가는 것은 학생입니다. 이 방식을 teacher-student 학습이라 부릅니다' },
-          { from: 5 * BEAT, text: '가상과 진짜의 이 차이를 reality gap 이라 부르고, 이 강의는 그 차이를 메우는 방법을 다룹니다' },
+          { from: 2 * BEAT, text: '다음은 학생입니다' },
+          { from: 2 * BEAT + 60, text: '센서의 최근 기록만 보고 선생과 같은 동작을 내도록 따라 배웁니다' },
+          { from: 3 * BEAT, text: '발이 평소보다 많이 밀린 기록으로 학생은 바닥을 짐작합니다' },
+          { from: 4 * BEAT, text: '진짜 로봇에 올라가는 것은 학생입니다' },
+          { from: 4 * BEAT + 60, text: '이 방식을 teacher-student 학습이라 부릅니다' },
+          { from: 5 * BEAT, text: '가상과 진짜의 이 차이를 reality gap 이라 부릅니다' },
         ]}
       />
     </>
@@ -585,7 +590,7 @@ const CHAPTERS = [
   { title: '가상 세계', beats: VIRTUAL_BEATS, Scene: Virtual },
   { title: '걸음의 구성', beats: PIPE_BEATS, Scene: Pipeline },
   { title: '진짜 바닥에서의 실패', beats: FAIL_BEATS, Scene: Fail },
-  { title: '차이 메우기', beats: FILL_BEATS, Scene: Fill },
+  { title: '차이 보정', beats: FILL_BEATS, Scene: Fill },
   { title: '잡음과 지형', beats: NT_BEATS, Scene: NoiseTerrain },
   { title: '선생과 학생', beats: TS_BEATS, Scene: TeacherStudent },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

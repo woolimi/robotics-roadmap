@@ -99,7 +99,7 @@ function Fail({ f }: { f: number }) {
           { from: 0 * BEAT, text: '로봇 팔이 책상 위의 상자를 집으러 갑니다' },
           { from: 1 * BEAT, text: '내려가던 손가락이 상자 모서리에 걸립니다' },
           { from: 2 * BEAT, text: '상자는 밀려 나가고, 결과는 "못 집었다" 하나뿐입니다' },
-          { from: 3 * BEAT, text: '카메라가 위치를 틀리게 봤을 수도 있고, 각도나 길이 틀렸을 수도 있습니다' },
+          { from: 3 * BEAT, text: '카메라가 위치를 틀리게 봤을 수도 있고, 각도나 경로가 틀렸을 수도 있습니다' },
           { from: 4 * BEAT, text: '겉으로는 똑같은 실패인데, 어느 계산이 틀렸는지 어떻게 가려낼까요?' },
         ]}
       />
@@ -224,7 +224,7 @@ function Look({ f }: { f: number }) {
           { from: 0 * BEAT, text: '로봇이 가진 것은 사진 한 장뿐입니다' },
           { from: 1 * BEAT, text: '빨간 칸만 골라 모으면 상자가 찍힌 곳이 나옵니다' },
           { from: 2 * BEAT, text: '그 가운데 칸이 상자의 자리입니다. 사진 속 칸 번호일 뿐이지요' },
-          { from: 3 * BEAT, text: '카메라에서 뻗은 직선 위라면, 상자는 어느 거리에 있어도 같은 칸에 찍힙니다' },
+          { from: 3 * BEAT, text: '카메라에서 뻗은 직선 위라면 어느 거리에 있어도 같은 칸에 찍힙니다' },
           { from: 4 * BEAT, text: '책상 높이를 알면 직선이 상자 윗면과 만나는 한 점으로 정해집니다' },
           { from: 5 * BEAT, text: '그 점이 로봇을 기준으로 잰 상자의 위치입니다' },
         ]}
@@ -316,8 +316,9 @@ function Reach({ f }: { f: number }) {
           { from: 0 * BEAT, text: '손은 아래를 향한 채 상자 바로 위에서 내려가 쥡니다' },
           { from: 1 * BEAT, text: '비스듬히 다가가면 상자를 밀 수 있어서, 먼저 위에서 멈춘 뒤 내려갑니다' },
           { from: 2 * BEAT, text: '쥔 뒤에는 들어 올려 놓을 자리 위로 옮기고, 내려놓습니다' },
-          { from: 3 * BEAT, text: '자세마다 팔의 각도를 거꾸로 구하는데, 너무 먼 자리는 닿지 않아 여기서 실패를 알립니다' },
-          { from: 4 * BEAT, text: '각도만 이으면 손끝이 휘어서, 내려갈 때는 곧은 선을 잘게 나눠 따라갑니다' },
+          { from: 3 * BEAT, text: '자세마다 팔의 각도를 거꾸로 구합니다' },
+          { from: 3 * BEAT + 60, text: '너무 먼 자리는 닿지 않으므로 이 단계에서 실패로 판정합니다' },
+          { from: 4 * BEAT, text: '각도만 이으면 손끝이 휘므로 곧은 선을 잘게 나눠 따라가며 내려갑니다' },
         ]}
       />
     </>
@@ -413,8 +414,8 @@ function Errors({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '손가락을 벌려도 상자 양옆에 남는 여유는 아주 작습니다' },
-          { from: 1 * BEAT, text: '찾기가 조금 틀리고, 카메라 자리를 잰 값이 조금 틀리고, 모터가 조금 못 따라가면' },
-          { from: 2 * BEAT, text: '하나하나는 작아도 오차는 그대로 더해지고, 합이 여유 안이면 쥘 수 있습니다' },
+          { from: 1 * BEAT, text: '물체 찾기도, 카메라 자리 값도, 모터도 목표에서 조금씩 어긋납니다' },
+          { from: 2 * BEAT, text: '하나하나는 작아도 오차는 더해지며, 합이 여유 안이면 쥘 수 있습니다' },
           { from: 3 * BEAT, text: '그런데 카메라가 살짝 기울면 오차가 한꺼번에 커져 여유를 넘습니다' },
           { from: 4 * BEAT, text: '실패를 단계별로 세어 보면, 가장 많이 틀리는 단계부터 고치면 됩니다' },
         ]}
@@ -425,7 +426,7 @@ function Errors({ f }: { f: number }) {
 
 // ---------- chapter 6: a cup, and the other way ----------
 
-const OTHER_BEATS = 4
+const OTHER_BEATS = 5
 const TOP_ROW = { y: 80, h: 46 }
 
 function Other({ f }: { f: number }) {
@@ -476,10 +477,12 @@ function Other({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '단계를 사람이 짠 규칙으로 이은 방식을 classical pick-and-place 라고 부릅니다' },
+          { from: 0 * BEAT, text: '사람이 짠 규칙으로 단계를 이은 방식이 있습니다' },
+          { from: 0 * BEAT + 60, text: '이 방식을 classical pick-and-place 라고 부릅니다' },
           { from: 1 * BEAT, text: '상자가 컵으로 바뀌면 찾는 기준, 높이, 쥐는 법을 다시 짜야 합니다' },
-          { from: 2 * BEAT, text: '사람이 보여 준 동작에서 사진과 움직임의 짝을 배우는 방법은 end-to-end 라고 부릅니다' },
-          { from: 3 * BEAT, text: '둘을 섞기도 합니다. 앞쪽은 규칙으로 하고, 마지막 쥐는 동작만 배운 모델에 맡깁니다' },
+          { from: 2 * BEAT, text: '사진과 움직임의 짝을 시연에서 배우는 방법은 end-to-end 입니다' },
+          { from: 3 * BEAT, text: '둘을 섞기도 합니다' },
+          { from: 4 * BEAT, text: '앞쪽은 규칙으로 하고, 쥐는 동작만 배운 모델에 맡깁니다' },
         ]}
       />
     </>
@@ -488,10 +491,10 @@ function Other({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '못 집은 이유', beats: FAIL_BEATS, Scene: Fail },
-  { title: '단계로 나누기', beats: SPLIT_BEATS, Scene: Split },
+  { title: '단계 분할', beats: SPLIT_BEATS, Scene: Split },
   { title: '사진에서 위치로', beats: LOOK_BEATS, Scene: Look },
-  { title: '자세·각도·길', beats: REACH_BEATS, Scene: Reach },
-  { title: '오차의 쌓임', beats: ERR_BEATS, Scene: Errors },
+  { title: '자세·각도·경로', beats: REACH_BEATS, Scene: Reach },
+  { title: '오차 누적', beats: ERR_BEATS, Scene: Errors },
   { title: '다른 방법', beats: OTHER_BEATS, Scene: Other },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

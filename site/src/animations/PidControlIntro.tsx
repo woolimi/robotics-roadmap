@@ -149,9 +149,9 @@ function Goal({ f }: { f: number }) {
     { x: 550, label: '위치' },
   ]
   const LOOP = [
-    { x: 160, label: '재기' },
-    { x: 350, label: '정하기' },
-    { x: 540, label: '밀기' },
+    { x: 160, label: '측정' },
+    { x: 350, label: '결정' },
+    { x: 540, label: '출력' },
   ]
   const CY = 256 // the chips' top
   return (
@@ -237,7 +237,8 @@ function Swing({ f }: { f: number }) {
           { from: 1 * BEAT, text: '깃발에 가까워지면 힘이 줄고, 깃발 앞에서는 힘이 없습니다' },
           { from: 2 * BEAT, text: '그런데 그 순간 카트는 이미 달리는 중이라, 힘이 없어도 멈추지 못합니다' },
           { from: 3 * BEAT, text: '지나친 쪽에서는 반대로 밀려 돌아오고, 또 지나칩니다' },
-          { from: 4 * BEAT, text: '마찰이 없으면 이 왕복은 끝나지 않습니다. 힘을 키워도 오가는 폭은 같습니다' },
+          { from: 4 * BEAT, text: '마찰이 없으면 이 왕복은 끝나지 않습니다' },
+          { from: 4 * BEAT + 60, text: '힘을 키워도 오가는 폭은 같습니다' },
         ]}
       />
     </>
@@ -310,7 +311,7 @@ function Brake({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '이번에는 속도도 봅니다. 빠를수록 반대로 브레이크를 겁니다' },
           { from: 1 * BEAT, text: '깃발에 다가갈수록 브레이크가 먼저 속도를 줄여 줍니다' },
-          { from: 2 * BEAT, text: '브레이크가 없던 때는 여기까지 갔지만, 이제는 조금만 지나치고 자리를 잡습니다' },
+          { from: 2 * BEAT, text: '브레이크가 없던 때는 여기까지 갔지만 이제는 조금만 지나치고 멈춥니다' },
           { from: 3 * BEAT, text: '브레이크가 너무 세면 지나치지는 않지만 아주 느리게 다가갑니다' },
           { from: 4 * BEAT, text: '카트에 짐을 실으면 알맞은 브레이크 세기도 달라집니다' },
         ]}
@@ -351,7 +352,7 @@ function SlopePush({ u, up, color, k = 250, y = -25, drawn = 1 }: { u: number; u
 
 // ---------- chapter 4: the tilted rail ----------
 
-const TILT_BEATS = 5
+const TILT_BEATS = 6
 const PULL = 0.25 // how hard the slope pulls the cart back
 const TILT_RUN = simulate({ kp: 0.5, kd: 1, g: PULL, ki: 0.15, kiFrom: 10, seconds: 20 })
 
@@ -396,7 +397,8 @@ function Tilted({ f }: { f: number }) {
           { from: 1 * BEAT, text: '같은 방법으로 보내 보면 깃발까지 가지 못하고 중간에서 멈춥니다' },
           { from: 2 * BEAT, text: '멈춘 자리에서는 미는 힘이 끌어당기는 힘과 딱 맞아 더 움직이지 않습니다' },
           { from: 3 * BEAT, text: '남은 거리가 있어도 더 밀지 않으니, 남은 거리를 계속 쌓아 힘에 더합니다' },
-          { from: 4 * BEAT, text: '쌓인 힘이 커지며 카트를 깃발까지 밀어 올리고, 도착한 뒤에는 끌어당김을 대신 버팁니다' },
+          { from: 4 * BEAT, text: '쌓인 힘이 커지며 카트를 깃발까지 밀어 올립니다' },
+          { from: 5 * BEAT, text: '도착한 뒤에는 끌어당기는 힘을 대신 버팁니다' },
         ]}
       />
     </>
@@ -492,7 +494,8 @@ function Look({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '위쪽 카트는 위치를 아주 자주 확인하며 브레이크를 겁니다' },
           { from: 1 * BEAT, text: '아래쪽 카트는 가끔만 확인하는데, 확인 사이에 브레이크가 그대로 유지됩니다' },
-          { from: 2 * BEAT, text: '그러면 멈춘 카트를 도로 밀어 흔들림이 커집니다. 관절이 아주 자주 계산하는 까닭입니다' },
+          { from: 2 * BEAT, text: '그러면 멈춘 카트를 도로 밀어 흔들림이 커집니다' },
+          { from: 2 * BEAT + 60, text: '그래서 관절 제어는 아주 자주 계산합니다' },
           { from: 3 * BEAT, text: '기울어진 레일이 끌어당기는 힘을 미리 안다면, 처음부터 그만큼을 얹어서 밉니다' },
           { from: 4 * BEAT, text: '미리 얹은 힘이 끌어당김을 지워서, 오차를 고치는 힘은 조금만 필요합니다' },
           { from: 5 * BEAT, text: '목표도 한 번에 옮기지 않고 부드럽게 옮기면, 카트가 목표를 바짝 따라갑니다' },
@@ -504,7 +507,7 @@ function Look({ f }: { f: number }) {
 
 // ---------- chapter 6: names, and the robot arm ----------
 
-const NAME_BEATS = 6
+const NAME_BEATS = 7
 
 function Names({ f }: { f: number }) {
   const COLS = [
@@ -571,9 +574,11 @@ function Names({ f }: { f: number }) {
           { from: 0 * BEAT, text: '남은 거리에 맞춰 미는 힘을 P 라고 부릅니다' },
           { from: 1 * BEAT, text: '속도에 맞서 브레이크를 거는 힘은 D 입니다' },
           { from: 2 * BEAT, text: '남은 거리를 쌓아 더하는 힘은 I 입니다' },
-          { from: 3 * BEAT, text: '셋을 더한 방법이 PID 이고, 재서 다시 고치는 구조가 feedback 입니다' },
+          { from: 3 * BEAT, text: '셋을 더한 방법이 PID 입니다' },
+          { from: 3 * BEAT + 60, text: '재서 다시 고치는 구조가 feedback 입니다' },
           { from: 4 * BEAT, text: '로봇 팔은 관절마다 이 계산으로 목표 각도를 따라갑니다' },
-          { from: 5 * BEAT, text: '학습한 모델은 가끔 목표 각도를 내고, 그 사이를 PID 가 아주 자주 계산해 채웁니다' },
+          { from: 5 * BEAT, text: '학습한 모델은 가끔 목표 각도를 냅니다' },
+          { from: 6 * BEAT, text: '그 사이를 PID 가 아주 자주 계산해 채웁니다' },
         ]}
       />
     </>
@@ -581,11 +586,11 @@ function Names({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '깃발까지 보내기', beats: GOAL_BEATS, Scene: Goal },
+  { title: '목표 위치 이동', beats: GOAL_BEATS, Scene: Goal },
   { title: '멀수록 세게', beats: SWING_BEATS, Scene: Swing },
   { title: '속도에 맞선 브레이크', beats: BRAKE_BEATS, Scene: Brake },
   { title: '기울어진 레일', beats: TILT_BEATS, Scene: Tilted },
-  { title: '확인 주기와 미리 얹기', beats: LOOK_BEATS, Scene: Look },
+  { title: '확인 주기와 선행 보정', beats: LOOK_BEATS, Scene: Look },
   { title: '이름과 로봇', beats: NAME_BEATS, Scene: Names },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

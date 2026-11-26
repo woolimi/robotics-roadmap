@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 390" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>4차원 vector 를 2차원 head 두 개로 나누면 head 1 은 빨간 에 큰 weight 를 주고 head 2 는 집어 에 큰 weight 를 준다. 두 출력을 이어 붙인 뒤 W_O 를 곱한다</title>
+  <title>4차원 vector 전체를 head 마다 다른 행렬로 2차원으로 바꾸면 head 1 은 빨간 에 큰 weight 를 주고 head 2 는 집어 에 큰 weight 를 준다. 두 출력을 이어 붙인 뒤 W_O 를 곱한다</title>
   <defs><marker id="a94a3b8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="af59e0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="a38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="a34d399" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="aa78bfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker></defs>
   <rect x="1" y="1" width="658" height="388" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="20.0" y="30.0" fill="#e2e8f0" font-size="15" text-anchor="start">컵 의 4차원 vector 와 head 두 개</text>
-  <rect x="230.0" y="48.0" width="90.0" height="30.0" rx="3" fill="#111a2e" stroke="#d6aa62" stroke-width="1.5"/>
-  <rect x="320.0" y="48.0" width="90.0" height="30.0" rx="3" fill="#111a2e" stroke="#7cb4d8" stroke-width="1.5"/>
-  <text x="275.0" y="68.0" fill="#d6aa62" font-size="12" text-anchor="middle">칸 1, 2</text>
-  <text x="365.0" y="68.0" fill="#7cb4d8" font-size="12" text-anchor="middle">칸 3, 4</text>
+  <rect x="230.0" y="48.0" width="180.0" height="30.0" rx="3" fill="#111a2e" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="320.0" y="68.0" fill="#e2e8f0" font-size="12" text-anchor="middle">컵 의 4차원 vector 전체</text>
   <line x1="275.0" y1="80.0" x2="150.0" y2="112.0" stroke="#d6aa62" stroke-width="2" marker-end="url(#af59e0b)"/>
   <line x1="365.0" y1="80.0" x2="490.0" y2="112.0" stroke="#7cb4d8" stroke-width="2" marker-end="url(#a38bdf8)"/>
+  <text x="175.0" y="92.0" fill="#d6aa62" font-size="11" text-anchor="middle">head 1 의 W 로 2차원</text>
+  <text x="465.0" y="92.0" fill="#7cb4d8" font-size="11" text-anchor="middle">head 2 의 W 로 2차원</text>
   <rect x="40.0" y="115.0" width="250.0" height="150.0" rx="10" fill="#111a2e" stroke="#d6aa62" stroke-width="1.5"/>
   <text x="165.0" y="138.0" fill="#d6aa62" font-size="14" text-anchor="middle">head 1 (빨간 에 큰 weight)</text>
   <rect x="70.0" y="165.9" width="40.0" height="69.1" rx="2" fill="#d6aa62" fill-opacity="0.35" stroke="#d6aa62" stroke-width="1"/>

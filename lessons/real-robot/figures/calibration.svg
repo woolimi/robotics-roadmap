@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>예로 든 calibration 두 번. 처음에는 shoulder_pan 의 범위가 raw 1000 ~ 3000 으로 기록되어 가운데 2000 이 0° 이고, 다시 할 때 한쪽 끝을 100 칸 덜 돌려 1000 ~ 2900 이 기록되면 가운데가 1950 으로 옮겨 간다. 같은 자세 raw 2500 이 43.96° 와 48.35° 로 4.4° 다르게 읽히고, 30 cm 떨어진 집게 끝에서는 약 2.3 cm 차이다</title>
+  <title>예로 든 calibration 두 번. 처음에는 shoulder_pan 의 범위가 raw 1000 ~ 3000 으로 기록되어 가운데 2000 이 0° 이고, 다시 할 때 한쪽 끝을 raw 100 덜 돌려 1000 ~ 2900 이 기록되면 가운데가 1950 으로 옮겨 간다. 같은 자세 raw 2500 이 43.96° 와 48.35° 로 4.4° 다르게 읽히고, 30 cm 떨어진 집게 끝에서는 약 2.3 cm 차이다</title>
   <defs><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker></defs>
   <rect x="1" y="1" width="638" height="328" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="20" y="30" fill="#94a3b8" font-size="13" text-anchor="start">shoulder_pan 의 encoder 값 (raw 0 ~ 4095, 한 바퀴)</text>
@@ -22,7 +22,7 @@
   <line x1="387.46031746031747" y1="60" x2="387.46031746031747" y2="210" stroke="#7fc4a2" stroke-width="2" stroke-dasharray="5 4"/>
   <text x="387.46031746031747" y="54" fill="#7fc4a2" font-size="12" text-anchor="middle">같은 자세 (raw 2500)</text>
   <rect x="438.25396825396825" y="178" width="12.69841269841271" height="22" rx="3" fill="none" stroke="#d6aa62" stroke-width="1.2" stroke-dasharray="3 3"/>
-  <text x="452.25396825396825" y="218" fill="#d6aa62" font-size="11.5" text-anchor="start">← 끝을 100 칸(약 8.8°) 덜 돌림</text>
+  <text x="452.25396825396825" y="218" fill="#d6aa62" font-size="11.5" text-anchor="start">← 끝을 raw 100(약 8.8°) 덜 돌림</text>
   <text x="320.0" y="270" fill="#e2e8f0" font-size="13" text-anchor="middle">같은 자세가 43.96° 와 48.35° 로 4.4° 다르게 읽힌다</text>
   <text x="320.0" y="293" fill="#94a3b8" font-size="12" text-anchor="middle">(raw − 가운데) × 360 ÷ 4095 · 30 cm 떨어진 집게 끝에서 약 2.3 cm</text>
 </svg>

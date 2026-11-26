@@ -99,7 +99,7 @@ function Input({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '카메라가 책상 위의 컵을 찍었습니다' },
           { from: 1 * BEAT, text: '사진에서 컵을 찾는 프로그램이 컵의 자리를 알려 줍니다' },
-          { from: 2 * BEAT, text: '사진의 오른쪽으로 얼마, 아래로 얼마. 두 가지입니다' },
+          { from: 2 * BEAT, text: '사진에서 아는 것은 오른쪽으로 얼마, 아래로 얼마, 두 가지입니다' },
           { from: 3 * BEAT, text: '그런데 팔을 뻗으려면 앞으로, 옆으로, 위로 얼마인지 세 가지가 필요합니다' },
           { from: 4 * BEAT, text: '사진에서 옆과 위는 알지만 앞으로 얼마인지는 없습니다. 어디서 채울까요?' },
         ]}
@@ -173,7 +173,7 @@ const onRay = (x: number) => ({ x, y: LENS.y + SLOPE * (x - LENS.x) })
 const NEAR = onRay(450)
 const FAR = onRay(640)
 const SPOT = onRay(PLANE_X)
-const AMBIGUITY_BEATS = 5
+const AMBIGUITY_BEATS = 6
 
 function Ambiguity({ f }: { f: number }) {
   const base = beat(f, 0)
@@ -245,8 +245,9 @@ function Ambiguity({ f }: { f: number }) {
           { from: 0 * BEAT, text: '컵을 렌즈에서 뻗은 같은 직선 위, 가까운 곳과 먼 곳에 놓아 봅니다' },
           { from: 1 * BEAT, text: '두 컵은 사진에서 같은 자리에 찍힙니다' },
           { from: 2 * BEAT, text: '사진만 봐서는 가까운 컵인지 먼 컵인지 가릴 수 없습니다' },
-          { from: 3 * BEAT, text: '작은 컵이 가까이 있는 것과 큰 컵이 멀리 있는 것도 사진에서는 같은 크기입니다' },
-          { from: 4 * BEAT, text: '사진으로 알 수 있는 것은 방향뿐입니다. 거리는 사진 밖에서 채워야 합니다' },
+          { from: 3 * BEAT, text: '작은 컵이 가까이 있어도 큰 컵이 멀리 있어도 사진에서는 같은 크기입니다' },
+          { from: 4 * BEAT, text: '사진으로 알 수 있는 것은 방향뿐입니다' },
+          { from: 5 * BEAT, text: '거리는 사진 밖에서 채워야 합니다' },
         ]}
       />
     </>
@@ -512,7 +513,7 @@ function Calibration({ f }: { f: number }) {
 const CAM_CHIP = { x: 50, y: 70, w: 90, h: 46 }
 const CUP_3D = { x: 640, y: 100 }
 const BASE_CHIP = { x: 300, y: 230, w: 110, h: 46 }
-const ROBOT_BEATS = 5
+const ROBOT_BEATS = 7
 
 function RobotFrame({ f }: { f: number }) {
   const cam = beat(f, 0, 30)
@@ -568,7 +569,9 @@ function RobotFrame({ f }: { f: number }) {
           { from: 1 * BEAT, text: '그런데 팔에 필요한 것은 로봇 몸체에서 본 컵의 위치입니다' },
           { from: 2 * BEAT, text: '그러려면 카메라가 몸체의 어디에 놓였는지도 알아야 합니다' },
           { from: 3 * BEAT, text: '카메라의 자리와 컵의 위치를 이으면 몸체에서 본 컵의 위치가 나옵니다' },
-          { from: 4 * BEAT, text: '카메라 자체의 숫자는 intrinsics, 놓인 자리는 extrinsics, 방향과 거리에서 3D 위치를 구하는 계산은 back-projection 입니다' },
+          { from: 4 * BEAT, text: '카메라 자체의 숫자는 intrinsics 라고 부릅니다' },
+          { from: 5 * BEAT, text: '카메라가 놓인 자리는 extrinsics 입니다' },
+          { from: 6 * BEAT, text: '방향과 거리에서 3D 위치를 구하는 계산은 back-projection 입니다' },
         ]}
       />
     </>
@@ -579,7 +582,7 @@ const CHAPTERS = [
   { title: '사진 속 컵', beats: INPUT_BEATS, Scene: Input },
   { title: '사진이 찍히는 길', beats: PINHOLE_BEATS, Scene: Pinhole },
   { title: '사진에 없는 거리', beats: AMBIGUITY_BEATS, Scene: Ambiguity },
-  { title: '거리 채우기', beats: FILL_BEATS, Scene: FillDistance },
+  { title: '거리 보충 방법', beats: FILL_BEATS, Scene: FillDistance },
   { title: '카메라의 숫자', beats: CAL_BEATS, Scene: Calibration },
   { title: '로봇의 좌표', beats: ROBOT_BEATS, Scene: RobotFrame },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

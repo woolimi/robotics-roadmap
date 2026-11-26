@@ -78,7 +78,7 @@ function Spot({ f }: { f: number }) {
           { from: 1 * BEAT, text: '먼저 상자의 어디를 쥘지 정해야 합니다' },
           { from: 2 * BEAT, text: '그다음 어느 방향으로 다가갈지 정합니다' },
           { from: 3 * BEAT, text: '손가락을 얼마나 벌릴지도 정해야 합니다' },
-          { from: 4 * BEAT, text: '이 셋이 정해지면 손이 갈 곳이 하나로 정해져 집을 수 있습니다' },
+          { from: 4 * BEAT, text: '이 셋을 정하면 손이 갈 곳이 하나로 정해집니다' },
         ]}
       />
     </>
@@ -210,7 +210,7 @@ function Facing({ f }: { f: number }) {
           { from: 0 * BEAT, text: '손가락 두 개는 서로 마주 보고 눌러야 합니다' },
           { from: 1 * BEAT, text: '상자 가운데를 마주 쥐면 힘이 면에 수직이라 버팁니다' },
           { from: 2 * BEAT, text: '위아래로 엇갈려 쥐면 힘이 비스듬해져 미끄러질 수 있습니다' },
-          { from: 3 * BEAT, text: '둥근 병은 면이 중심을 향해 있어서, 중심을 벗어나 쥐면 힘이 비스듬해집니다' },
+          { from: 3 * BEAT, text: '둥근 병은 면이 중심을 향해 있어, 벗어나 쥐면 힘이 비스듬해집니다' },
           { from: 4 * BEAT, text: '그래서 손가락을 닫을수록 병이 밀려 빠져나갑니다' },
         ]}
       />
@@ -277,7 +277,7 @@ function Hold({ f }: { f: number }) {
           { from: 0 * BEAT, text: '가벼운 물체는 살짝만 쥐어도 됩니다' },
           { from: 1 * BEAT, text: '무거운 물체는 그만큼 더 세게 쥐어야 합니다' },
           { from: 2 * BEAT, text: '빠르게 들어 올릴 때는 더 무거운 것처럼 힘이 듭니다' },
-          { from: 3 * BEAT, text: '무게 중심에서 먼 곳을 쥐면 물체가 손가락 사이에서 돌아 버립니다' },
+          { from: 3 * BEAT, text: '무게 중심에서 먼 곳을 쥐면 물체가 손가락 사이에서 회전합니다' },
           { from: 4 * BEAT, text: '그래서 무게 중심 가까이를 쥡니다' },
         ]}
       />
@@ -452,8 +452,8 @@ function Run({ f }: { f: number }) {
           { from: 1 * BEAT, text: '팔이 닿지 않는 자리면 버리고 다음 후보로 넘어갑니다' },
           { from: 2 * BEAT, text: '닿아도 가는 길에 다른 물체와 부딪히면 또 버립니다' },
           { from: 3 * BEAT, text: '모두 통과한 후보로 손을 보내 쥐고 들어 올립니다' },
-          { from: 4 * BEAT, text: '투명한 컵은 카메라가 뒤의 벽까지의 거리를 재서 틀어집니다' },
-          { from: 5 * BEAT, text: '쥘 자리를 계산으로 정하는 이 일을 grasp planning 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '투명한 컵은 카메라가 컵이 아닌 뒤의 벽까지 거리를 재서 값이 틀립니다' },
+          { from: 5 * BEAT, text: '쥘 자리를 계산으로 정하는 일을 grasp planning 이라고 부릅니다' },
         ]}
       />
     </>
@@ -463,9 +463,9 @@ function Run({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '쥘 자리', beats: SPOT_BEATS, Scene: Spot },
   { title: '마찰', beats: FRICTION_BEATS, Scene: Friction },
-  { title: '마주 보기', beats: FACING_BEATS, Scene: Facing },
+  { title: '마주 쥐기의 조건', beats: FACING_BEATS, Scene: Facing },
   { title: '세기와 무게 중심', beats: HOLD_BEATS, Scene: Hold },
-  { title: '점수로 고르기', beats: SCORE_BEATS, Scene: Score },
+  { title: '점수 기반 선택', beats: SCORE_BEATS, Scene: Score },
   { title: '실행', beats: RUN_BEATS, Scene: Run },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

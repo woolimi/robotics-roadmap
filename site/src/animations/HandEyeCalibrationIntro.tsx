@@ -175,7 +175,7 @@ function Mismatch({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '손목에 카메라를 단 로봇 팔이 책상 위의 표식을 봅니다' },
           { from: 1 * BEAT, text: '카메라가 잰 표식의 자리는 정확합니다' },
-          { from: 2 * BEAT, text: '관절 각도로 계산한 손 끝의 자리도 정확하지요' },
+          { from: 2 * BEAT, text: '관절 각도로 계산한 손끝의 자리도 정확하지요' },
           { from: 3 * BEAT, text: '두 값을 이어서 손을 표식 위로 보내 봅시다' },
           { from: 4 * BEAT, text: '그런데 손가락이 표식 옆에 내려앉습니다' },
           { from: 5 * BEAT, text: '카메라도 맞고 관절 계산도 맞는데, 어디가 틀렸을까요?' },
@@ -243,8 +243,8 @@ function Ruler({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '손에서 카메라까지의 위치와 방향을 자로 재면 될까요?' },
           { from: 1 * BEAT, text: '재야 할 렌즈 중심은 카메라 몸체 안쪽에 숨어 있습니다' },
-          { from: 2 * BEAT, text: '카메라가 조금만 기울어 달려도 보는 방향이 달라집니다' },
-          { from: 3 * BEAT, text: '달린 자리 가까이에서는 그 어긋남이 작지만' },
+          { from: 2 * BEAT, text: '카메라가 조금만 기울어진 채 붙어 있어도 보는 방향이 달라집니다' },
+          { from: 3 * BEAT, text: '카메라와 가까운 표식에서는 그 어긋남이 작지만' },
           { from: 4 * BEAT, text: '멀리 있는 표식에서는 어긋남이 크게 벌어집니다' },
         ]}
       />
@@ -317,7 +317,8 @@ function Find({ f }: { f: number }) {
           { from: 1 * BEAT, text: '자세를 바꿔 한 장 더 찍습니다' },
           { from: 2 * BEAT, text: '관절 각도로 손이 얼마나 움직였는지는 계산할 수 있습니다' },
           { from: 3 * BEAT, text: '두 장의 사진으로는 카메라가 얼마나 움직였는지 알 수 있고요' },
-          { from: 4 * BEAT, text: '카메라는 손에 단단히 붙어 있으니, 둘은 같은 움직임을 서로 다른 눈으로 본 것입니다' },
+          { from: 4 * BEAT, text: '카메라는 손에 단단히 붙어 있습니다' },
+          { from: 4 * BEAT + 60, text: '그래서 둘은 같은 움직임을 서로 다른 눈으로 본 것입니다' },
           { from: 5 * BEAT, text: '두 움직임을 맞춰 보면 손에서 카메라까지의 값이 하나로 정해집니다' },
           { from: 6 * BEAT, text: '자세를 여러 번 바꿔 모을수록 값이 단단해집니다' },
         ]}
@@ -356,7 +357,7 @@ function Moves({ f }: { f: number }) {
         {COLS.map((c, i) => (
           <g key={c} opacity={heads * dim(i)}>
             <rect x={c - 120} y={50} width={240} height={240} rx={12} fill="none" stroke={i === 2 && best > 0 ? ANIM.accent : ANIM.border} strokeWidth={1.5 + (i === 2 ? best : 0)} />
-            <Label x={c} y={72} text={['한 축으로만 돌기', '옮기기만 하기', '여러 방향으로 돌기'][i]} />
+            <Label x={c} y={72} text={['한 축 회전만', '이동만', '여러 방향 회전'][i]} />
           </g>
         ))}
         {/* column 1: turning about one axis; the camera could sit higher or lower on that axis */}
@@ -406,7 +407,7 @@ function Moves({ f }: { f: number }) {
           { from: 2 * BEAT, text: '옮기기만 하면, 카메라가 어디에 달렸든 똑같이 옮겨집니다' },
           { from: 3 * BEAT, text: '여러 방향으로 돌면 카메라가 달린 자리가 하나로 정해집니다' },
           { from: 4 * BEAT, text: '그래서 손목을 이쪽저쪽 크게 돌려 가며 자세를 모읍니다' },
-          { from: 5 * BEAT, text: '표식에 가까이 다가가고, 자세는 여러 개 모읍니다' },
+          { from: 5 * BEAT, text: '표식에 가까이 다가가서 자세를 여러 개 모읍니다' },
         ]}
       />
     </>
@@ -486,7 +487,7 @@ function Check({ f }: { f: number }) {
           { from: 1 * BEAT, text: '자세마다 계산한 표식의 자리가 한곳에 모이면 맞는 값입니다' },
           { from: 2 * BEAT, text: '값이 틀렸다면 같은 표식인데도 점들이 넓게 흩어집니다' },
           { from: 3 * BEAT, text: '구한 값을 넣고 손을 다시 보내면, 손가락이 표식 위에 내려앉습니다' },
-          { from: 4 * BEAT, text: '손과 카메라 사이를 구하는 이 일을 hand-eye calibration 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '손과 카메라 사이를 구하는 일이 hand-eye calibration 입니다' },
         ]}
       />
     </>
@@ -496,7 +497,7 @@ function Check({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '어긋남', beats: MISMATCH_BEATS, Scene: Mismatch },
   { title: '재기 어려운 값', beats: RULER_BEATS, Scene: Ruler },
-  { title: '움직여서 찾기', beats: FIND_BEATS, Scene: Find },
+  { title: '움직임 기반 추정', beats: FIND_BEATS, Scene: Find },
   { title: '필요한 움직임', beats: MOVES_BEATS, Scene: Moves },
   { title: '확인과 사용', beats: CHECK_BEATS, Scene: Check },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

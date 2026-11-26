@@ -231,12 +231,13 @@ function MapScene({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '사무실 지도를 만든 로봇에게 목표를 찍어 줍니다. 이제 길을 찾아야 하는데요' },
+          { from: 0 * BEAT, text: '사무실 지도를 만든 로봇에게 목표를 찍어 줍니다' },
+          { from: 0 * BEAT + 60, text: '이제 길을 찾아야 합니다' },
           { from: 1 * BEAT, text: '지도는 바닥을 같은 크기의 칸으로 나눈 표입니다' },
           { from: 2 * BEAT, text: '칸마다 비었는지, 막혔는지가 적혀 있습니다' },
           { from: 3 * BEAT, text: '길이란 출발 칸에서 목표 칸까지 이어진 칸의 줄입니다' },
           { from: 4 * BEAT, text: '그런데 이런 길이 아주 많아서 전부 비교해 볼 수는 없습니다' },
-          { from: 5 * BEAT, text: '그래서 먼저 칸마다 지나가기 어려운 정도를 정해 둡니다' },
+          { from: 5 * BEAT, text: '그러면 칸마다 지나가기 어려운 정도를 비용으로 정하고 가장 싼 길을 고릅니다' },
         ]}
       />
     </>
@@ -245,7 +246,7 @@ function MapScene({ f }: { f: number }) {
 
 // ---------- chapter 2: keep away from the wall ----------
 
-const WALL_BEATS = 5
+const WALL_BEATS = 6
 const COR = { x: 60, w: 680, top: 62, bottom: 296, wallH: 24 } // the corridor, seen from above
 const BODY = 26 // the robot's radius on screen
 
@@ -315,7 +316,8 @@ function WallScene({ f }: { f: number }) {
           { from: 1 * BEAT, text: '중심이 벽에 바짝 붙으면 몸이 벽에 닿습니다' },
           { from: 2 * BEAT, text: '그래서 벽 둘레를 몸 크기만큼 지나갈 수 없는 칸으로 둡니다' },
           { from: 3 * BEAT, text: '그 바깥도 벽에 가까울수록 어려운 정도를 크게 적습니다' },
-          { from: 4 * BEAT, text: '그러면 싼 길이 복도 가운데로 납니다. 이런 지도를 costmap 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '그러면 싼 길이 복도 가운데로 납니다' },
+          { from: 5 * BEAT, text: '이런 지도를 costmap 이라고 부릅니다' },
         ]}
       />
     </>
@@ -405,8 +407,9 @@ function SearchScene({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '출발 칸에서 가까운 칸부터 한 겹씩 넓혀 갑니다' },
           { from: 1 * BEAT, text: '목표가 어디인지는 보지 않아서 사방으로 똑같이 퍼집니다' },
-          { from: 2 * BEAT, text: '목표에 닿으면 온 길을 거꾸로 따라갑니다. 이 방법이 Dijkstra 입니다' },
-          { from: 3 * BEAT, text: '가장 짧은 길은 찾지만 목표 반대쪽 칸까지 살펴보게 됩니다' },
+          { from: 2 * BEAT, text: '목표에 닿으면 온 길을 거꾸로 따라갑니다' },
+          { from: 2 * BEAT + 60, text: '이 방법이 Dijkstra 입니다' },
+          { from: 3 * BEAT, text: '가장 짧은 길은 찾지만 목표 반대쪽 칸까지 살펴봅니다' },
           { from: 4 * BEAT, text: 'A* 는 칸마다 목표까지 남은 거리를 어림해서 함께 봅니다' },
           { from: 5 * BEAT, text: '목표 쪽 칸을 먼저 살펴서 같은 길을 훨씬 적은 칸으로 찾습니다' },
           { from: 6 * BEAT, text: '어림이 실제 거리보다 크면 안 됩니다. 그래야 가장 짧은 길이 보장됩니다' },
@@ -418,7 +421,7 @@ function SearchScene({ f }: { f: number }) {
 
 // ---------- chapter 4: a car cannot turn on the spot ----------
 
-const CAR_BEATS = 5
+const CAR_BEATS = 6
 const CORNER_PATH = 'M 70 262 L 340 262 L 340 112 L 730 112'
 const SMOOTH_PATH = 'M 70 262 L 250 262 C 330 262 340 250 340 190 C 340 122 350 112 430 112 L 730 112'
 
@@ -499,7 +502,8 @@ function CarScene({ f }: { f: number }) {
           { from: 1 * BEAT, text: '제자리에서 도는 로봇은 모서리에서 멈춰 돌면 되지요' },
           { from: 2 * BEAT, text: '앞바퀴를 꺾는 자동차형 로봇은 이렇게 급하게 꺾을 수 없습니다' },
           { from: 3 * BEAT, text: '그래서 로봇이 바라보는 방향까지 함께 기억하며 완만한 호를 이어 갑니다' },
-          { from: 4 * BEAT, text: '이 방법이 Hybrid-A* 입니다. 자동차가 실제로 달릴 수 있는 곡선이 나옵니다' },
+          { from: 4 * BEAT, text: '이 방법이 Hybrid-A* 입니다' },
+          { from: 5 * BEAT, text: '자동차가 실제로 달릴 수 있는 곡선이 나옵니다' },
         ]}
       />
     </>
@@ -599,8 +603,8 @@ function DriveScene({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '지도', beats: MAP_BEATS, Scene: MapScene },
-  { title: '벽에서 떨어지기', beats: WALL_BEATS, Scene: WallScene },
-  { title: '싼 길 찾기', beats: SEARCH_BEATS, Scene: SearchScene },
+  { title: '벽과의 거리 확보', beats: WALL_BEATS, Scene: WallScene },
+  { title: '최소 비용 경로', beats: SEARCH_BEATS, Scene: SearchScene },
   { title: '자동차형 로봇', beats: CAR_BEATS, Scene: CarScene },
   { title: '계획과 주행', beats: DRIVE_BEATS, Scene: DriveScene },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

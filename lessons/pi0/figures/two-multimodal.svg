@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>multimodal 의 두 뜻. 왼쪽은 사진·지시문·관절 각도처럼 종류가 다른 입력 세 가지가 모델에 들어가는 모습이다. 오른쪽은 같은 장면의 정답 action 이 +2 와 −2 두 봉우리로 갈린 분포로, 평균 0 은 상자에 부딪히는 길이고 flow matching 은 봉우리 하나에 도착한다</title>
+  <title>multimodal 의 두 뜻. 왼쪽은 사진·지시문·관절 각도처럼 종류가 다른 입력 세 가지가 모델에 들어가는 모습이다. 오른쪽은 같은 장면의 정답 action 이 +2 와 −2 두 봉우리로 갈린 분포로, 평균 0 은 상자에 부딪히는 동작이고 flow matching 은 봉우리 하나에 도착한다</title>
   <defs><marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="arrow-text" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/></marker></defs>
   <rect x="1" y="1" width="778" height="378" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="190.0" y="36.0" fill="#e2e8f0" font-size="15" text-anchor="middle" font-weight="600">① 입력의 종류가 여럿</text>
@@ -40,5 +40,5 @@
   <line x1="590.0" y1="258.0" x2="590.0" y2="224.0" stroke="#d88b8b" stroke-width="2" marker-end="url(#arrow-red)" stroke-dasharray="4 3"/>
   <text x="590.0" y="178.0" fill="#d88b8b" font-size="12" text-anchor="middle">평균 0: 부딪힘</text>
   <text x="590.0" y="334.0" fill="#e2e8f0" font-size="12" text-anchor="middle">flow matching 은 noise 에서 출발해 두 봉우리 가운데 하나에 도착한다</text>
-  <text x="590.0" y="356.0" fill="#94a3b8" font-size="12" text-anchor="middle">차이의 제곱만 줄이도록 바로 맞히면 평균 0 을 낸다</text>
+  <text x="590.0" y="356.0" fill="#94a3b8" font-size="12" text-anchor="middle">차이의 제곱만 줄이도록 바로 맞히면 평균 0 을 출력한다</text>
 </svg>

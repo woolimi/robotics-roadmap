@@ -54,7 +54,7 @@ const Coin = ({ cx, cy, opacity = 1 }: { cx: number; cy: number; opacity?: numbe
 
 const MA = { x: 90, y: 64, w: 200, h: 80 }
 const MB = { x: 510, y: 64, w: 200, h: 80 }
-const MACHINE_BEATS = 7
+const MACHINE_BEATS = 8
 
 function Machines({ f }: { f: number }) {
   const coinA = fade(f, 10, 30) * (1 - beat(f, 2, 20))
@@ -114,7 +114,8 @@ function Machines({ f }: { f: number }) {
           { from: 3 * BEAT, text: '습관은 두 기계를 얼마나 자주 고르는지입니다. 막대로 나타내 봅시다' },
           { from: 4 * BEAT, text: '그런데 B 를 골랐더니 하필 꽝이 나왔습니다' },
           { from: 5 * BEAT, text: '이 결과만 보고 습관을 고치면 B 를 덜 고르게 됩니다' },
-          { from: 6 * BEAT, text: '다음에는 동전을 많이 줄 수도 있었는데요. 한 번의 결과는 운일 수 있습니다' },
+          { from: 6 * BEAT, text: '다음에는 동전을 많이 줄 수도 있었습니다' },
+          { from: 7 * BEAT, text: '한 번의 결과는 운일 수 있습니다' },
         ]}
       />
     </>
@@ -276,7 +277,7 @@ function Compare({ f }: { f: number }) {
 
 // ---------- chapter 4: the fence ----------
 
-const FENCE_BEATS = 7
+const FENCE_BEATS = 9
 const BASE_X = 400
 const FENCE_L = 340
 const FENCE_R = 460
@@ -362,7 +363,9 @@ function Fence({ f }: { f: number }) {
           { from: 3 * BEAT, text: '결과가 나빴던 기계의 배수가 울타리 끝까지 줄면 더 줄이지 않습니다' },
           { from: 4 * BEAT, text: '좋았던 기계의 배수가 오히려 줄어 울타리 밖이라면, 다시 늘립니다' },
           { from: 5 * BEAT, text: '그래서 꽝이 나온 결과를 여러 번 써도 B 막대는 어느 선에서 멈춥니다' },
-          { from: 6 * BEAT, text: '배수를 probability ratio, 울타리를 clip 이라 부르고, 이 방법이 PPO 입니다' },
+          { from: 6 * BEAT, text: '배수를 probability ratio 라고 부릅니다' },
+          { from: 7 * BEAT, text: '울타리를 clip 이라고 부릅니다' },
+          { from: 8 * BEAT, text: '이 방법이 PPO 입니다' },
         ]}
       />
     </>
@@ -371,7 +374,7 @@ function Fence({ f }: { f: number }) {
 
 // ---------- chapter 5: thousands of simulated robots ----------
 
-const ROBOT_BEATS = 6
+const ROBOT_BEATS = 7
 const GRID = { x: 40, y: 84, cols: 8, rows: 4, cell: 34 }
 const ROBOT_LUCK = { row: 1, col: 5 }
 
@@ -440,7 +443,8 @@ function Robots({ f }: { f: number }) {
           { from: 2 * BEAT, text: '결과가 많으면 운 나쁜 한 번이 많은 결과 속에 묻힙니다' },
           { from: 3 * BEAT, text: '모은 결과로 울타리 안에서 여러 번 고칩니다' },
           { from: 4 * BEAT, text: '다 쓴 결과는 버리고, 고친 습관으로 다시 모읍니다' },
-          { from: 5 * BEAT, text: '모으고, 고치고, 버리는 한 바퀴를 되풀이합니다. 보행 학습 코드도 PPO 를 기본으로 씁니다' },
+          { from: 5 * BEAT, text: '모으고, 고치고, 버리는 한 바퀴를 되풀이합니다' },
+          { from: 6 * BEAT, text: '보행 학습 도구도 PPO 를 기본으로 씁니다' },
         ]}
       />
     </>
@@ -450,7 +454,7 @@ function Robots({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '기계 두 대와 습관', beats: MACHINE_BEATS, Scene: Machines },
   { title: '크게 고친 대가', beats: BIG_BEATS, Scene: Big },
-  { title: '달라진 정도 재기', beats: COMPARE_BEATS, Scene: Compare },
+  { title: '변화량 측정', beats: COMPARE_BEATS, Scene: Compare },
   { title: '울타리', beats: FENCE_BEATS, Scene: Fence },
   { title: '로봇 보행', beats: ROBOT_BEATS, Scene: Robots },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

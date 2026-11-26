@@ -200,7 +200,7 @@ function OneShot({ f }: { f: number }) {
           { from: 0 * BEAT, text: '한 번에 길을 만드는 모델은 같은 장면이면 늘 같은 길을 냅니다' },
           { from: 1 * BEAT, text: '그런데 이 장면의 정답은 왼쪽 길과 오른쪽 길, 둘입니다' },
           { from: 2 * BEAT, text: '둘을 한꺼번에 맞힐 수는 없어서, 한가운데로 가는 길이 가장 덜 틀립니다' },
-          { from: 3 * BEAT, text: '더 큰 모델로 더 오래 가르쳐도 같습니다. 평균이 가장 좋은 답이니까요' },
+          { from: 3 * BEAT, text: '더 큰 모델로 더 오래 가르쳐도 결과는 같습니다. 평균이 가장 좋은 답이니까요' },
         ]}
       />
     </>
@@ -209,7 +209,7 @@ function OneShot({ f }: { f: number }) {
 
 // ---------- chapter 3: shaking a clean path into a scribble ----------
 
-const SHAKE_BEATS = 6
+const SHAKE_BEATS = 7
 
 function Shake({ f }: { f: number }) {
   const idx = Math.floor(f / BEAT)
@@ -258,12 +258,14 @@ function Shake({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '여러 걸음으로 나눠 만들려면 걸음마다 정답이 있어야 합니다. 중간 모습의 정답은 없습니다' },
-          { from: 1 * BEAT, text: '그래서 거꾸로 해 봅니다. 깨끗한 길을 조금 흔들어 봅니다' },
+          { from: 0 * BEAT, text: '여러 걸음으로 나눠 만들려면 걸음마다 정답이 있어야 합니다' },
+          { from: 0 * BEAT + 60, text: '그런데 중간 모습의 정답은 없습니다' },
+          { from: 1 * BEAT, text: '되돌리는 법을 배우려면 먼저 깨끗한 길을 조금 흔들어 봅니다' },
           { from: 2 * BEAT, text: '흔들수록 길은 원래 모양을 잃어 갑니다' },
           { from: 3 * BEAT, text: '끝에는 어느 쪽으로 갔는지 알 수 없는 뒤죽박죽이 됩니다' },
           { from: 4 * BEAT, text: '어느 길에서 시작해도 끝은 똑같은 뒤죽박죽입니다' },
-          { from: 5 * BEAT, text: '흔든 걸음마다 흔든 뒤와 흔들기 전이 남으니, 되돌리는 연습 문제가 생깁니다' },
+          { from: 5 * BEAT, text: '걸음마다 흔든 뒤와 흔들기 전의 쌍이 남습니다' },
+          { from: 6 * BEAT, text: '이 쌍이 되돌리는 연습 문제가 됩니다' },
         ]}
       />
     </>
@@ -398,7 +400,7 @@ function Small({ f }: { f: number }) {
 
 // ---------- chapter 6: the robot, the names ----------
 
-const ROBOT_BEATS = 5
+const ROBOT_BEATS = 6
 
 function Robot({ f }: { f: number }) {
   const photoIn = beat(f, 0, 40)
@@ -480,9 +482,12 @@ function Robot({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇도 같습니다. 카메라 사진을 보고 앞으로 할 움직임을 한 묶음 만듭니다' },
           { from: 1 * BEAT, text: '뒤죽박죽 움직임에서 출발해 사진을 참고하며 흔들림을 걷어 냅니다' },
-          { from: 2 * BEAT, text: '이 흔들림을 noise 라고 부르고, 이 방법을 DDPM 이라고 부릅니다' },
-          { from: 3 * BEAT, text: '걷어 내는 걸음이 많아 오래 걸리는데, 걸음을 건너뛰는 DDIM 이 이를 줄입니다' },
-          { from: 4 * BEAT, text: '앞부분만 실행하고 새 사진으로 다시 만듭니다. 이 정책이 Diffusion Policy 입니다' },
+          { from: 2 * BEAT, text: '이 흔들림을 noise 라고 부릅니다' },
+          { from: 2 * BEAT + 60, text: '이 방법을 DDPM 이라고 부릅니다' },
+          { from: 3 * BEAT, text: '걷어 내는 걸음이 많아 오래 걸립니다' },
+          { from: 3 * BEAT + 60, text: '걸음을 건너뛰는 DDIM 이 이를 줄입니다' },
+          { from: 4 * BEAT, text: '앞부분만 실행하고 새 사진으로 다시 만듭니다' },
+          { from: 5 * BEAT, text: '이 정책이 Diffusion Policy 입니다' },
         ]}
       />
     </>
@@ -491,11 +496,11 @@ function Robot({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '갈라진 시범', beats: SPLIT_BEATS, Scene: Split },
-  { title: '한 번에 만들기', beats: ONE_BEATS, Scene: OneShot },
-  { title: '흔들어 망가뜨리기', beats: SHAKE_BEATS, Scene: Shake },
-  { title: '한 걸음씩 되돌리기', beats: BACK_BEATS, Scene: Back },
+  { title: '단일 단계 생성', beats: ONE_BEATS, Scene: OneShot },
+  { title: 'noise 추가', beats: SHAKE_BEATS, Scene: Shake },
+  { title: '단계별 복원', beats: BACK_BEATS, Scene: Back },
   { title: '걸음이 작아야 하는 이유', beats: SMALL_BEATS, Scene: Small },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: Robot },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

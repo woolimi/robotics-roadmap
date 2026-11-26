@@ -23,7 +23,7 @@
   <text x="196.4" y="145.0" fill="#d88b8b" font-size="12" text-anchor="middle">평균 0.33</text>
   <text x="280.0" y="61.0" fill="#d6aa62" font-size="12" text-anchor="middle">0.58</text>
   <text x="80.0" y="93.8" fill="#d6aa62" font-size="12" text-anchor="middle">0.42</text>
-  <text x="30.0" y="284.0" fill="#94a3b8" font-size="12" text-anchor="start">가능한 x₀ 가 두 무리로 갈라짐</text>
+  <text x="30.0" y="284.0" fill="#94a3b8" font-size="12" text-anchor="start">가능한 x₀ 가 두 봉우리로 갈라짐</text>
   <text x="30.0" y="304.0" fill="#94a3b8" font-size="12" text-anchor="start">봉우리 하나짜리 종 모양으로는 맞힐 수 없다</text>
   <text x="370.0" y="34.0" fill="#e2e8f0" font-size="14" text-anchor="start">작은 step (β = 0.018), x_t = 0.5</text>
   <rect x="370.0" y="50.0" width="300.0" height="190.0" rx="0" fill="#0e1628" stroke="#1e293b" stroke-width="1.5"/>

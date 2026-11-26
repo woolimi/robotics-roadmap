@@ -116,8 +116,8 @@ function PhotoScene({ f }: { f: number }) {
           { from: 1 * BEAT, text: '칸마다 밝은 정도가 하나씩 정해져 있습니다' },
           { from: 2 * BEAT, text: '로봇이 아는 것은 이 칸들의 밝기뿐입니다' },
           { from: 3 * BEAT, text: '이 밝기만 보고 컵을 찾아 손을 뻗어야 합니다' },
-          { from: 4 * BEAT, text: '그런데 컵이 조금만 옮겨지면 어떻게 될까요?' },
-          { from: 5 * BEAT, text: '컵은 그대로인데 밝기가 달라진 칸이 한꺼번에 생깁니다' },
+          { from: 4 * BEAT, text: '그런데 컵이 조금만 움직이면 어떻게 될까요?' },
+          { from: 5 * BEAT, text: '컵 모양은 그대로인데 밝기가 달라진 칸이 한꺼번에 생깁니다' },
         ]}
       />
     </>
@@ -205,7 +205,7 @@ function Flatten({ f }: { f: number }) {
           { from: 0 * BEAT, text: '예전에는 사진을 한 줄로 길게 펴서 판단했습니다' },
           { from: 1 * BEAT, text: '그러면 컵은 서로 떨어진 두 토막으로 갈라집니다' },
           { from: 2 * BEAT, text: '모델은 칸마다 따로 "여기가 컵인가" 를 배웁니다' },
-          { from: 3 * BEAT, text: '컵이 두 칸 옮겨지면 켜지는 칸이 전부 달라집니다' },
+          { from: 3 * BEAT, text: '컵이 두 칸 옆으로 가면 켜지는 칸이 전부 달라집니다' },
           { from: 4 * BEAT, text: '사진이 커질수록 칸마다 배울 것도 그만큼 늘어납니다' },
           { from: 5 * BEAT, text: '같은 컵은 어디에 있든 같은 방법으로 찾을 수 있어야 합니다' },
         ]}
@@ -218,7 +218,7 @@ function Flatten({ f }: { f: number }) {
 
 const P3 = { x: 40, y: 70, cols: 12, rows: 7, cell: 30 }
 const MP = { x: 476, y: 130, cols: 11, rows: 6, cell: 24 }
-const PLATE_BEATS = 7
+const PLATE_BEATS = 9
 const CUP_R3 = 2
 const CUP_C3 = 3
 
@@ -313,8 +313,10 @@ function Plate({ f }: { f: number }) {
           { from: 2 * BEAT, text: '한 칸씩 옮겨 가며 사진 전체를 훑습니다' },
           { from: 3 * BEAT, text: '컵이 있는 자리에서 가장 크게 반응합니다' },
           { from: 4 * BEAT, text: '그 결과가 "이 모양이 어디 있나" 를 적은 지도입니다' },
-          { from: 5 * BEAT, text: '컵이 옮겨져도 같은 판으로 찾으니 반응도 같이 옮겨 갑니다' },
-          { from: 6 * BEAT, text: '이 계산을 convolution, 판을 filter, 지도를 feature map 이라고 부릅니다' },
+          { from: 5 * BEAT, text: '컵이 움직여도 같은 판으로 찾으니 반응도 같이 움직입니다' },
+          { from: 6 * BEAT, text: '이 계산을 convolution 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '판은 filter 라고 부릅니다' },
+          { from: 8 * BEAT, text: '지도는 feature map 이라고 부릅니다' },
         ]}
       />
     </>
@@ -323,7 +325,7 @@ function Plate({ f }: { f: number }) {
 
 // ---------- chapter 4: several plates, shrinking, stacking layers ----------
 
-const STACK_BEATS = 7
+const STACK_BEATS = 8
 const ROW_Y = [62, 140, 218]
 const MAPA = { x: 460, cols: 9, rows: 3, cell: 22 }
 // which cells of the three example maps are bright: a vertical streak, a horizontal streak, a diagonal
@@ -449,8 +451,10 @@ function Stack({ f }: { f: number }) {
           { from: 2 * BEAT, text: '지도가 크면 이웃한 칸 넷을 하나로 합쳐 줄입니다' },
           { from: 3 * BEAT, text: '묶음 안의 정확한 자리는 잃지만 모양이 있다는 것은 남습니다' },
           { from: 4 * BEAT, text: '판으로 훑고 줄이는 일을 층마다 되풀이해 쌓습니다' },
-          { from: 5 * BEAT, text: '깊은 층일수록 한 칸에 반영되는 범위가 넓습니다. 선이 모여 모서리, 모서리가 모여 컵이 됩니다' },
-          { from: 6 * BEAT, text: '판의 모양은 정답을 맞히며 학습으로 정합니다. 이렇게 층을 쌓은 모델이 CNN 입니다' },
+          { from: 5 * BEAT, text: '깊은 층일수록 한 칸에 반영되는 범위가 넓습니다' },
+          { from: 5 * BEAT + 60, text: '선이 모여 모서리, 모서리가 모여 컵이 됩니다' },
+          { from: 6 * BEAT, text: '판의 모양은 정답을 맞히며 학습으로 정합니다' },
+          { from: 7 * BEAT, text: '이렇게 층을 쌓은 모델이 CNN 입니다' },
         ]}
       />
     </>
@@ -518,7 +522,7 @@ function Robot({ f }: { f: number }) {
           { from: 1 * BEAT, text: 'CNN 은 사진을 크기가 작아진 지도로 바꿉니다' },
           { from: 2 * BEAT, text: '사진을 분류만 한다면 자리는 버려도 됩니다' },
           { from: 3 * BEAT, text: '하지만 로봇은 컵이 어디 있는지 알아야 손을 뻗습니다' },
-          { from: 4 * BEAT, text: '그래서 자리를 남긴 지도를 그대로 넘겨 손이 컵으로 갑니다' },
+          { from: 4 * BEAT, text: '그래서 자리 정보가 남은 지도를 그대로 넘겨, 손이 컵까지 갑니다' },
         ]}
       />
     </>
@@ -529,7 +533,7 @@ const CHAPTERS = [
   { title: '사진', beats: PHOTO_BEATS, Scene: PhotoScene },
   { title: '예전 방법', beats: FLAT_BEATS, Scene: Flatten },
   { title: '작은 판', beats: PLATE_BEATS, Scene: Plate },
-  { title: '쌓기', beats: STACK_BEATS, Scene: Stack },
+  { title: '층의 적층', beats: STACK_BEATS, Scene: Stack },
   { title: '로봇 ACT', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

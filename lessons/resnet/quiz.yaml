@@ -9,27 +9,27 @@
         conv 층을 차례로 쌓기만 한 CNN 을 18 층에서 34 층으로 깊게 했더니 test error 는 물론 training error 까지 올랐다.
         이 현상은 어떻게 설명할 수 있는가?
       choices:
-        - '층이 많아 parameter 가 늘어서, 깊은 망이 학습 데이터를 외운 overfitting 이다'
-        - '학습 데이터가 부족해서, 깊은 망이 처음 보는 사진에서만 성능이 떨어진 것이다'
-        - 'degradation 이다. 깊은 망이 학습 데이터조차 잘 맞히지 못하니 덜 배운 것이다'
-        - '깊은 망은 얕은 망보다 표현할 수 있는 함수가 적어서, 학습 데이터도 덜 맞히는 것이 당연하다'
+        - '층이 많아 parameter 가 늘어서, 깊은 network 가 학습 데이터를 외운 overfitting 이다'
+        - '학습 데이터가 부족해서, 깊은 network 가 처음 보는 사진에서만 성능이 떨어진 것이다'
+        - 'degradation 이다. 깊은 network 가 학습 데이터조차 잘 맞히지 못하니 덜 배운 것이다'
+        - '깊은 network 는 얕은 망보다 표현할 수 있는 함수가 적어서, 학습 데이터도 덜 맞히는 것이 당연하다'
       answer: 2
       explanation: |
         training error 가 높다는 것은 학습 사진조차 잘 맞히지 못한다는 뜻이라 외운 것이 아니라 덜 배운 것이고, ResNet 논문에서는 이
         현상을 degradation 이라고 부른다. overfitting 이라면 학습 데이터는 잘 맞혀 training error 가 낮아야 한다. 데이터가 부족하면 test
-        error 만 오르므로 training error 가 오른 것을 설명하지 못한다. 깊은 망은 얕은 망이 표현하는 함수를 모두 표현할 수 있어서, 표현력이
+        error 만 오르므로 training error 가 오른 것을 설명하지 못한다. 깊은 network 는 얕은 network 가 표현하는 함수를 모두 표현할 수 있어서, 표현력이
         적다는 설명도 틀렸다.
     - question: |
-        깊은 망의 training error 가 얕은 망보다 높을 이유가 원리적으로는 없다고 말할 수 있는 근거가 무엇인가?
+        깊은 network 의 training error 가 얕은 망보다 높을 이유가 원리적으로는 없다고 말할 수 있는 근거가 무엇인가?
       choices:
-        - '잘 학습한 얕은 망 뒤에 identity 층을 붙이면 얕은 망과 똑같은 답을 내는 깊은 망이 되기 때문이다'
-        - '깊은 망은 parameter 가 많아서, 같은 시간 동안 학습하면 언제나 더 빨리 loss 가 줄기 때문이다'
+        - '잘 학습한 얕은 network 뒤에 identity 층을 붙이면 얕은 network 와 똑같은 답을 내는 깊은 network 가 되기 때문이다'
+        - '깊은 network 는 parameter 가 많아서, 같은 시간 동안 학습하면 언제나 더 빨리 loss 가 줄기 때문이다'
         - '깊은 망에서는 overfitting 이 생기지 않아서, training error 도 늘 얕은 망보다 낮게 나오기 때문이다'
         - '층이 많을수록 gradient 가 층을 지나며 커져서, 앞쪽 층까지 학습이 더 잘 되기 때문이다'
       answer: 0
       explanation: |
-        얕은 망 뒤에 아무것도 바꾸지 않는 identity 층을 붙인 깊은 망은 얕은 망과 같은 답을 내고 같은 만큼만 틀린다. 깊은 망이 가질 수
-        있는 상태 안에 얕은 망과 같은 상태가 이미 있으니, 제대로 학습되면 더 나쁠 수 없다. parameter 가 많다고 학습이 빨리 끝나지는
+        얕은 network 뒤에 아무것도 바꾸지 않는 identity 층을 붙인 깊은 network 는 얕은 network 와 같은 답을 내고 같은 만큼만 틀린다. 깊은 network 가 가질 수
+        있는 상태 안에 얕은 network 와 같은 상태가 이미 있으니, 제대로 학습되면 더 나쁠 수 없다. parameter 가 많다고 학습이 빨리 끝나지는
         않는다. 깊은 망에도 overfitting 은 생길 수 있고, overfitting 이 없다는 것은 training error 를 비교하는 근거가 되지도 않는다. 층이
         많으면 gradient 는 오히려 작아지기 쉽다.
     - question: |
@@ -38,7 +38,7 @@
       choices:
         - '맞다. gradient 크기를 지키면 깊은 plain network 도 얕은 망보다 언제나 training error 가 낮다'
         - '맞다. degradation 은 BatchNorm 을 쓰지 않아 gradient 가 사라지는 망에서만 나타난다'
-        - '틀렸다. degradation 은 깊은 망이 학습 데이터를 외운 overfitting 이라 dropout 으로 막아야 한다'
+        - '틀렸다. degradation 은 깊은 network 가 학습 데이터를 외운 overfitting 이라 dropout 으로 막아야 한다'
         - '틀렸다. BatchNorm 과 He 초기화로 gradient 크기가 정상이던 plain network 에서도 degradation 이 남았다'
       answer: 3
       explanation: |

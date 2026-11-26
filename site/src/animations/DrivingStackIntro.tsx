@@ -91,7 +91,7 @@ const STEPS = [
   { label: '내 위치 알기', sub: '지도 위 어디?', period: 6 },
   { label: '주변 보기', sub: '앞에 사람!', period: 11 },
   { label: '앞일 짐작', sub: '건널 것 같다', period: 17 },
-  { label: '길 정하기', sub: '앞에서 서자', period: 14 },
+  { label: '경로 결정', sub: '앞에서 서자', period: 14 },
   { label: '핸들·브레이크', sub: '천천히 밟기', period: 8 },
 ]
 
@@ -132,7 +132,7 @@ function Split({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그 사람이 앞으로 어디로 갈지 짐작합니다' },
           { from: 3 * BEAT, text: '그러면 내가 갈 길과 속도를 정할 수 있습니다' },
           { from: 4 * BEAT, text: '마지막으로 핸들과 브레이크를 움직입니다' },
-          { from: 5 * BEAT, text: '각 단계는 앞 단계를 기다리지 않고 자기 박자로 일합니다' },
+          { from: 5 * BEAT, text: '각 단계는 앞 단계를 기다리지 않고 제 주기로 결과를 냅니다' },
         ]}
       />
     </>
@@ -206,12 +206,13 @@ function Maps({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '내 자리를 알려면 지도가 필요합니다. 먼저 미리 달리며 모은 점 지도입니다' },
+          { from: 0 * BEAT, text: '내 자리를 알려면 지도가 필요합니다' },
+          { from: 0 * BEAT + 60, text: '먼저 미리 달리며 모은 점 지도가 있습니다' },
           { from: 1 * BEAT, text: '지금 센서가 본 점들을 이 지도에 겹쳐 봅니다' },
           { from: 2 * BEAT, text: '점이 벽에 가까울수록 잘 맞는 것으로 칩니다' },
           { from: 3 * BEAT, text: '잘 맞는 쪽으로 조금씩 옮기면 내 자리가 나옵니다' },
           { from: 4 * BEAT, text: '또 하나는 차로 지도입니다. 차로의 경계와 이어짐이 적혀 있습니다' },
-          { from: 5 * BEAT, text: '신호등과 정지선 같은 규칙도 적혀 있어서, 어디서 서야 하는지 압니다' },
+          { from: 5 * BEAT, text: '지도에 신호등과 정지선도 적혀 있어 어디서 서야 하는지 알 수 있습니다' },
         ]}
       />
     </>
@@ -272,7 +273,7 @@ function Plan({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '중요한 것은 사람이 지금 있는 곳이 아니라, 내가 지날 때 있을 곳입니다' },
+          { from: 0 * BEAT, text: '사람이 지금 있는 곳이 아니라 내 차가 지날 때 있을 곳을 봅니다' },
           { from: 1 * BEAT, text: '그래서 사람이 갈 수 있는 길마다 앞으로의 위치를 짐작합니다' },
           { from: 2 * BEAT, text: '길이 여럿이면 그럴듯한 정도를 굵기로 나눕니다' },
           { from: 3 * BEAT, text: '내 차는 건널 자리 앞에서 서기로 합니다' },
@@ -362,11 +363,11 @@ function Late({ f }: { f: number }) {
 
 // ---------- chapter 6: how much to trust, and the other way ----------
 
-const SCOPE_BEATS = 5
+const SCOPE_BEATS = 6
 const COLS = [0, 0.2, 0.45, 0.75, 0.95, 1]
 const COL_BASE = 274
 const COL_H = 130
-const CHAIN = ['위치', '주변 보기', '앞일', '길 정하기', '움직이기']
+const CHAIN = ['위치', '주변 보기', '앞일', '경로 결정', '움직임']
 
 function Scope({ f }: { f: number }) {
   const cols = 1 - fade(f, BEAT - 16, BEAT)
@@ -445,11 +446,13 @@ function Scope({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '차가 맡는 범위를 SAE level 로 나눕니다. 맡는 곳은 ODD 라는 조건 안입니다' },
+          { from: 0 * BEAT, text: '차가 맡는 범위를 SAE level 로 나눕니다' },
+          { from: 0 * BEAT + 60, text: '맡는 곳은 ODD 라는 조건 안입니다' },
           { from: 1 * BEAT, text: '지금까지 본 것은 사람이 단계를 나눠 이어 붙인 방식입니다' },
           { from: 2 * BEAT, text: '센서에서 경로까지를 한 덩어리로 배우는 방식도 있습니다' },
           { from: 3 * BEAT, text: '대신 계산이 오래 걸리고, 틀린 곳을 찾기 어렵습니다' },
-          { from: 4 * BEAT, text: '앞의 것이 autonomous driving stack 이고, 뒤의 것이 end-to-end 입니다' },
+          { from: 4 * BEAT, text: '앞의 것이 autonomous driving stack 입니다' },
+          { from: 5 * BEAT, text: '뒤의 것은 end-to-end 입니다' },
         ]}
       />
     </>
@@ -458,10 +461,10 @@ function Scope({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '멈춰야 할 순간', beats: STOP_BEATS, Scene: Moment },
-  { title: '일 나누기', beats: SPLIT_BEATS, Scene: Split },
+  { title: '업무 분담', beats: SPLIT_BEATS, Scene: Split },
   { title: '지도와 내 자리', beats: MAP_BEATS, Scene: Maps },
-  { title: '앞일 짐작과 길 정하기', beats: PLAN_BEATS, Scene: Plan },
-  { title: '늦는 만큼 달린다', beats: LATE_BEATS, Scene: Late },
+  { title: '앞일 짐작과 경로 결정', beats: PLAN_BEATS, Scene: Plan },
+  { title: '계산 지연과 주행 거리', beats: LATE_BEATS, Scene: Late },
   { title: '맡기는 범위와 다른 방식', beats: SCOPE_BEATS, Scene: Scope },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

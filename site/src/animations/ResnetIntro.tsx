@@ -115,7 +115,8 @@ function Deep({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇 카메라 사진에서 컵을 찾아야 합니다' },
           { from: 1 * BEAT, text: '사진은 층을 하나씩 지나며 점점 뜻 있는 정보로 바뀝니다' },
-          { from: 2 * BEAT, text: '층을 지날수록 더 넓은 범위를 봅니다. 컵 전체를 알아보려면 층이 많이 필요합니다' },
+          { from: 2 * BEAT, text: '층을 지날수록 더 넓은 범위가 반영됩니다' },
+          { from: 2 * BEAT + 60, text: '컵 전체를 알아보려면 층이 많이 필요합니다' },
           { from: 3 * BEAT, text: '그래서 층을 훨씬 더 많이 쌓아 봅니다' },
           { from: 4 * BEAT, text: '층이 많을수록 더 잘 맞힐 것 같지요?' },
         ]}
@@ -214,7 +215,7 @@ function Worse({ f }: { f: number }) {
           { from: 2 * BEAT, text: '학습한 사진을 틀린다면 외운 것이 아니라 덜 배운 것입니다' },
           { from: 3 * BEAT, text: '긴 망은 짧은 망 뒤에 "그대로 내보내는 층" 을 붙여서도 만들 수 있습니다' },
           { from: 4 * BEAT, text: '그렇다면 적어도 짧은 망만큼은 맞혀야 하지요' },
-          { from: 5 * BEAT, text: '그런데 학습은 "그대로 내보내는 층" 조차 잘 만들어 내지 못합니다' },
+          { from: 5 * BEAT, text: '그런데 학습으로는 "그대로 내보내는 층" 조차 잘 만들 수 없습니다' },
         ]}
       />
     </>
@@ -406,11 +407,11 @@ function Norm({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '층을 지날수록 값의 크기가 제각각이 되기 쉽습니다' },
-          { from: 1 * BEAT, text: '크기가 들쭉날쭉하면 다음 층이 매번 새로 적응해야 합니다' },
+          { from: 1 * BEAT, text: '크기가 제각각이면 다음 층이 매번 새로 적응해야 합니다' },
           { from: 2 * BEAT, text: '그래서 층마다 값의 크기를 일정하게 맞춰 줍니다' },
           { from: 3 * BEAT, text: '사진 여러 장을 한 묶음으로 계산하고, 그 묶음의 평균으로 기준을 잡습니다' },
           { from: 4 * BEAT, text: '묶음이 너무 작으면 기준이 묶음마다 크게 흔들립니다' },
-          { from: 5 * BEAT, text: '로봇은 묶음을 작게 쓰는 일이 많아서, 기준을 미리 정해 고정해 두기도 합니다' },
+          { from: 5 * BEAT, text: '로봇은 묶음을 작게 쓰는 일이 많아 기준을 미리 정해 고정하기도 합니다' },
         ]}
       />
     </>
@@ -518,7 +519,8 @@ function Robot({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '지름길을 넣은 덩어리를 쌓은 망이 ResNet 이고, 이 연결을 residual connection 이라고 부릅니다' },
+          { from: 0 * BEAT, text: '지름길을 넣은 덩어리를 쌓은 망이 ResNet 입니다' },
+          { from: 0 * BEAT + 60, text: '이 연결을 residual connection 이라고 부릅니다' },
           { from: 1 * BEAT, text: 'ResNet 은 사진 한 장을 숫자 묶음 하나로 요약해 줍니다' },
           { from: 2 * BEAT, text: '로봇은 이미 많은 사진으로 먼저 배운 ResNet 을 가져다 씁니다' },
           { from: 3 * BEAT, text: '그리고 로봇이 보는 사진에 맞게 조금만 고쳐서 씁니다' },
@@ -530,11 +532,11 @@ function Robot({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '깊게 쌓기', beats: DEEP_BEATS, Scene: Deep },
-  { title: '깊을수록 나빠짐', beats: WORSE_BEATS, Scene: Worse },
-  { title: '입력을 더하기', beats: ADD_BEATS, Scene: Add },
-  { title: '값 크기 맞추기', beats: NORM_BEATS, Scene: Norm },
-  { title: '로봇에 쓰기', beats: ROBOT_BEATS, Scene: Robot },
+  { title: '깊은 층의 적층', beats: DEEP_BEATS, Scene: Deep },
+  { title: '깊이와 성능 저하', beats: WORSE_BEATS, Scene: Worse },
+  { title: '입력의 합산', beats: ADD_BEATS, Scene: Add },
+  { title: '값 크기의 정규화', beats: NORM_BEATS, Scene: Norm },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

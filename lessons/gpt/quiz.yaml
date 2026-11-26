@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: next-token-data
@@ -302,9 +302,9 @@
   section: language-model-위의-vla
   variants:
     - question: |
-        RT-2 나 OpenVLA 는 language model 의 vocabulary 로 로봇 행동을 낸다. 연속된 행동 값은 어떻게 token 으로 바꾸는가?
+        RT-2 나 OpenVLA 는 language model 의 vocabulary 로 로봇 행동을 만든다. 연속된 행동 값은 어떻게 token 으로 바꾸는가?
       choices:
-        - '행동 값의 실수를 "0.123" 같은 문자열로 적어, 글자처럼 BPE tokenizer 로 잘라 낸다'
+        - '행동 값의 실수를 "0.123" 같은 문자열로 적어, 글자처럼 BPE tokenizer 로 자른다'
         - '행동 값을 logit 자리에 그대로 넣어, softmax 를 거친 값을 행동으로 내보낸다'
         - 'vocabulary 에 행동 값마다 새 token 을 추가해, 나올 수 있는 값을 모두 token 으로 만든다'
         - '차원마다 범위를 256 개 bin 으로 나누고, bin 하나를 token 하나에 짝짓는다'
@@ -315,16 +315,16 @@
         실수를 문자열로 적어 자르면 값 하나가 token 여러 개로 갈려 행동 하나의 길이가 들쭉날쭉해진다. logit 은 token 마다 매기는 점수라서 행동
         값을 넣을 곳이 아니다. 연속된 값은 끝없이 많아서 값마다 token 을 만들 수 없다.
     - question: |
-        OpenVLA 는 행동 하나를 action token 7 개로 낸다. 행동 하나를 내는 데 forward 를 몇 번 하고, 그것이 로봇에 어떤 영향을 주는가?
+        OpenVLA 는 행동 하나를 action token 7 개로 만든다. 행동 하나를 만드는 데 forward 를 몇 번 하고, 그것이 로봇에 어떤 영향을 주는가?
       choices:
         - 'forward 를 한 번만 한다. 7 개 token 을 한꺼번에 내므로 속도 걱정이 없다'
-        - 'forward 를 7 번 한다. 앞 token 을 붙여야 다음을 고를 수 있어, 1초에 내는 행동 수가 제한된다'
+        - 'forward 를 7 번 한다. 앞 token 을 붙여야 다음을 고를 수 있어, 1초에 만드는 행동 수가 제한된다'
         - 'forward 를 7 번 하지만 각 forward 가 서로 독립이라 병렬로 돌려 한 번의 시간이면 된다'
         - 'forward 를 256 번 한다. bin 마다 확률을 따로 계산하므로 7 개 token 보다 훨씬 오래 걸린다'
       answer: 1
       explanation: |
         action token 도 autoregressive 하게 생성하므로, 앞에서 고른 token 을 입력 끝에 붙여야 다음 token 을 고를 수 있다. 그래서 token 7 개에
-        forward 7 번이 차례로 필요하고, OpenVLA 는 RTX 4090 에서 1초에 약 6 번 행동을 낸다. forward 한 번에 7 개를 한꺼번에 내는 방식이 아니다.
+        forward 7 번이 차례로 필요하고, OpenVLA 는 RTX 4090 에서 1초에 약 6 번 행동을 만든다. forward 한 번에 7 개를 한꺼번에 만드는 방식이 아니다.
         뒤 token 이 앞 token 에 의존하므로 7 번의 forward 를 서로 독립인 병렬 계산으로 돌릴 수도 없다. bin 256 개의 확률은 forward 한 번의
         확률표에 함께 들어 있어서 256 번 계산할 필요가 없다.
     - question: |

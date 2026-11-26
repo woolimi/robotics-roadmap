@@ -187,7 +187,7 @@
   section: token-vla-의-ratio
   variants:
     - question: |
-        OpenVLA 처럼 action 을 token 으로 내는 VLA 에는 PPO 를 바로 쓸 수 있다. 그 이유는 무엇인가?
+        OpenVLA 처럼 action 을 token 으로 출력하는 VLA 에는 PPO 를 바로 쓸 수 있다. 그 이유는 무엇인가?
       choices:
         - 'token VLA 는 action 을 연속된 숫자로 내서, 낸 숫자를 그대로 ratio 에 넣으면 되기 때문이다'
         - 'token VLA 는 다음 token 을 맞히며 value 까지 이미 배워서 critic 이 필요 없기 때문이다'
@@ -330,7 +330,7 @@
         틀린 것은 개입 episode 가 회복 동작이라는 귀한 데이터를 담고 있기 때문이다. 셋째 보기가 틀린 것은 reward 가 구간이 아니라 작업의
         성공 여부로 정해지기 때문이다. 넷째 보기가 틀린 것은 개입 구간을 학습에 쓰지 않으면 회복 동작을 배울 기회를 버리기 때문이다.
     - question: |
-        VLA 를 simulation 에서 RL 로 다듬은 뒤 실물 로봇에 그대로 올렸다. 어떤 결과를 예상해야 하는가?
+        VLA 를 simulation 에서 RL 로 다듬은 뒤 실물 로봇에서 그대로 실행했다. 어떤 결과를 예상해야 하는가?
       choices:
         - 'simulation 은 물리 법칙을 그대로 계산하므로, 거기서 배운 행동은 실물에서도 언제나 똑같이 통한다'
         - 'simulation 에서 RL 을 하면 가짜 환경에 맞춰지므로 실물 성능은 언제나 떨어진다'

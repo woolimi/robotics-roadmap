@@ -130,7 +130,7 @@ const nearGood = CLOUD.map((d) => Math.abs(d.y - GROUND_Y) < NEAR)
 const FRAC_WRONG = nearWrong.filter(Boolean).length / CLOUD.length
 const FRAC_GOOD = nearGood.filter(Boolean).length / CLOUD.length
 
-const GROUND_BEATS = 5
+const GROUND_BEATS = 6
 
 function Ground({ f }: { f: number }) {
   const groundTint = fade(f, 0, 30) * (1 - fade(f, 2 * BEAT, 2 * BEAT + 20))
@@ -186,10 +186,12 @@ function Ground({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '그런데 점의 상당수는 땅에 찍힌 점입니다' },
-          { from: 1 * BEAT, text: '땅의 점은 사람과 차의 발밑까지 이어져서, 그대로 묶으면 한 덩어리가 됩니다' },
-          { from: 2 * BEAT, text: '점 몇 개로 평면을 그어 보고 가까이 있는 점을 셉니다. 잘못 고르면 적습니다' },
+          { from: 1 * BEAT, text: '땅의 점은 사람과 차의 발밑까지 이어져 그대로 묶으면 한 덩어리가 됩니다' },
+          { from: 2 * BEAT, text: '점 몇 개로 평면을 그어 보고 가까이 있는 점을 셉니다' },
+          { from: 2 * BEAT + 60, text: '잘못 고르면 가까운 점이 적습니다' },
           { from: 3 * BEAT, text: '다시 골라 평면이 땅에 맞으면, 가까이 있는 점이 많이 모입니다' },
-          { from: 4 * BEAT, text: '점이 가장 많이 모인 평면을 땅으로 보고 지웁니다. 이 방법이 RANSAC 입니다' },
+          { from: 4 * BEAT, text: '점이 가장 많이 모인 평면을 땅으로 보고 지웁니다' },
+          { from: 5 * BEAT, text: '이 방법이 RANSAC 입니다' },
         ]}
       />
     </>
@@ -439,10 +441,11 @@ function Model({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '묶은 상자가 사람인지 차인지는 아직 알 수 없습니다' },
-          { from: 1 * BEAT, text: '그래서 정답 상자가 붙은 많은 장면으로 모델을 먼저 배우게 합니다' },
+          { from: 1 * BEAT, text: '그래서 정답 상자가 붙은 많은 장면으로 모델을 먼저 학습시킵니다' },
           { from: 2 * BEAT, text: '점들을 위에서 본 격자 칸으로 나누고, 칸마다 점들을 요약합니다' },
-          { from: 3 * BEAT, text: '요약을 칸마다 늘어놓으면 사진처럼 되어서, 사진을 읽는 모델이 그대로 읽습니다' },
-          { from: 4 * BEAT, text: '모델이 상자와 함께 사람인지 차인지도 알려 줍니다. 이 방법이 PointPillars 입니다' },
+          { from: 3 * BEAT, text: '요약을 칸마다 늘어놓으면 사진처럼 되어 사진용 모델에 그대로 넣을 수 있습니다' },
+          { from: 4 * BEAT, text: '모델이 상자와 함께 사람인지 차인지도 판별합니다' },
+          { from: 4 * BEAT + 60, text: '이 방법이 PointPillars 입니다' },
           { from: 5 * BEAT, text: '맞혔는지는 정답 상자와 겹친 정도(IoU)로 채점합니다' },
         ]}
       />
@@ -463,7 +466,7 @@ function Square({ c, stroke, fill = ANIM.card, dash, op = 1 }: { c: Pt; stroke: 
   )
 }
 
-const TRACK_BEATS = 5
+const TRACK_BEATS = 6
 
 function Track({ f }: { f: number }) {
   const first = 1 - fade(f, 4 * BEAT - 16, 4 * BEAT)
@@ -519,11 +522,13 @@ function Track({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '상자는 장면마다 따로 나와서, 지금 상자가 방금 상자와 같은 물체인지 모릅니다' },
+          { from: 0 * BEAT, text: '상자는 장면마다 따로 나와서 방금 상자와 같은 물체인지 알 수 없습니다' },
           { from: 1 * BEAT, text: '물체마다 방금까지의 움직임으로, 다음에 있을 자리를 미리 짐작합니다' },
           { from: 2 * BEAT, text: '짐작한 자리와 가까운 새 상자끼리 짝을 짓습니다' },
-          { from: 3 * BEAT, text: '같은 색으로 이어 붙이고 움직인 만큼으로 속도를 구하는 이 일이 tracking 입니다' },
-          { from: 4 * BEAT, text: '차 뒤에 가려져 안 보이는 동안은 짐작으로 이어 가고, 다시 나오면 같은 색을 잇습니다' },
+          { from: 3 * BEAT, text: '같은 색으로 이어 붙이고 움직인 만큼으로 속도를 구합니다' },
+          { from: 3 * BEAT + 60, text: '이 일이 tracking 입니다' },
+          { from: 4 * BEAT, text: '차 뒤에 가려져 안 보이는 동안은 짐작으로 이어 갑니다' },
+          { from: 5 * BEAT, text: '다시 나오면 같은 색을 잇습니다' },
         ]}
       />
     </>
@@ -605,8 +610,9 @@ function Fuse({ f }: { f: number }) {
           { from: 0 * BEAT, text: 'LiDAR 는 거리를 정확히 재지만, 먼 곳은 점이 듬성하고 색이 없습니다' },
           { from: 1 * BEAT, text: '카메라 사진은 먼 곳도 빽빽하고 색까지 담지만, 거리는 알 수 없습니다' },
           { from: 2 * BEAT, text: 'LiDAR 점이 사진의 어느 자리에 찍히는지 계산하면, 둘을 겹칠 수 있습니다' },
-          { from: 3 * BEAT, text: '사진이 알려 주는 색을 점에 칠합니다. 이 방법이 camera-LiDAR fusion 입니다' },
-          { from: 4 * BEAT, text: '두 센서의 위치 관계나 시각이 어긋나면, 점이 엉뚱한 색을 받습니다' },
+          { from: 3 * BEAT, text: '사진의 색을 점에 칠합니다' },
+          { from: 3 * BEAT + 60, text: '이 방법이 camera-LiDAR fusion 입니다' },
+          { from: 4 * BEAT, text: '두 센서의 위치 관계나 시각이 어긋나면 점에 엉뚱한 색이 입혀집니다' },
         ]}
       />
     </>
@@ -615,11 +621,11 @@ function Fuse({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '점 더미', beats: CLOUD_BEATS, Scene: Cloud },
-  { title: '땅 지우기', beats: GROUND_BEATS, Scene: Ground },
-  { title: '묶어서 상자', beats: CLUSTER_BEATS, Scene: Cluster },
-  { title: '학습으로 찾기', beats: MODEL_BEATS, Scene: Model },
-  { title: '이어서 추적', beats: TRACK_BEATS, Scene: Track },
-  { title: '카메라와 합치기', beats: FUSE_BEATS, Scene: Fuse },
+  { title: '지면 제거', beats: GROUND_BEATS, Scene: Ground },
+  { title: '군집과 상자', beats: CLUSTER_BEATS, Scene: Cluster },
+  { title: '학습 기반 검출', beats: MODEL_BEATS, Scene: Model },
+  { title: '연속 추적', beats: TRACK_BEATS, Scene: Track },
+  { title: '카메라 융합', beats: FUSE_BEATS, Scene: Fuse },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

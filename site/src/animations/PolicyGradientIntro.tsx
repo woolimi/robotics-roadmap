@@ -108,7 +108,7 @@ function NoAnswer({ f }: { f: number }) {
           { from: 0 * BEAT, text: '기계 두 대가 있습니다. 어느 쪽이 더 나은지는 모릅니다' },
           { from: 1 * BEAT, text: '당겨 보면 동전이 나옵니다. A 는 동전 하나를 줍니다' },
           { from: 2 * BEAT, text: 'B 는 어떤 때는 동전이 여럿 나오고, 어떤 때는 하나도 나오지 않습니다' },
-          { from: 3 * BEAT, text: '"이쪽이 정답" 이라고 알려 주는 것은 없습니다. 받은 동전만 압니다' },
+          { from: 3 * BEAT, text: '"이쪽이 정답" 이라는 표시는 없습니다. 나온 동전만 압니다' },
           { from: 4 * BEAT, text: '그래도 동전을 더 받는 쪽으로 고르는 규칙을 고치고 싶습니다' },
         ]}
       />
@@ -196,7 +196,8 @@ function ChanceDial({ f }: { f: number }) {
           { from: 1 * BEAT, text: '두 평균이 거의 같을 때는 조금만 바뀌어도 고르는 쪽이 통째로 뒤집힙니다' },
           { from: 2 * BEAT, text: '이래서는 어느 쪽으로 고쳐야 하는지 알 수 없습니다' },
           { from: 3 * BEAT, text: '그래서 다이얼 하나를 두고, 다이얼이 각 기계를 고를 확률을 정하게 합니다' },
-          { from: 4 * BEAT, text: '다이얼을 조금 돌리면 확률도 조금 바뀝니다. 어느 쪽으로 돌릴지 따질 수 있습니다' },
+          { from: 4 * BEAT, text: '다이얼을 조금 돌리면 확률도 조금 바뀝니다' },
+          { from: 4 * BEAT + 60, text: '어느 쪽으로 돌릴지 따질 수 있습니다' },
           { from: 5 * BEAT, text: '확률로 고르니 가끔은 덜 믿는 쪽도 골라 봅니다' },
         ]}
       />
@@ -308,7 +309,7 @@ function Nudge({ f }: { f: number }) {
           { from: 1 * BEAT, text: '동전을 받았으니, B 를 고를 확률을 조금 올립니다' },
           { from: 2 * BEAT, text: '동전이 많을수록 더 많이 올리고, 적을수록 조금만 올립니다' },
           { from: 3 * BEAT, text: '기계 속이 어떻게 생겼는지는 몰라도 됩니다. 해 본 결과만 씁니다' },
-          { from: 4 * BEAT, text: '이것을 되풀이하면 B 를 고를 확률이 들쭉날쭉하면서도 점점 오릅니다' },
+          { from: 4 * BEAT, text: '이것을 되풀이하면 B 를 고를 확률이 오르내리면서도 점점 오릅니다' },
           { from: 5 * BEAT, text: 'A 를 골라 동전 하나를 받은 차례에는 A 의 확률도 오릅니다' },
         ]}
       />
@@ -477,7 +478,7 @@ function Average({ f }: { f: number }) {
           { from: 1 * BEAT, text: '그러면 운이 나쁠 때 덜 좋은 쪽으로 굳어 버리는 일이 생깁니다' },
           { from: 2 * BEAT, text: '그래서 받은 동전의 평균을 기준선으로 삼습니다' },
           { from: 3 * BEAT, text: '기준선보다 많이 받았으면 올리고, 적게 받았으면 내립니다' },
-          { from: 4 * BEAT, text: '평균적으로 가는 쪽은 그대로이고, 들쭉날쭉한 정도만 줄어듭니다' },
+          { from: 4 * BEAT, text: '평균적으로 가는 쪽은 그대로이고, 흔들리는 정도만 줄어듭니다' },
           { from: 5 * BEAT, text: '상황마다 평균이 다르다면, 상황을 보고 평균을 짐작해 주는 조수를 둡니다' },
         ]}
       />
@@ -502,7 +503,7 @@ const foot = (deg: number) => {
   return { x: KNEE.x + 66 * Math.sin(r), y: KNEE.y + 66 * Math.cos(r) }
 }
 
-const ROBOT_BEATS = 7
+const ROBOT_BEATS = 8
 
 function Robot({ f }: { f: number }) {
   const leg = beat(f, 0, 30) * (1 - beat(f, 5, 20))
@@ -617,8 +618,10 @@ function Robot({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그 가운데 값 근처에서 확률로 각도를 뽑아 다리를 움직입니다' },
           { from: 3 * BEAT, text: '잘 걸었다면 가운데 값을 뽑은 각도 쪽으로 끌어당깁니다' },
           { from: 4 * BEAT, text: '넘어졌다면 반대쪽으로 밀어냅니다' },
-          { from: 5 * BEAT, text: '이 규칙이 policy 이고, 점수로 고치는 방법이 policy gradient 입니다' },
-          { from: 6 * BEAT, text: '기준선은 baseline, 기준선을 짐작해 주는 조수는 critic 이라고 부릅니다' },
+          { from: 5 * BEAT, text: '이 규칙이 policy 입니다' },
+          { from: 5 * BEAT + 60, text: '점수로 고치는 방법이 policy gradient 입니다' },
+          { from: 6 * BEAT, text: '기준선을 baseline 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '기준선을 짐작하는 조수는 critic 입니다' },
         ]}
       />
     </>
@@ -627,8 +630,8 @@ function Robot({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '정답 없는 문제', beats: GAP_BEATS, Scene: NoAnswer },
-  { title: '확률로 고르기', beats: DIAL_BEATS, Scene: ChanceDial },
-  { title: '점수로 고치기', beats: NUDGE_BEATS, Scene: Nudge },
+  { title: '확률적 선택', beats: DIAL_BEATS, Scene: ChanceDial },
+  { title: '점수 기반 수정', beats: NUDGE_BEATS, Scene: Nudge },
   { title: '평균과 비교', beats: BASE_BEATS, Scene: Average },
   { title: '로봇 보행', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

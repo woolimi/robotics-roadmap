@@ -69,27 +69,27 @@
     - question: |
         옛 policy 는 거의 고르지 않던 action 을 지금 policy 는 더 자주 고른다. 옛 데이터로 지금 policy 의 평균을 계산할 때 그 action 의 sample 은 어떻게 세는가?
       choices:
-        - 'ratio 가 1 보다 크므로 그 sample 을 1 개보다 많은 몫으로 센다'
+        - 'ratio 가 1 보다 크므로 그 sample 을 1 개보다 큰 비중으로 센다'
         - '옛 policy 로 모은 sample 은 지금 policy 와 맞지 않으므로 평균에서 빼고 버린다'
-        - '어떤 policy 로 모았든 sample 은 실제로 일어난 일이라서 늘 1 개 몫으로 센다'
-        - 'ratio 로 나누어 세므로, ratio 가 1 보다 큰 그 sample 은 1 개보다 적은 몫이 된다'
+        - '어떤 policy 로 모았든 sample 은 실제로 일어난 일이라서 늘 1 개 비중으로 센다'
+        - 'ratio 로 나누어 세므로, ratio 가 1 보다 큰 그 sample 은 1 개보다 작은 비중이 된다'
       answer: 0
       explanation: |
         옛 데이터에는 그 action 이 지금 policy 에서보다 적게 들어 있으므로 sample 마다 ratio 를 곱해 모자란 만큼 크게 세는데, 이 방법이
         importance sampling 이다.
         옛 데이터를 버리면 같은 데이터를 여러 번 쓸 수 없고, ratio 를 곱하면 옛 데이터로도 계산할 수 있다.
-        늘 1 개 몫으로 세면 옛 policy 의 비율로 평균하게 되어 지금 policy 의 평균과 달라진다.
-        ratio 가 1 보다 큰 sample 은 곱하면 몫이 커지고, 몫이 작아지는 것은 ratio 가 1 보다 작은 sample 이다.
+        늘 1 개 비중으로 세면 옛 policy 의 비율로 평균하게 되어 지금 policy 의 평균과 달라진다.
+        ratio 가 1 보다 큰 sample 은 곱하면 비중이 커지고, 비중이 작아지는 것은 ratio 가 1 보다 작은 sample 이다.
     - question: |
         importance sampling 으로 옛 데이터를 다시 쓸 때, ratio 가 1 에서 아주 멀어지면 왜 문제가 되는가?
       choices:
         - 'ratio 가 1 에서 멀면 분모가 0 에 가까워져 나눗셈을 할 수 없고, 계산이 멈추기 때문이다'
         - 'ratio 가 크면 그 action 의 reward 에도 ratio 가 곱해져서, environment 가 주는 reward 자체가 커지기 때문이다'
-        - '드물게 들어 있던 sample 하나가 아주 큰 몫으로 세어져, 그 sample 의 운에 따라 평균이 크게 흔들리기 때문이다'
+        - '드물게 들어 있던 sample 하나가 아주 큰 비중으로 세어져, 그 sample 의 운에 따라 평균이 크게 흔들리기 때문이다'
         - 'ratio 가 1 에서 멀수록 옛 데이터를 더 크게 고쳐 세므로, 평균이 오히려 정확해져 문제가 되지 않는다'
       answer: 2
       explanation: |
-        옛 policy 가 0.01 로 고르던 action 을 새 policy 가 0.5 로 고르면 ratio 가 50 이라 100 번에 1 번꼴로 들어 있던 sample 하나가 50 개 몫이 되고,
+        옛 policy 가 0.01 로 고르던 action 을 새 policy 가 0.5 로 고르면 ratio 가 50 이라 100 번에 1 번꼴로 들어 있던 sample 하나가 50 개 비중이 되고,
         그 하나가 좋았는지 나빴는지가 평균을 좌우한다.
         옛 확률이 0 이 아니면 나눗셈은 늘 할 수 있으므로 계산이 멈추지는 않는다.
         ratio 는 학습 계산에 쓰는 값이라 environment 가 주는 reward 를 바꾸지 않는다.
@@ -119,7 +119,7 @@
         - 'TRPO 는 ratio 를 잘라 보통의 gradient 계산만 쓰고, PPO 는 두 policy 의 KL divergence 에 조건을 걸어 계산이 무겁다'
         - '둘 다 learning rate 를 아주 작게 고정해 policy 를 천천히 바꾸는 방법이라서, 이름만 다르고 차이가 없다'
         - 'TRPO 는 critic 을 쓰지 않고, PPO 는 actor 는 그대로 두고 critic 만 고친다는 점이 다르다'
-        - 'TRPO 는 KL divergence 에 조건을 걸어 계산이 무겁고, PPO 는 ratio 를 잘라 보통의 gradient 계산만으로 비슷한 효과를 낸다'
+        - 'TRPO 는 KL divergence 에 조건을 걸어 계산이 무겁고, PPO 는 ratio 를 잘라 보통의 gradient 계산만으로 비슷한 효과를 얻는다'
       answer: 3
       explanation: |
         TRPO 는 KL divergence 조건(논문에서 0.01)을 지키는 방향을 찾느라 gradient 가 parameter 에 따라 어떻게 바뀌는지까지 계산해야 했고, PPO 는
@@ -211,7 +211,7 @@
       choices:
         - '앞 step 부터 계산하면 $\gamma\lambda$ 를 곱하는 횟수가 달라져서, 다른 advantage 가 나오기 때문이다'
         - '마지막 step 의 advantage 가 episode 의 결과를 담아 가장 중요하므로, 먼저 계산해야 하기 때문이다'
-        - '$\hat A_t$ 안에 다음 step 의 advantage 가 들어 있어서, 뒤에서부터 한 번 훑으면 모든 step 을 계산할 수 있기 때문이다'
+        - '$\hat A_t$ 안에 다음 step 의 advantage 가 들어 있어서, 뒤에서부터 거꾸로 한 번 계산하면 모든 step 을 계산할 수 있기 때문이다'
         - 'critic 은 다음 state 를 봐야 지금 state 의 value 를 예측할 수 있어서, 뒤쪽 state 부터만 예측할 수 있기 때문이다'
       answer: 2
       explanation: |
@@ -229,11 +229,11 @@
         - '$\lambda$ 를 1 보다 작게 하면 먼 뒤의 음수 TD error 가 줄어들어, advantage 가 모두 양수가 되기 때문이다'
       answer: 0
       explanation: |
-        $\gamma\lambda = 0.9405$ 이면 10 step 뒤의 TD error 는 약 0.54 배의 몫을 받고 50 step 뒤의 TD error 는 약 0.047 배를 받아서,
+        $\gamma\lambda = 0.9405$ 이면 10 step 뒤의 TD error 는 약 0.54 배의 비중을 받고 50 step 뒤의 TD error 는 약 0.047 배를 받아서,
         가까운 미래는 충분히 반영하고 먼 미래의 운은 줄인다.
         TD error 를 계산하려면 critic 의 예측이 있어야 하므로 critic 은 여전히 필요하다.
         $\lambda = 1$ 도 계산할 수 있고, 이때는 return 에서 critic 의 예측을 뺀 값이 된다.
-        $\lambda$ 는 몫을 정할 뿐 advantage 의 부호를 정하지 않는다.
+        $\lambda$ 는 비중을 정할 뿐 advantage 의 부호를 정하지 않는다.
 
 - topic: bootstrap
   title: rollout 의 끝과 time-out

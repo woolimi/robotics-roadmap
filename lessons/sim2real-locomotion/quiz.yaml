@@ -30,16 +30,16 @@
         torque 를 직접 받는 motor 도 많으므로 첫째 보기는 틀렸다. 목표 각도를 쓰면 policy 는 오히려 드물게 계산해도 된다. 목표 각도를 torque 로
         바꾸는 것이 PD controller 의 일이라서 PD controller 는 꼭 필요하다.
     - question: |
-        legged_gym 으로 학습한 ANYmal 보행 policy 는 관절의 목표 각도를 낸다. 실제 ANYmal 에서 이 목표 각도를 torque 로 바꾸는 것은 무엇인가?
+        legged_gym 으로 학습한 ANYmal 보행 policy 는 관절의 목표 각도를 출력한다. 실제 ANYmal 에서 이 목표 각도를 torque 로 바꾸는 것은 무엇인가?
       choices:
         - 'motor 안의 PD controller 가 목표 각도와 지금 각도의 차이로 torque 를 만든다'
         - '로봇 컴퓨터에 함께 올린 actuator network 가 목표 각도를 torque 로 바꿔 motor 에 보낸다'
-        - 'policy 가 목표 각도와 함께, 그 각도로 가는 데 필요한 torque 도 내서 motor 에 보낸다'
+        - 'policy 가 목표 각도와 함께, 그 각도로 가는 데 필요한 torque 도 출력해 motor 에 보낸다'
         - '로봇 컴퓨터에서 simulator 를 실시간으로 실행해 torque 를 계산하고 motor 에 보낸다'
       answer: 0
       explanation: |
         Rudin 등에 따르면 policy 의 출력은 목표 각도로 motor 에 그대로 보내지고, motor 안의 PD controller 가 torque 를 만든다. actuator network 는
-        simulation 안에서 실제 motor 의 반응을 흉내 낼 때만 쓰고 실제 로봇에는 올리지 않는다. policy 의 출력은 관절 12 개의 목표 각도뿐이다.
+        simulation 안에서 실제 motor 의 반응을 근사할 때만 쓰고 실제 로봇에는 올리지 않는다. policy 의 출력은 관절 12 개의 목표 각도뿐이다.
         실제 로봇에서는 simulator 가 돌아가지 않는다.
 
 - topic: reward-design
@@ -138,7 +138,7 @@
       answer: 0
       explanation: |
         actuator network 는 목표 각도와 지금 각도의 차이, 관절 각속도를 지금과 0.01 초 전, 0.02 초 전에서 받아 그 관절의 torque 를 예측하고, 실제
-        ANYmal 의 motor 에서 기록한 100만 개 넘는 sample 로 supervised learning 했다. 카메라 영상을 받아 목표 각도를 내는 것은 policy 의 일이다.
+        ANYmal 의 motor 에서 기록한 100만 개 넘는 sample 로 supervised learning 했다. 카메라 영상을 받아 목표 각도를 출력하는 것은 policy 의 일이다.
         reward 는 사람이 정한 식으로 계산하고 network 로 예측하지 않는다. 마찰 계수 추정은 actuator network 가 하는 일이 아니다.
     - question: |
         ANYmal 처럼 series elastic actuator 를 쓰는 로봇에서, simulation 의 motor 를 이상적인 PD 식으로 두면 왜 실물과 어긋나는가?
@@ -156,14 +156,14 @@
         actuator network 를 써서 학습한 policy 를 실제 로봇에 올릴 때, actuator network 도 로봇에 함께 올리는가?
       choices:
         - '올린다. policy 가 낸 목표 각도를 actuator network 가 torque 로 바꿔 motor 에 보내야 한다'
-        - '올리지 않는다. simulation 에서 motor 의 반응을 흉내 낼 때만 쓰고, 실물에서는 motor 가 직접 torque 를 만든다'
+        - '올리지 않는다. simulation 에서 motor 의 반응을 근사할 때만 쓰고, 실물에서는 motor 가 직접 torque 를 만든다'
         - '올린다. actuator network 가 policy 의 출력을 걸러서, 실물에서 생기는 다리 떨림을 없앤다'
-        - '올리지 않는다. 실제 로봇에서는 policy 가 목표 각도 대신 torque 를 직접 내서 motor 에 보낸다'
+        - '올리지 않는다. 실제 로봇에서는 policy 가 목표 각도 대신 torque 를 직접 출력해 motor 에 보낸다'
       answer: 1
       explanation: |
-        actuator network 는 simulation 의 motor 를 실물처럼 만들려는 모델이고, 실제 로봇에는 흉내 낼 대상인 진짜 motor 가 있다. 그래서 실물에서는
+        actuator network 는 simulation 의 motor 를 실물처럼 만들려는 모델이고, 실제 로봇에는 근사할 대상인 진짜 motor 가 있다. 그래서 실물에서는
         목표 각도를 motor 에 보내고 motor 안의 PD controller 가 torque 를 만든다. 첫째 보기는 actuator network 를 controller 로 오해한 것이다.
-        actuator network 는 policy 의 출력을 거르는 filter 가 아니다. 학습할 때와 같이 실물에서도 policy 는 목표 각도를 낸다.
+        actuator network 는 policy 의 출력을 거르는 filter 가 아니다. 학습할 때와 같이 실물에서도 policy 는 목표 각도를 출력한다.
 
 - topic: domain-randomization
   title: domain randomization 과 범위
@@ -231,7 +231,7 @@
         - '두 값은 걷는 동안 늘 0 이라서, noise 를 더해도 의미가 없기 때문이다'
       answer: 0
       explanation: |
-        noise 는 실제 센서가 잴 때마다 생기는 오차를 흉내 내는 것인데, 속도 명령은 조종기가 주고 직전 action 은 policy 가 직접 낸 값이라 실물에서도
+        noise 는 실제 센서가 잴 때마다 생기는 오차를 재현하는 것인데, 속도 명령은 조종기가 주고 직전 action 은 policy 가 직접 출력한 값이라 실물에서도
         정확하다. 두 값 모두 policy 의 입력으로 쓰인다. noise 를 더하는 계산은 메모리를 거의 쓰지 않는다. 속도 명령과 직전 action 은 걷는 동안 계속
         바뀐다.
     - question: |
@@ -261,7 +261,7 @@
       answer: 3
       explanation: |
         넘어지면 episode 가 끝나므로 어려운 지형에서 시작한 policy 는 학습 신호를 적게 받는다. Lee 등의 실험에서도 지형을 고르게 섞어 학습한 policy 는
-        reward 가 더 낮은 수준에서 더 오르지 않았다. 쉬운 지형만으로는 계단을 배우지 못하므로 결국 어려운 지형으로 옮겨야 한다. simulator 는 계단도 계산한다.
+        더 낮은 reward 에서 더 오르지 않았다. 쉬운 지형만으로는 계단을 배우지 못하므로 결국 어려운 지형으로 옮겨야 한다. simulator 는 계단도 계산한다.
         curriculum 을 써도 reward 는 그대로 필요하다.
     - question: |
         legged_gym 의 지형 curriculum 은 로봇을 언제 더 어려운 단계로 옮기는가? episode 길이는 20 초, 지형 한 칸은 8 m × 8 m 이다.
@@ -314,7 +314,7 @@
       answer: 2
       explanation: |
         student 는 최근 2 초쯤의 센서 이력을 받는 network 이고, loss 는 teacher 와 student 의 action 차이 제곱과 latent 차이 제곱의 합이다. student 가
-        직접 움직여 데이터를 모으고 그 상태마다 teacher 가 정답을 내는 DAgger 방식이다. privileged information 은 teacher 만 받는다. student 도
+        직접 움직여 데이터를 모으고 그 상태마다 teacher 가 정답을 알려 주는 DAgger 방식이다. privileged information 은 teacher 만 받는다. student 도
         simulation 안에서 학습하고, 실제 로봇의 데이터로 다시 학습하지 않는다. teacher 와 student 는 입력이 달라 weight 를 그대로 복사할 수 없다.
     - question: |
         student policy 가 지금 순간의 센서 값 하나가 아니라 최근 몇 초의 이력을 받는 이유는 무엇인가?

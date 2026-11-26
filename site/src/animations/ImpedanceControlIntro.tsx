@@ -118,8 +118,8 @@ function Problem({ f }: { f: number }) {
           { from: 0 * BEAT, text: '로봇 팔로 책상을 닦아 봅시다' },
           { from: 1 * BEAT, text: '닦으려면 손끝이 책상을 살짝 누르며 움직여야 합니다' },
           { from: 2 * BEAT, text: '그런데 카메라로 잰 책상 높이는 조금씩 틀립니다' },
-          { from: 3 * BEAT, text: '책상이 생각보다 높으면 손끝이 너무 세게 눌립니다' },
-          { from: 4 * BEAT, text: '낮으면 손끝이 허공을 닦게 됩니다' },
+          { from: 3 * BEAT, text: '책상이 생각보다 높으면 손끝이 책상을 너무 세게 누릅니다' },
+          { from: 4 * BEAT, text: '낮으면 손끝이 허공을 닦습니다' },
         ]}
       />
     </>
@@ -275,7 +275,7 @@ function ArmPose({ ox, side, opacity, motor, share }: { ox: number; side: boolea
         <Arrow d={arc(e.x - 26, e.y - 20, e.x + 26, e.y - 20, -26)} t={share} color={ANIM.accent} width={elbowShare} />
       ) : (
         <text x={e.x} y={e.y - 24} textAnchor="middle" fill={ANIM.muted} fontSize={13} opacity={share}>
-          몫 없음
+          힘 분담 없음
         </text>
       )}
     </g>
@@ -304,7 +304,7 @@ function Joints({ f }: { f: number }) {
           </text>
         </g>
         <g opacity={flow}>
-          {['손끝 힘', '관절 몫', '모터'].map((label, i) => (
+          {['손끝 힘', '관절별 힘', '모터'].map((label, i) => (
             <Chip key={label} x={chip(i)} y={130} w={130} h={56} label={label} size={20} lit={i === 1 ? 1 : 0} />
           ))}
           <Arrow d={line(chip(0) + 134, 158, chip(1) - 4, 158)} t={flow} color={ANIM.accent} />
@@ -317,8 +317,8 @@ function Joints({ f }: { f: number }) {
           { from: 0 * BEAT, text: '이제 손끝이 낼 힘이 정해졌습니다' },
           { from: 1 * BEAT, text: '그런데 팔을 움직이는 것은 관절마다 달린 모터입니다' },
           { from: 2 * BEAT, text: '손끝 힘 하나를 관절마다 얼마씩 낼지로 바꿔야 합니다' },
-          { from: 3 * BEAT, text: '팔 자세와 힘의 방향이 달라지면 관절마다 맡는 몫도 달라집니다' },
-          { from: 4 * BEAT, text: '그래서 손끝 힘을 먼저 정하고, 관절 몫으로 바꿔 모터에 보냅니다' },
+          { from: 3 * BEAT, text: '팔 자세와 힘의 방향이 달라지면 관절마다 내야 할 힘도 달라집니다' },
+          { from: 4 * BEAT, text: '그래서 손끝 힘을 먼저 정하고, 관절별 힘으로 바꿔 모터에 보냅니다' },
         ]}
       />
     </>
@@ -458,9 +458,9 @@ function Tuning({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '이번에는 구멍에 핀을 꽂는 일을 해 봅시다' },
           { from: 1 * BEAT, text: '구멍 위로 옮기는 동안에는 용수철을 단단하게 해서 빠르고 정확하게 갑니다' },
-          { from: 2 * BEAT, text: '꽂는 순간에는 옆 방향을 무르게 해서, 구멍이 조금 어긋나도 미끄러져 들어갑니다' },
-          { from: 3 * BEAT, text: '이 목표와 용수철 세기를 학습한 모델이 고르게 할 수도 있습니다' },
-          { from: 4 * BEAT, text: '이렇게 용수철처럼 힘을 내는 제어를 impedance control 이라고 부릅니다' },
+          { from: 2 * BEAT, text: '꽂는 순간에는 옆 방향을 무르게 해서 구멍이 어긋나도 미끄러져 들어갑니다' },
+          { from: 3 * BEAT, text: '이 목표와 용수철 세기를 학습한 모델이 고를 수도 있습니다' },
+          { from: 4 * BEAT, text: '용수철처럼 힘을 내는 제어를 impedance control 이라고 부릅니다' },
         ]}
       />
     </>
@@ -472,8 +472,8 @@ const CHAPTERS = [
   { title: '단단한 제어', beats: STIFF_BEATS, Scene: Stiff },
   { title: '가상 용수철', beats: SPRING_BEATS, Scene: SoftSpring },
   { title: '손끝 힘을 관절로', beats: JOINT_BEATS, Scene: Joints },
-  { title: '충돌 알아채기', beats: COLLISION_BEATS, Scene: Collision },
-  { title: '세기 바꾸기', beats: TUNING_BEATS, Scene: Tuning },
+  { title: '충돌 감지', beats: COLLISION_BEATS, Scene: Collision },
+  { title: '세기 변경', beats: TUNING_BEATS, Scene: Tuning },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

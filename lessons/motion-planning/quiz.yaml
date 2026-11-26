@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: configuration-space
@@ -171,7 +171,7 @@
       answer: 0
       explanation: |
         PRM 은 learning phase 에서 만든 roadmap 을 query phase 마다 다시 쓰는 multi-query 방법이라 장면이 그대로면 유리하다. RRT 는 질문 하나를
-        빨리 푸는 single-query 방법으로 매번 새로 시작하므로 이전 계산을 다시 쓰지 않는다. 두 방법 모두 probabilistically complete 하다.
+        빨리 푸는 single-query 방법으로 매번 새로 시작하므로 이전 계산을 다시 쓰지 않는다. 길 주변에 여유가 있으면 두 방법 모두 probabilistically complete 하다.
     - question: |
         RRT 에서 tree 의 가장 가까운 점이 q_near = (0°, 0°), 무작위 점이 q_rand = (60°, 80°), step 길이 ε = 20° 다. 새로 만드는 점 q_new 는?
       choices:

@@ -37,5 +37,5 @@
   <text x="530.0" y="164.0" fill="#cf96b8" font-size="13" text-anchor="start">f(1.43, 0.75) = 2.00</text>
   <text x="530.0" y="192.0" fill="#7fc4a2" font-size="13" text-anchor="start">f(2.00, 1) = 2.00</text>
   <text x="530.0" y="228.0" fill="#94a3b8" font-size="12" text-anchor="start">같은 경로 위의 점은</text>
-  <text x="530.0" y="246.0" fill="#94a3b8" font-size="12" text-anchor="start">모두 같은 끝을 낸다</text>
+  <text x="530.0" y="246.0" fill="#94a3b8" font-size="12" text-anchor="start">모두 같은 끝을 출력한다</text>
 </svg>

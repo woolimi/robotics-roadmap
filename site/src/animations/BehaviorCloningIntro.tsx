@@ -109,9 +109,9 @@ function Demo({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '차를 스스로 달리게 하고 싶은데, 운전 규칙을 일일이 적기는 어렵습니다' },
           { from: 1 * BEAT, text: '그래서 운전을 잘하는 사람이 한 번 달려 보입니다' },
-          { from: 2 * BEAT, text: '차는 달리는 동안 먼저 자기가 도로 어디쯤 있는지를 적어 둡니다' },
+          { from: 2 * BEAT, text: '차는 달리는 동안 도로 위의 위치를 기록합니다' },
           { from: 3 * BEAT, text: '그 순간 사람이 핸들을 얼마나 꺾었는지도 함께 적습니다' },
-          { from: 4 * BEAT, text: '순간마다 "이런 장면에서는 이렇게 꺾었다" 는 쌍이 쌓입니다' },
+          { from: 4 * BEAT, text: '순간마다 (장면, 핸들 각도) 쌍이 쌓입니다' },
         ]}
       />
     </>
@@ -242,7 +242,7 @@ function Slide({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '이제 배운 로봇에게 운전을 맡겨 봅니다' },
-          { from: 1 * BEAT, text: '배운 대로 거의 같지만 사람보다 아주 조금 덜 꺾습니다' },
+          { from: 1 * BEAT, text: '배운 대로 거의 같게 꺾지만 사람보다 아주 조금 덜 꺾습니다' },
           { from: 2 * BEAT, text: '그러면 차는 사람이 한 번도 달리지 않은 곳으로 조금 벗어납니다' },
           { from: 3 * BEAT, text: '기록에 없던 장면이라 이번에는 더 많이 틀립니다' },
           { from: 4 * BEAT, text: '벗어날수록 더 틀리고, 더 틀릴수록 더 벗어납니다' },
@@ -319,7 +319,7 @@ function Fork({ f }: { f: number }) {
 
 // ---------- chapter 5: a robot arm, and the names ----------
 
-const ARM_BEATS = 8
+const ARM_BEATS = 9
 const DEMO_SPOTS = [
   { x: 300, y: 150 },
   { x: 380, y: 215 },
@@ -408,14 +408,17 @@ function Arm({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇 팔도 같습니다. 사람이 컵을 집어 보이는 동안 카메라 사진과 관절 각도를 기록합니다' },
+          { from: 0 * BEAT, text: '로봇 팔도 같습니다' },
+          { from: 0 * BEAT + 60, text: '사람이 컵을 집는 동안 카메라 사진과 관절 각도를 기록합니다' },
           { from: 1 * BEAT, text: '같은 순간에 사람이 정한 다음 목표 각도도 함께 기록합니다' },
-          { from: 2 * BEAT, text: '사진과 관절을 보고 목표 각도를 맞히는 작은 모델을 같은 방식으로 가르칩니다' },
+          { from: 2 * BEAT, text: '사진과 관절로 목표 각도를 맞히는 작은 모델을 같은 방식으로 가르칩니다' },
           { from: 3 * BEAT, text: '시연 때 컵을 놓았던 자리 사이라면 잘 집습니다' },
           { from: 4 * BEAT, text: '시연에 없던 자리에서는 어떻게 움직일지 알 수 없습니다' },
-          { from: 5 * BEAT, text: '시연에서 (장면, 행동) 쌍을 배우는 이 방법을 behavior cloning 이라고 부릅니다' },
-          { from: 6 * BEAT, text: '시연에 없던 곳으로 벗어나 실수가 쌓이는 현상은 compounding error 라고 합니다' },
-          { from: 7 * BEAT, text: '정답이 여럿으로 갈린 시연을 multimodal 이라고 하고, 평균을 내면 곤란해집니다' },
+          { from: 5 * BEAT, text: '시연에서 (장면, 행동) 쌍을 배웁니다' },
+          { from: 5 * BEAT + 60, text: '이 방법을 behavior cloning 이라고 부릅니다' },
+          { from: 6 * BEAT, text: '벗어나 실수가 쌓이는 현상은 compounding error 입니다' },
+          { from: 7 * BEAT, text: '정답이 여럿으로 갈린 시연을 multimodal 이라고 합니다' },
+          { from: 8 * BEAT, text: '이런 시연은 평균을 내면 두 길 사이로 가 버립니다' },
         ]}
       />
     </>
@@ -424,7 +427,7 @@ function Arm({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '시연', beats: DEMO_BEATS, Scene: Demo },
-  { title: '따라 배우기', beats: LEARN_BEATS, Scene: Learn },
+  { title: '시연 모방 학습', beats: LEARN_BEATS, Scene: Learn },
   { title: '밀려나는 차', beats: SLIDE_BEATS, Scene: Slide },
   { title: '갈라진 시연', beats: FORK_BEATS, Scene: Fork },
   { title: '로봇 팔', beats: ARM_BEATS, Scene: Arm },

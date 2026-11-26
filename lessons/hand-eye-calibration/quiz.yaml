@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: why-measure
@@ -9,12 +9,12 @@
         손목 카메라와 gripper 사이 transform 의 rotation 이 1° 틀렸다. 카메라에서 0.5 m 떨어진 물체의 위치는 어떻게 틀어지는가?
       choices:
         - '1° 는 작은 각도라 위치에는 거의 영향이 없고, 오차는 1 mm 미만으로 남는다'
-        - '거리를 곱한 만큼 틀려서 0.5 × tan 1° ≈ 8.7 mm 옆으로 계산된다'
+        - '거리 × 각도(rad)만큼 틀려서 0.5 × 0.0175 ≈ 8.7 mm 옆으로 계산된다'
         - 'rotation 오차는 물체가 보이는 방향만 바꾸고, 계산한 위치는 바꾸지 않는다'
         - '거리와 상관없이 늘 같은 양만큼 틀려서, 0.5 m 든 1 m 든 약 1 cm 다'
       answer: 1
       explanation: |
-        rotation 이 틀리면 카메라에서 물체로 향하는 방향이 그 각도만큼 돌아가므로, 위치 오차는 거리 × tan(각도)다. 0.5 m 에서 1° 는 약 8.7 mm 이고
+        rotation 이 틀리면 카메라에서 물체로 향하는 방향이 그 각도만큼 돌아가므로, 위치 오차는 거리 × 각도(radian)다. 1° ≈ 0.0175 rad 라서 0.5 m 에서 1° 는 약 8.7 mm 이고
         1 m 이면 약 17.5 mm 로 커진다. 거리와 무관하게 일정한 것은 translation 오차이고, 위치가 바뀌지 않는다는 보기와 1 mm 미만이라는 보기는
         거리를 곱하는 lever arm 효과를 놓친 답이다.
     - question: |
@@ -39,7 +39,7 @@
         - '약 8.7 mm'
       answer: 3
       explanation: |
-        위치 오차는 거리 × tan(각도) 라서 1 × tan 0.5° ≈ 0.0087 m, 약 8.7 mm 다. 4.4 mm 는 0.5 m 거리일 때의 값이고 17.5 mm 는 1° 일 때의
+        위치 오차는 거리 × 각도(radian) 라서 1 × 0.0087 ≈ 0.0087 m, 약 8.7 mm 다. 4.4 mm 는 0.5 m 거리일 때의 값이고 17.5 mm 는 1° 일 때의
         값이다. 0.9 mm 는 거리를 0.1 m 로 잘못 넣은 값이다.
 
 - topic: setups
@@ -61,13 +61,13 @@
     - question: |
         eye-to-hand 설치에서 OpenCV calibrateHandEye 를 쓰려면 로봇 pose 를 어떻게 넣어야 하는가?
       choices:
-        - 'eye-in-hand 와 똑같이 gripper→base transform 을 넣으면 함수가 설치를 알아서 판단한다'
-        - 'gripper→base 대신 그 역행렬인 base→gripper 를 넣으면 결과가 camera→base 가 된다'
+        - 'eye-in-hand 와 똑같이 T_base,grip 을 넣으면 함수가 설치를 알아서 판단한다'
+        - 'T_base,grip 대신 그 역행렬 T_grip,base 를 넣으면 결과가 T_base,cam 이 된다'
         - '로봇 pose 자리에 target pose 를 한 번 더 넣어, camera 와 target 의 관계만으로 푼다'
         - 'eye-to-hand 는 AX = XB 꼴이 아니라서, calibrateHandEye 대신 다른 함수로 풀어야 한다'
       answer: 1
       explanation: |
-        eye-to-hand 에서는 gripper 에 단 target 이 gripper 에 고정되어 있으므로, 로봇 pose 자리에 역행렬(base→gripper)을 넣으면 같은 AX = XB 꼴이 되고
+        eye-to-hand 에서는 gripper 에 단 target 이 gripper 에 고정되어 있으므로, 로봇 pose 자리에 역행렬 T_grip,base 를 넣으면 같은 AX = XB 꼴이 되고
         X 는 base 와 camera 사이 transform 이 된다. OpenCV 문서가 이렇게 넣으라고 적고, MoveIt Calibration 도 eye-to-hand 에서 FK 결과를 뒤집어 넣는다.
         함수는 설치 방식을 스스로 알 수 없다.
     - question: |
@@ -79,7 +79,7 @@
         - '아니다. AX = XB 에서 target 위치가 지워지므로 움직이지 않게만 두면 된다'
       answer: 3
       explanation: |
-        target 이 base 에 고정되어 있으면 두 자세에서 계산한 base→target 이 같다는 조건으로 AX = XB 를 세우고, 그 과정에서 target 위치가 지워진다.
+        target 이 base 에 고정되어 있으면 두 자세에서 구한 T_base,target 이 같다는 조건으로 AX = XB 를 세우고, 그 과정에서 target 위치가 지워진다.
         그래서 위치를 잴 필요는 없지만 calibration 내내 움직이면 안 된다. target 을 옮기면 오히려 이 조건이 깨진다.
 
 - topic: axxb
@@ -95,8 +95,8 @@
         - 'A 는 X 의 첫 추측이고, B 는 그 추측을 사진과 맞춰 한 번 고친 값이다'
       answer: 2
       explanation: |
-        A = (자세 2 의 base→gripper)⁻¹ · (자세 1 의 base→gripper) 로 gripper 가 움직인 양이고 FK 로 계산한다. B = (자세 2 의 camera→target) ·
-        (자세 1 의 camera→target)⁻¹ 로 camera 가 움직인 양이고 PnP 로 잰 target pose 로 계산한다. 카메라가 gripper 에 단단히 붙어 있어 두 움직임이
+        A = (자세 2 의 T_base,grip)⁻¹ · (자세 1 의 T_base,grip) 로 gripper 가 움직인 양이고 FK 로 구한다. B = (자세 2 의 T_cam,target) ·
+        (자세 1 의 T_cam,target)⁻¹ 로 camera 가 움직인 양이고 PnP 로 잰 target pose 로 계산한다. 카메라가 gripper 에 단단히 붙어 있어 두 움직임이
         X 로 이어진다.
     - question: |
         AX = XB 식이 뜻하는 물리적 사실은 무엇인가?
@@ -226,7 +226,7 @@
       answer: 1
       explanation: |
         OpenCV 4.10 부터 Tsai 구현은 정보가 적은 작은 회전(약 17° 미만)과 너무 큰 회전(약 116° 초과)의 짝을 버린다. 남은 짝이 2 개 미만이면 오류를
-        log 로만 남기고 단위 rotation 과 0 translation 을 낸다. ±5° 로 기울인 자세는 짝의 회전이 대부분 17° 보다 작다. 실제 X 가 단위 행렬일
+        log 로만 남기고 단위 rotation 과 0 translation 을 내놓는다. ±5° 로 기울인 자세는 짝의 회전이 대부분 17° 보다 작다. 실제 X 가 단위 행렬일
         가능성은 거의 없고, 자세 수는 3 개 이상이면 된다. target 크기를 잘못 넣으면 translation 의 크기가 틀어질 뿐 단위 행렬이 나오지는 않는다.
     - question: |
         calibration 할 때 팔이 아직 움직이는 중에 사진을 찍으면 무엇이 문제인가?
@@ -254,7 +254,7 @@
       answer: 3
       explanation: |
         OpenCV 문서도 Tsai, Park, Horaud 를 separable 방법으로 나누고 Andreff 와 Daniilidis 를 simultaneous 방법으로 나눈다. Daniilidis 는
-        rotation 과 translation 을 screw 로 묶어 SVD 로 함께 푼다. 두 방법 모두 설치 방식과 관계없이 AX = XB 를 풀고 최소 자세 수도 같다. 또 둘 다
+        rotation 과 translation 을 숫자 8 개 한 묶음(dual quaternion)으로 적어 SVD 로 함께 푼다. 두 방법 모두 설치 방식과 관계없이 AX = XB 를 풀고 최소 자세 수도 같다. 또 둘 다
         반복 최적화가 아니라 선형 식을 한 번 푸는 계산이다.
     - question: |
         calibration 결과가 나쁠 때 solver 를 Tsai 에서 Daniilidis 로 바꾸는 것이 첫 대응으로 적절할까?
@@ -286,7 +286,7 @@
     - question: |
         hand-eye calibration 결과를 별도 장비 없이 검증하는 방법으로 알맞은 것은?
       choices:
-        - 'solver 가 낸 rotation 행렬의 determinant 가 1 인지 보고, 1 이면 맞는 X 로 판단한다'
+        - 'solver 가 구한 rotation 행렬의 determinant 가 1 인지 보고, 1 이면 맞는 X 로 판단한다'
         - 'calibration 에 쓴 자세가 10 개를 넘는지 세어 보고, 넘으면 결과를 믿는다'
         - 'camera intrinsics 의 reprojection error 를 다시 보고, 작으면 X 도 맞다고 판단한다'
         - '자세마다 X 로 target 위치를 계산해, 고정된 target 이 모두 같은 자리로 나오는지 본다'
@@ -295,16 +295,16 @@
         target 이 움직이지 않았으므로 맞는 X 라면 자세마다 계산한 target 위치가 noise 만큼만 퍼진다. easy_handeye2 의 evaluator 도 이 방법을 쓴다.
         determinant 는 rotation 이면 늘 1 이라 맞고 틀림을 가리지 못하고, 자세 수나 intrinsics 의 reprojection error 는 X 자체의 정확도를 말해 주지 않는다.
     - question: |
-        자세마다 계산한 target 위치의 퍼짐이 작으면 calibration 이 정확하다고 확신해도 되는가?
+        자세마다 계산한 target 위치의 흩어진 정도가 작으면 calibration 이 정확하다고 확신해도 되는가?
       choices:
-        - '그렇다. 퍼짐이 작으면 X 의 오차도 그만큼 작아서, 퍼짐이 곧 위치 오차의 크기다'
-        - '아니다. 자세와 관계없이 같은 방향으로 남는 오차는 퍼짐에 나타나지 않는다'
-        - '아니다. 퍼짐은 intrinsics 의 오차만 보여 주고, X 의 정확도와는 아무 관계가 없다'
-        - '그렇다. 다만 자세가 3 개뿐이면 퍼짐을 잴 점이 모자라 확신할 수 없다'
+        - '그렇다. 흩어진 정도가 작으면 X 의 오차도 그만큼 작아서, 흩어진 정도가 곧 위치 오차의 크기다'
+        - '아니다. 자세와 관계없이 같은 방향으로 남는 오차는 흩어진 정도에 나타나지 않는다'
+        - '아니다. 흩어진 정도는 intrinsics 의 오차만 보여 주고, X 의 정확도와는 아무 관계가 없다'
+        - '그렇다. 다만 자세가 3 개뿐이면 흩어진 정도를 잴 점이 모자라 확신할 수 없다'
       answer: 1
       explanation: |
-        강의의 simulation 에서 rotation 을 1° 틀리게 넣으면 0.4 m 거리에서 실제 오차는 약 7 mm 인데 퍼짐은 rms 0.79 mm 에서 2.59 mm 로만 늘었다.
-        일정하게 남는 오차 성분은 평균을 옮길 뿐 퍼짐을 만들지 않기 때문이다. 그래서 calibration 에 쓰지 않은 자세로 검사하고, 뾰족한 tool 로 실제
+        강의의 simulation 에서 rotation 을 1° 틀리게 넣으면 0.4 m 거리에서 실제 오차는 약 7 mm 인데 흩어진 정도는 rms 0.79 mm 에서 2.59 mm 로만 늘었다.
+        일정하게 남는 오차 성분은 평균을 옮길 뿐 흩어진 정도를 만들지 않기 때문이다. 그래서 calibration 에 쓰지 않은 자세로 검사하고, 뾰족한 tool 로 실제
         점을 짚어 보는 touch test 를 함께 한다.
     - question: |
         f = 500 pixel 인 카메라로 0.5 m 앞 gripper 끝을 X 와 FK 로 사진에 투영했더니 실제로 찍힌 자리와 3 pixel 떨어졌다. 좌우 위치 오차로 가장 가까운 것은?

@@ -32,7 +32,7 @@
   <text x="270.0" y="32.0" fill="#d88b8b" font-size="12" text-anchor="middle">z = −0.25 ~ 0.25</text>
   <text x="270.0" y="300.0" fill="#94a3b8" font-size="13" text-anchor="middle">z (decoder 에 넣는 latent)</text>
   <text x="490.0" y="90.0" fill="#e2e8f0" font-size="13" text-anchor="start">빨간 띠의 z 는</text>
-  <text x="490.0" y="112.0" fill="#e2e8f0" font-size="13" text-anchor="start">−2 와 +2 사이의 값을 낸다</text>
+  <text x="490.0" y="112.0" fill="#e2e8f0" font-size="13" text-anchor="start">−2 와 +2 사이의 값을 출력한다</text>
   <text x="490.0" y="150.0" fill="#94a3b8" font-size="12" text-anchor="start">N(0, 1) 에서 뽑은 z 가</text>
   <text x="490.0" y="170.0" fill="#94a3b8" font-size="12" text-anchor="start">이 띠에 들어갈 확률 약 20%</text>
   <text x="490.0" y="208.0" fill="#94a3b8" font-size="12" text-anchor="start">띠를 −0.05 ~ 0.05 로</text>

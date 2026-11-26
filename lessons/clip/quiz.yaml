@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: contrastive-objective
@@ -51,11 +51,11 @@
   section: 두-encoder-와-embedding-공간
   variants:
     - question: |
-        CLIP 이 사진과 문장의 짝이 맞는 정도를 점수로 내는 과정으로 맞는 것은?
+        CLIP 이 사진과 문장의 짝이 맞는 정도를 점수로 매기는 과정으로 맞는 것은?
       choices:
-        - '사진과 문장을 한 Transformer 에 이어 붙여 넣고, 마지막 층이 짝일 확률을 직접 낸다'
+        - '사진과 문장을 한 Transformer 에 이어 붙여 넣고, 마지막 층이 짝일 확률을 직접 출력한다'
         - '사진의 pixel 값과 문장의 글자를 같은 숫자로 바꿔 비슷할수록 높은 점수를 준다'
-        - 'encoder 둘이 낸 vector 를 projection 하고 길이 1 로 맞춰 cosine similarity 를 점수로 쓴다'
+        - '두 encoder 의 vector 를 projection 하고 길이 1 로 맞춰 cosine similarity 를 점수로 쓴다'
         - 'text encoder 만 쓰고, 사진은 미리 정한 1000 가지 class 의 이름으로 바꿔 글끼리 비교한다'
       answer: 2
       explanation: |
@@ -255,8 +255,8 @@
         - '사진 속 물체가 몇 개인지 세기'
       answer: 3
       explanation: |
-        인터넷 설명 글은 "고양이들" 처럼 쓰지 정확한 개수를 적는 일이 드물고, batch 안에 개수만 다른 설명이 들어오는 일도 드물어서 CLIP 은 개수
-        세기에 약하다. CLIP 논문도 물체 수 세기(CLEVRCounts)를 약한 일로 들었다. 고양이와 개는 설명 글에 흔히 나오는 이름이라 잘 가른다. 바다와
+        CLIP 논문은 물체 수 세기(CLEVRCounts)를 약한 일로 들었다. 설명 글에 정확한 개수가 드물게 적혀서라는 설명은 가설일 뿐이고, 논문이 원인을
+        확인한 것은 아니다. 고양이와 개는 설명 글에 흔히 나오는 이름이라 잘 가른다. 바다와
         도시도 사진 설명에 자주 적히는 장면이다. 컵과 자동차처럼 모양과 이름이 크게 다른 물체도 잘 가른다.
 
 - topic: siglip

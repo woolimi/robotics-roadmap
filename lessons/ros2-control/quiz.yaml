@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: control-loop
@@ -22,7 +22,7 @@
       choices:
         - '200 Hz 를 정확히 지키도록 controller_manager 가 200 으로 나누어떨어지는 1000 Hz 로 스스로 올라간다'
         - '500 Hz 보다 낮은 주기는 언제나 맞출 수 있으므로, 그 controller 는 정확히 5 ms 마다 계산된다'
-        - '500 이 200 으로 나누어떨어지지 않아 계산 간격이 일정하지 않고, controller_manager 가 경고를 낸다'
+        - '500 이 200 으로 나누어떨어지지 않아 계산 간격이 일정하지 않고, controller_manager 가 경고를 출력한다'
         - 'controller 의 update_rate 는 controller_manager 보다 낮으면 무시되고, 그 controller 도 500 Hz 로 계산된다'
       answer: 2
       explanation: |
@@ -33,13 +33,13 @@
         500 Hz 로 설정한 ros2_control loop 에서 한 주기의 계산이 5 ms 걸렸다. 기본 설정에서 loop 는 어떻게 동작하는가?
       choices:
         - '밀린 주기 두 번을 곧바로 연달아 계산해서, 1초에 500 번이라는 횟수를 평균으로 맞춘다'
-        - '밀린 2 ms, 4 ms 차례를 건너뛰고 다음 정해진 시각에 계산을 이어 가며 overrun 경고를 낸다'
+        - '밀린 2 ms, 4 ms 차례를 건너뛰고 다음 정해진 시각에 계산을 이어 가며 overrun 경고를 출력한다'
         - '주기를 지키지 못했으므로 controller_manager 가 오류로 종료되고 모든 controller 가 비활성화된다'
         - 'controller_manager 가 5 ms 에 맞춰 update_rate 를 200 Hz 로 낮춘 뒤 loop 를 다시 시작한다'
       answer: 1
       explanation: |
         overrun 처리를 켠 기본 설정에서 loop 는 밀린 주기를 몰아서 계산하지 않고 건너뛴 뒤 다음 정해진 시각(6 ms)에 계산을 이어 가며
-        "Overrun detected!" 경고를 낸다. 몰아서 계산하면 같은 상태로 명령을 여러 번 쓰게 되어 의미가 없다. process 가 종료되거나 update_rate 가
+        "Overrun detected!" 경고를 출력한다. 몰아서 계산하면 같은 상태로 명령을 여러 번 쓰게 되어 의미가 없다. process 가 종료되거나 update_rate 가
         바뀌지는 않는다. 건너뛴 동안 hardware 에는 새 명령이 가지 않는다.
 
 - topic: interfaces
@@ -69,7 +69,7 @@
       answer: 1
       explanation: |
         controller_manager 는 command interface 하나를 한 controller 에게만 내준다(claim). 이미 joint_trajectory_controller 가 쥔 interface 를
-        요청하면 충돌로 보고 활성화하지 않는데, 두 controller 가 한 관절에 다른 명령을 써서 팔이 튀는 일을 막기 위해서다. 평균하거나 덮어쓰지
+        요청하면 충돌로 보고 활성화하지 않는데, 두 controller 가 한 관절에 다른 명령을 써서 팔이 갑자기 흔들리는 일을 막기 위해서다. 평균하거나 덮어쓰지
         않고, 바꾸려면 switch_controller 로 하나를 끄면서 다른 하나를 켜야 한다.
     - question: |
         joint_trajectory_controller 와 joint_state_broadcaster 가 같은 관절의 position state interface 를 동시에 쓸 수 있는가?

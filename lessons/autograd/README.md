@@ -4,7 +4,7 @@ title: Backpropagation
 branch: core
 requires: [perceptron]
 hours: 2
-summary: 정답이 출력에만 있는 network 에서 모든 parameter 의 gradient 를 거꾸로 한 번 훑어 구하는 계산을, computational graph, local derivative, gradient 누적, reverse-mode, XOR network 손계산, vanishing gradient, PyTorch autograd 로 다룹니다.
+summary: 정답이 출력에만 있는 network 에서 모든 parameter 의 gradient 를 출력에서 입력 쪽으로 한 번에 구하는 계산을, computational graph, local derivative, gradient 누적, reverse-mode, XOR network 손계산, vanishing gradient, PyTorch autograd 로 다룹니다.
 papers:
   - title: "Learning representations by back-propagating errors"
     authors: David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams
@@ -22,14 +22,17 @@ papers:
 autograd-intro
 ```
 
-LeRobot 으로 로봇 팔 policy 인 ACT 를 학습시킬 때, 사람이 조종해서 모은 시연이 주는 정답은 매 순간 관절이 가야 할 목표 각도뿐입니다. 그런데
-ACT 안에는 학습으로 정하는 숫자가 약 8천만 개 있고, 그 숫자 하나하나에는 정답이 따로 없습니다. 출력 각도가 틀렸을 때 8천만 개를 각각 어느
+사람이 조종해서 모은 시연이 주는 정답은 매 순간 관절이 가야 할 목표 각도뿐입니다. 그런데 로봇 팔 policy(동작을 정하는 neural network) 하나에는
+학습으로 정하는 숫자(parameter)가 약 8천만 개 있고, 그 숫자 하나하나에는 정답이 따로 없습니다. 출력 각도가 틀렸을 때 8천만 개를 각각 어느
 쪽으로 얼마나 고쳐야 하는지 어떻게 알 수 있을까요?
 
-숫자마다 조금 늘리고 줄여 보며 출력이 얼마나 변하는지 재려면 network 를 8천만 × 2 = 1억 6천만 번 다시 계산해야 합니다. backpropagation 은
-계산 과정을 작은 연산의 graph 로 기록해 두고 출력에서 입력 쪽으로 한 번 거꾸로 훑어서, network 를 몇 번 계산하는 정도의 시간에 모든 숫자의
-gradient 를 한꺼번에 구합니다. ACT 논문에 따르면 이 숫자(parameter) 약 8천만 개를 GPU 한 장(11 GB RTX 2080 Ti)에서 학습하는 데 약 5 시간이
-걸렸습니다. PyTorch 에서는 `loss.backward()` 한 줄이 이 계산을 맡습니다.
+숫자 하나를 조금 늘려 한 번, 조금 줄여 한 번 network 를 계산해 출력이 얼마나 변하는지 재면, 8천만 × 2 = 1억 6천만 번 계산해야 합니다.
+ACT 논문에 따르면 이 크기의 policy(약 8천만 개)를 처음부터 끝까지 학습하는 데 GPU 한 장(11 GB RTX 2080 Ti)으로 약 5 시간이 걸렸는데,
+숫자를 한 번 고칠 때마다 1억 6천만 번 계산하면 이 시간으로 끝낼 수 없습니다.
+
+**backpropagation** 은 계산 과정을 작은 연산을 이은 graph(값과 연산을 화살표로 이은 그림)로 기록해 두고, 출력에서 입력 쪽으로 거슬러 가며
+(backward) 모든 숫자의 gradient(그 숫자를 바꿀 때 오차가 변하는 비율)를 한꺼번에 구합니다. network 를 몇 번 계산하는 정도의 시간이면 됩니다.
+PyTorch 에서는 `loss.backward()` 한 줄이 이 계산을 맡습니다.
 
 ## 정답이 없는 hidden layer
 
@@ -37,7 +40,7 @@ gradient 를 한꺼번에 구합니다. ACT 논문에 따르면 이 숫자(param
 bias 는 사람이 논리식을 보고 정했습니다. 이 숫자를 데이터로 학습시키려 하면 문제가 두 가지 생깁니다.
 
 첫째, perceptron 학습 규칙 $w_i \leftarrow w_i + \eta(y - \hat y)x_i$ 는 그 unit 의 정답 $y$ 를 알아야 쓸 수 있는데, 정답이 있는 것은
-출력 unit 뿐입니다. 입력과 출력 사이에 숨은 첫 층(hidden layer)의 unit 에는 무엇을 냈어야 하는지 적힌 정답이 없습니다. 출력이 틀렸을 때 그
+출력 unit 뿐입니다. 입력과 출력 사이에 숨은 첫 층(hidden layer)의 unit 에는 무엇을 출력했어야 하는지 적힌 정답이 없습니다. 출력이 틀렸을 때 그
 책임을 안쪽 숫자들에 어떻게 나눌지 정하는 이 문제를 **credit assignment** 문제라고 합니다. 둘째, step function(z 가 0 을 넘는 순간 0 에서
 1 로 뛰는 판정)은 숫자를 조금 바꿔도 출력이 그대로라서 기울기가 0 이고, gradient descent 가 고칠 방향을 얻지 못합니다.
 
@@ -46,8 +49,8 @@ bias 는 사람이 논리식을 보고 정했습니다. 이 숫자를 데이터�
 위 그림이 이 강의에서 학습시킬 network 입니다. 학습으로 정하는 숫자(parameter)는 unit 하나에 weight 두 개와 bias 하나가 있어서, unit 세 개를
 합하면 3 × 3 = 9 개입니다.
 
-step function 을 매끄럽게 변하는 함수로 바꾸면 기울기가 생기고, 출력의 틀린 정도가 각 숫자에 얼마나 민감한지는 단계별 변화율을 곱하며
-출력 쪽에서 입력 쪽으로 거꾸로 전해 계산할 수 있습니다. 이 계산이 **backpropagation** 이고, 이름은 오차를 "거꾸로(back) 전한다(propagation)" 는
+step function 을 매끄럽게 변하는 함수로 바꾸면 기울기가 생깁니다. 각 숫자를 바꿨을 때 오차가 얼마나 변하는지는 단계별 변화율을 출력 쪽부터
+차례로 곱해 구할 수 있고, 이 계산이 backpropagation 입니다. 이름은 오차를 "거꾸로(back) 전한다(propagation)" 는
 뜻입니다. 1986 년 Rumelhart, Hinton, Williams 는 실제 출력과 원하는 출력의 차이를 줄이도록 이 방법으로 weight 를 되풀이해 고치면, hidden
 unit 이 과제의 중요한 특징을 나타내게 된다고 보고했습니다.
 
@@ -61,7 +64,8 @@ $$
 $$
 
 $\sigma$("시그마")는 이 함수의 이름이고, $e$ 는 약 2.718 인 정해진 수입니다. 식은 "$e^{-z}$ 에 1 을 더하고, 1 을 그 값으로 나눈다" 로 읽습니다.
-$e^{-z}$ 는 $z$ 가 클수록 0 에 가깝고 $z$ 가 작을수록 커져서, 출력은 늘 0 과 1 사이입니다.
+$e^{-z}$ 는 $z$ 가 클수록 0 에 가깝고 $z$ 가 작을수록 커져서, 출력은 늘 0 과 1 사이입니다. $e^{-z}$ 처럼 지수가 음수인 값은 손으로 구하기 어려워서
+아래 값은 계산기로 구한 값입니다(지수의 뜻은 아래 심화에 있습니다).
 
 | $z$ | $-4$ | $-2$ | $-1$ | $0$ | $1$ | $2$ | $4$ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,10 +74,14 @@ $e^{-z}$ 는 $z$ 가 클수록 0 에 가깝고 $z$ 가 작을수록 커져서, �
 
 ![sigmoid 의 그래프. z 가 −2, −1, 0, 1, 2 일 때 높이가 0.1192, 0.2689, 0.5, 0.7311, 0.8808 이고, 0 과 1 사이를 부드럽게 잇는다](figures/sigmoid-curve.svg)
 
-$z$ 를 조금 바꾸면 출력도 조금 변하므로 기울기가 0 이 아닙니다. $z = 0$ 에서 0.01 늘리면 $\sigma$ 는 0.5 에서 0.5025 로 0.0025 늘어 비율이
-$0.0025 \div 0.01 = 0.25$ 인데, 이 비율은 공식 $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ 로 바로 나옵니다. $\sigma'$("시그마 프라임")은
-sigmoid 의 derivative 입니다. 공식에 출력만 들어가서, $\sigma(1) = 0.7311$ 을 알면 기울기는 곱셈 한 번 $0.7311 \times (1 - 0.7311) = 0.7311
-\times 0.2689 = 0.1966$ 으로 나옵니다.
+$z$ 를 조금 바꾸면 출력도 조금 변하므로 기울기가 0 이 아닙니다. $z = 0$ 에서 0.01 늘리면 $\sigma$ 는 0.5 에서 0.5025 로 0.0025 늘어, 비율은
+$0.0025 \div 0.01 = 0.25$ 입니다. $z = 1$ 에서 같은 방법으로 재면 약 0.196 입니다.
+
+두 값은 "출력 × (1 − 출력)" 과 같습니다. $z = 0$ 에서는 $0.5 \times 0.5 = 0.25$ 이고, $z = 1$ 에서는 $\sigma(1) = 0.7311$ 이므로
+$0.7311 \times (1 - 0.7311) = 0.7311 \times 0.2689 = 0.1966$ 입니다. 이 규칙을 기호로 쓴 것이 $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ 이고,
+$\sigma'$("시그마 프라임")은 sigmoid 의 derivative 입니다. 이 식이 나오는 과정은 아래 심화에 있습니다.
+
+공식은 출력 값만 있으면 되어서, forward 에서 구한 $\sigma(z)$ 를 알면 기울기는 곱셈 한 번으로 나옵니다.
 
 ![sigmoid 의 기울기를 그린 그래프. z = 0 에서 가장 큰 0.25 이고, z 가 1, 2, 4 로 0 에서 멀어질수록 0.1966, 0.1050, 0.0177 로 작아지지만 0 이 되지는 않는다. step function 의 기울기는 0 이다](figures/sigmoid-slope.svg)
 
@@ -89,6 +97,10 @@ sigmoid 의 derivative 입니다. 공식에 출력만 들어가서, $\sigma(1) =
 1 을 더한 1.3679 로 1 을 나누면 $\sigma(1) = 0.7311$ 입니다. 표를 보면 $\sigma(1) + \sigma(-1) = 0.7311 + 0.2689 = 1$ 인데, 어느 $z$ 에서든
 $\sigma(-z) = 1 - \sigma(z)$ 라서 곡선은 점 $(0, 0.5)$ 를 중심으로 대칭입니다.
 
+$\sigma(z) = (1 + e^{-z})^{-1}$ 이고 $e^{-z}$ 의 derivative 는 $-e^{-z}$ 이므로, chain rule 로 $\sigma'(z) = \dfrac{e^{-z}}{(1 + e^{-z})^2}$ 입니다.
+이 식을 $\dfrac{1}{1 + e^{-z}} \times \dfrac{e^{-z}}{1 + e^{-z}}$ 로 나누면 앞은 $\sigma(z)$ 이고, 뒤는 $1 - \sigma(z) = \dfrac{1 + e^{-z} - 1}{1 + e^{-z}}$ 와
+같아서 $\sigma'(z) = \sigma(z)(1 - \sigma(z))$ 가 됩니다.
+
 기울기 공식이 맞는지는 $z$ 를 0.01 늘려 잰 비율과 비교해 확인할 수 있습니다.
 
 | $z$ | $\sigma(z)$ | 공식 $\sigma(z)(1 - \sigma(z))$ | 0.01 늘려 잰 비율 |
@@ -97,11 +109,13 @@ $\sigma(-z) = 1 - \sigma(z)$ 라서 곡선은 점 $(0, 0.5)$ 를 중심으로 �
 | 1 | 0.7311 | $0.7311 \times 0.2689 = 0.1966$ | 0.196 |
 | 2 | 0.8808 | $0.8808 \times 0.1192 = 0.1050$ | 0.105 |
 
-sigmoid 와 모양이 같고 출력이 $-1$ 과 1 사이인 activation function 으로 tanh(hyperbolic tangent)가 있습니다.
+sigmoid 와 모양이 같고 출력이 $-1$ 과 1 사이인 activation function 으로 tanh 가 있습니다.
 
 $$
 \tanh(z) = \frac{e^{2z} - 1}{e^{2z} + 1} = 2\sigma(2z) - 1, \qquad \tanh'(z) = 1 - \tanh^2(z)
 $$
+
+가운데 등식은 $2\sigma(2z) - 1 = \dfrac{2}{1 + e^{-2z}} - 1 = \dfrac{1 - e^{-2z}}{1 + e^{-2z}}$ 의 분자와 분모에 $e^{2z}$ 를 곱하면 나옵니다.
 
 $z = 0.5$ 이면 $\tanh(0.5) = 2 \times \sigma(1) - 1 = 2 \times 0.7311 - 1 = 0.4621$ 이고, 기울기는 $1 - 0.4621^2 = 0.7864$ 입니다.
 
@@ -125,8 +139,8 @@ $$
 L = (a \times b + c) \times f
 $$
 
-$a = 2$, $b = -3$, $c = 10$, $f = -2$ 를 넣고 연산을 하나씩 계산해 봅시다. 곱셈 결과는 곱(product)의 첫 글자를 따서 $p$ 라고 부르고, 덧셈
-결과는 $d$ 라고 부릅니다.
+$a = 2$, $b = -3$, $c = 10$, $f = -2$ 를 넣고 연산을 하나씩 계산해 봅시다. 곱셈 결과는 $p$, 덧셈
+결과는 $d$ 라고 부릅니다. 둘 다 이름일 뿐 다른 뜻은 없습니다.
 
 | 순서 | 연산 | 계산 | 값 |
 | --- | --- | --- | --- |
@@ -137,8 +151,8 @@ $a = 2$, $b = -3$, $c = 10$, $f = -2$ 를 넣고 연산을 하나씩 계산해 �
 ![L = (a·b + c)·f 를 연산 하나씩으로 쪼갠 computational graph. 왼쪽 a = 2, b = −3 이 곱셈으로 p = −6 이 되고, c = 10 과 더해져 d = 4 가 되고, f = −2 와 곱해져 L = −8 이 된다](figures/graph-forward.svg)
 
 값을 상자로 그리고 연산을 원으로 그린 뒤 값이 흘러가는 길을 화살표로 이은 그림을 **computational graph** 라고 하고, 상자와 원은 모두 node
-라고 부릅니다. 화살표를 따라 입력에서 출력 쪽으로 값을 계산하는 단계가 **forward** 인데, 위 표의 계산이 바로 forward 입니다. 곱셈 원은 $a$ 와
-$b$ 로 $p$ 를 계산할 뿐 $p$ 가 뒤에서 어디에 쓰이는지와는 관계가 없어서, 아무리 큰 식도 몇 가지 연산의 반복으로 다룰 수 있습니다.
+라고 부릅니다. 화살표를 따라 입력에서 출력 쪽으로 값을 계산하는 단계가 **forward** 인데, 위 표의 계산이 바로 forward 입니다. 곱셈 원의 동작은 $a$ 와
+$b$ 만으로 정해지고 $p$ 가 뒤에서 어디에 쓰이는지와는 관계가 없습니다. 그래서 연산 종류마다 규칙 하나씩만 있으면, 아무리 큰 식도 그 규칙을 이어 붙여 처리할 수 있습니다.
 
 ## local derivative
 
@@ -147,8 +161,8 @@ $b$ 로 $p$ 를 계산할 뿐 $p$ 가 뒤에서 어디에 쓰이는지와는 관
 
 ![덧셈과 곱셈의 local derivative. 덧셈 d = p + c 에서 p 를 −6 에서 −5.99 로 늘리면 d 가 4 에서 4.01 로 0.01 늘어 비율이 1 이다. 곱셈 L = d × f 에서 d 를 4 에서 4.01 로 늘리면 L 이 −8 에서 −8.02 로 0.02 줄어 비율이 −2 이고, 다른 입력 f 와 같다](figures/local-derivative.svg)
 
-덧셈은 어느 입력을 늘려도 출력이 같은 만큼 늘어 비율이 1 입니다. 곱셈은 한 입력이 1 늘면 출력이 다른 입력만큼 변해서, $d$ 쪽 비율 $-2$ 가
-다른 입력 $f$ 와 같습니다. 이 강의에 나오는 연산의 local derivative 는 아래 표와 같습니다.
+덧셈은 어느 입력을 늘려도 출력이 같은 만큼 늘어 비율이 1 입니다. 곱셈은 한 입력의 비율이 다른 입력의 값과 같아서, $L = d \times f$ 에서
+$d$ 쪽 비율 $-2$ 는 다른 입력 $f = -2$ 와 같습니다. 이 강의에 나오는 연산의 local derivative 는 아래 표와 같습니다.
 
 | 연산 | 출력 | 첫 입력 쪽 비율 | 둘째 입력 쪽 비율 |
 | --- | --- | --- | --- |
@@ -157,12 +171,12 @@ $b$ 로 $p$ 를 계산할 뿐 $p$ 가 뒤에서 어디에 쓰이는지와는 관
 | 제곱 | $x^2$ | $2x$ | 없음 |
 | sigmoid | $\sigma(x)$ | $\sigma(x)(1 - \sigma(x))$ | 없음 |
 
-곱셈의 규칙에는 다른 입력의 값이 필요하고 sigmoid 의 규칙에는 출력 값이 필요해서, backward 를 하려면 forward 에서 계산한 값 일부를 남겨
-둬야 합니다.
+곱셈의 비율을 구하려면 다른 입력의 값이, sigmoid 의 비율을 구하려면 출력 값이 필요해서, forward 에서 계산한 값 일부를 남겨 둬야 합니다.
+이 값을 쓰는 단계는 아래 backward 절에서 다룹니다.
 
 ## graph 위의 chain rule
 
-$a$ 는 $L$ 에 바로 닿지 않고 $p$ 와 $d$ 를 거칩니다. 변화가 여러 단계를 거쳐 전해질 때 전체 비율이 단계별 비율을 곱한 값과 같다는 규칙이
+$a$ 는 $L$ 에 바로 닿지 않고 $p$ 와 $d$ 를 거칩니다. 한 값의 변화가 여러 단계를 거쳐 $L$ 에 닿을 때 전체 비율이 단계별 비율을 곱한 값과 같다는 규칙이
 chain rule 이고, 규칙 자체는 [Derivatives & Gradients](../derivatives/README.md) 에서 다룹니다. computational graph 에서는 그 단계 하나하나가
 연산 하나이고, 단계별 비율은 앞 절의 local derivative 입니다. $a$ 를 2 에서 2.01 로 늘렸을 때 변화가 전해지는 모습을 값마다 따라가면 아래와 같습니다.
 
@@ -172,13 +186,14 @@ $a$ 가 0.01 늘자 $L$ 은 $-8$ 에서 $-7.94$ 로 0.06 늘어 전체 비율이
 도 6 입니다. 세 비율은 곱셈 $a \times b$ 의 다른 입력 $b = -3$, 덧셈의 1, 곱셈 $d \times f$ 의 다른 입력 $f = -2$ 라서 모두 local derivative
 표에서 바로 읽을 수 있습니다. 기호로는
 $\frac{\partial L}{\partial a} = \frac{\partial L}{\partial d} \times \frac{\partial d}{\partial p} \times \frac{\partial p}{\partial a}$ 로
-쓰는데, $\frac{\partial L}{\partial a}$ 는 $a$ 만 조금 바꿨을 때 $L$ 이 변하는 비율을 뜻합니다.
+씁니다. $\partial$ 는 partial("파셜")로 읽고, $\frac{\partial L}{\partial a}$ 는 $a$ 만 바꾸고 나머지는 그대로 둘 때 $L$ 이 변하는 비율입니다. 이 비율을
+$a$ 의 **gradient** 라고 합니다.
 
 ## backward
 
 값마다 $L$ 까지 가는 길을 처음부터 따로 곱하면, $\frac{\partial L}{\partial a}$ 와 $\frac{\partial L}{\partial b}$ 가 둘 다 거치는
 $\frac{\partial L}{\partial d} \times \frac{\partial d}{\partial p}$ 같은 곱셈을 여러 번 하게 됩니다. 그래서 $L$ 에서 출발해 연산을 하나씩
-거슬러 가면서, 방금 구한 gradient 에 local derivative 하나만 곱해 다음 값의 gradient 를 구합니다. 출발점인 $L$ 의 gradient 는 $L$ 을 늘린
+거슬러 가면서, 바로 앞 값의 gradient 에 local derivative 하나만 곱해 다음 값의 gradient 를 구합니다. 출발점인 $L$ 의 gradient 는 $L$ 을 늘린
 만큼 $L$ 이 늘어서 $\frac{\partial L}{\partial L} = 1$ 입니다.
 
 | 순서 | 값 | 그 값을 쓴 연산 | 계산 | gradient |
@@ -227,15 +242,18 @@ $$
 q = a \times b, \qquad L = q + a
 $$
 
-$a = 3$, $b = 2$ 이면 $q = 6$, $L = 9$ 입니다. $a$ 가 $L$ 에 닿는 길은 두 개인데, $q$ 를 거치는 길의 비율은
+$q$ 도 곱셈 결과에 붙인 이름일 뿐입니다. $a = 3$, $b = 2$ 이면 $q = 6$, $L = 9$ 입니다. $a$ 가 $L$ 에 닿는 길은 두 개인데, $q$ 를 거치는 길의 비율은
 $\frac{\partial q}{\partial a} = b = 2$ 에 $\frac{\partial L}{\partial q} = 1$ 을 곱한 2 이고, 덧셈으로 바로 가는 길의 비율은 1 입니다.
 
 ![a = 3 이 곱셈 q = a × b 와 덧셈 L = q + a 두 곳에 쓰인다. q 를 거친 길로 1 × b = 2 가 들어오고 바로 가는 길로 1 이 들어와 a 의 gradient 는 2 + 1 = 3 이다. a 를 3.01 로 늘리면 q 는 6 에서 6.02 가 되고 L 은 9 에서 9.03 이 되어 비율이 0.03 ÷ 0.01 = 3 이다](figures/fan-out.svg)
 
 $a$ 를 3.01 로 늘리면 $q = 3.01 \times 2 = 6.02$, $L = 6.02 + 3.01 = 9.03$ 이라 비율은 $0.03 \div 0.01 = 3$ 으로, 두 길의 비율을 더한
-$2 + 1$ 과 같습니다. $a$ 를 늘리면 두 길로 동시에 $L$ 이 늘기 때문에, backward 는 한 값으로 들어오는 gradient 를 길마다 더해 쌓습니다.
+$2 + 1$ 과 같습니다.
+
+$a$ 를 늘리면 두 길로 동시에 $L$ 이 늘기 때문에, backward 는 한 값으로 들어오는 gradient 를 길마다 더해 쌓습니다.
+
 $L = a \times a$ 도 같은 $a$ 가 곱셈의 두 입력에 다 들어간 경우입니다. $a = 3$ 이면 입력마다 다른 입력 3 이 local derivative 로 들어와
-$3 + 3 = 6$ 이 되고, $a^2$ 의 derivative $2a$ 에 $a = 3$ 을 넣은 값과 같습니다.
+$3 + 3 = 6$ 이 되고, 이는 $a^2$ 의 derivative $2a$ 에 $a = 3$ 을 넣은 값과 같습니다.
 
 > **오해** 두 번째 길의 gradient 가 오면 앞의 값을 지우고 바꿔 넣습니다.
 >
@@ -251,7 +269,7 @@ $$
 
 $\Sigma$ 는 "$j = 1$ 부터 $k$ 까지 바꿔 가며 모두 더한다" 는 기호입니다. 위 예에 대입하면 $x = a$, $y_1 = q$, $y_2 = L$ 이라서
 $1 \times 2 + 1 \times 1 = 3$ 입니다. 한 값이 여러 곳에 쓰이는 일은 network 에서 흔합니다. 두 층 network 의 입력 $x_1$ 은 hidden unit 두 개에
-모두 들어가고, 이미지 처리에서 같은 filter weight 는 이미지의 모든 위치에 쓰입니다.
+모두 들어가고, 이미지 처리에서는 작은 weight 묶음(filter) 하나를 이미지의 모든 위치에 같은 값으로 씁니다.
 
 </details>
 
@@ -262,26 +280,34 @@ $p$, $a$, $b$ 의 gradient 가 모두 0 으로 틀립니다. graph 의 node 를 
 
 ![위 줄은 forward 의 topological order a, b, p, c, d, f, L 이고, 아래 줄은 그 순서를 뒤집은 backward 순서 L, f, d, c, p, b, a 와 각 값의 gradient 1, 4, −2, −2, −2, −4, 6 이다](figures/backward-order.svg)
 
-값 $x$ 를 쓴 연산은 모두 topological order 에서 $x$ 보다 뒤에 있으니, 순서를 뒤집으면 $x$ 차례에는 들어올 gradient 가 이미 다 더해져 있습니다.
+값 $x$ 를 쓴 연산은 모두 topological order 에서 $x$ 보다 뒤에 있습니다. 그래서 순서를 뒤집으면 $x$ 차례에는 들어올 gradient 가 이미 다 더해져 있습니다.
 $L = q + a$ 의 graph 를 $L, q, b, a$ 순서로 처리하면 $a$ 차례에 $L$ 에서 온 1 과 $q$ 에서 온 $1 \times b = 2$ 가 모여 3 이 되어 있습니다.
+
+앞의 backward 표는 $L, d, f, p, c, a, b$ 순서이고 위 그림은 $L, f, d, c, p, b, a$ 순서입니다. 두 순서 모두 어떤 값도 그 값을 쓴 연산보다 먼저 처리하지 않는 유효한
+순서라서 gradient 는 같게 나옵니다.
 
 ## reverse-mode automatic differentiation
 
 지금까지 한 일을 컴퓨터에 맡기는 방법이 automatic differentiation 입니다. forward 중에 어떤 값이 어떤 연산으로 어떤 입력에서 만들어졌는지
 graph 로 기록하고, backward 에서 연산마다 정해진 local derivative 규칙만 적용하므로 식 전체를 미분한 공식이 필요 없습니다. 출력 $L$ 에서 출발해
 거꾸로 가는 이 방식을 **reverse-mode** automatic differentiation 이라고 하고, neural network 에 쓰는 reverse-mode 를 backpropagation 이라고
-부릅니다. gradient 를 구하는 세 방법이 graph 를 훑는 횟수는 아래 표와 같습니다.
+부릅니다. gradient 를 구하는 세 방법이 계산하는 횟수는 아래 표와 같습니다.
 
 | 방법 | 하는 일 | parameter 9 개 | parameter 약 8천만 개(ACT) |
 | --- | --- | --- | --- |
-| 하나씩 조금 바꿔 재기 | central difference. parameter 하나를 $+h$, $-h$ 로 바꿔 forward 두 번 | 9 × 2 = 18 번 | 8천만 × 2 = 1억 6천만 번 |
-| forward-mode | parameter 하나를 골라, forward 를 하면서 각 값이 그 parameter 를 따라 변하는 비율도 함께 계산 | 9 번 | 8천만 번 |
+| 하나씩 조금 바꿔 재기 | parameter 하나를 $+h$, $-h$ 로 바꿔 forward 두 번 하고 $\big(L(w + h) - L(w - h)\big) \div 2h$ 계산 | 9 × 2 = 18 번 | 8천만 × 2 = 1억 6천만 번 |
+| forward-mode | parameter 하나를 골라 forward 를 하면서 그 parameter 의 gradient 하나를 계산 | 9 번 | 8천만 번 |
 | reverse-mode | forward 한 번 뒤 $L$ 에서 backward 한 번 | 1 + 1 = 2 번 | 1 + 1 = 2 번 |
 
 ![모든 parameter 의 gradient 를 구하는 데 graph 를 훑는 횟수. parameter 9 개일 때: 조금 바꿔 재기 18 번 · forward-mode 9 번 · reverse-mode 2 번. 약 8천만 개(ACT)일 때: 1억 6천만 번 · 8천만 번 · 2 번](figures/forward-vs-reverse.svg)
 
-forward-mode 는 입력 쪽 숫자 하나에서 출발하므로 숫자가 늘 때마다 graph 를 한 번 더 훑어야 합니다. 한편 reverse-mode 는 출력 하나에서 출발하므로
-숫자가 몇 개든 backward 한 번에 모든 gradient 가 나옵니다. Baydin 등의 survey 에 따르면 출력이 하나일 때 reverse-mode 로 gradient 전체를 구하는
+forward-mode 는 입력 쪽 숫자 하나에서 출발합니다. 예를 들어 $L = (a \times b + c) \times f$ 에서 $a$ 를 2 에서 2.01 로 늘려 forward 를 다시 하면
+$L$ 이 $-8$ 에서 $-7.94$ 로 0.06 늘어 $a$ 의 gradient 6 이 나옵니다. 이때 $b$ 의 gradient 는 알 수 없고, $b$ 를 $-3$ 에서 $-2.99$ 로 늘려 forward 를
+또 해야 $L$ 이 $-8$ 에서 $-8.04$ 로 변해 $-4$ 가 나옵니다. 실제 forward-mode 는 숫자를 늘리는 대신 변화율을 함께 계산하지만, parameter 하나마다
+forward 가 한 번씩 필요한 점은 같습니다.
+
+반면 reverse-mode 는 출력 $L$ 하나에서 출발합니다. 모든 gradient 는 "$L$ 이 변하는 비율" 이어서 도착점이 $L$ 하나뿐이므로, 앞의 backward 표에서 $a$, $b$, $c$,
+$f$ 의 gradient 가 한 번의 backward 로 모두 채워졌듯이 숫자가 몇 개든 backward 한 번에 모든 gradient 가 나옵니다. Baydin 등의 survey 에 따르면 출력이 하나일 때 reverse-mode 로 gradient 전체를 구하는
 계산량은 함수를 한 번 계산하는 양의 6 배를 넘지 않고, 보통 2 ~ 3 배입니다. 학습은 parameter 가 많고 loss 는 숫자 하나라서 reverse-mode 가 맞습니다.
 그 대신 backward 에 쓸 중간 값을 forward 동안 저장해야 해서, 필요한 메모리가 많게는 연산 수에 비례해 늘어납니다.
 
@@ -315,7 +341,7 @@ w_i \leftarrow w_i - \eta \times 2(\hat y - y)\,\sigma'(z)\,x_i = w_i + \eta \ti
 $$
 
 perceptron 규칙 $w_i \leftarrow w_i + \eta(y - \hat y)x_i$ 에 $2\sigma'(z)$ 가 더 곱해진 모양이라, 두 규칙 모두 틀린 정도와 입력의 크기에
-비례해 고칩니다. 다만 $\hat y$ 가 0 과 1 사이의 값이라 예측이 맞는 쪽에 있어도 정답에서 멀면 조금씩 계속 고칩니다. 입력이 0 이면 그 입력에
+비례해 고칩니다. 또 $\hat y$ 는 0 과 1 사이의 값이라 예측이 맞는 쪽에 있어도 정답에서 멀면 조금씩 계속 고칩니다. 입력이 0 이면 그 입력에
 곱해지는 weight 의 gradient 는 0 입니다. 같은 neuron 에 $x = [1, 0]$, $y = 0$ 을 넣으면 $z = -0.5$, $\hat y = 0.3775$ 이고 $\frac{\partial L}{\partial z} =
 2 \times 0.3775 \times (0.3775 \times 0.6225) = 0.755 \times 0.2350 \approx 0.1774$ 인데, $x_2 = 0$ 이라 $w_2$ 의 gradient 는
 $0.1774 \times 0 = 0$ 입니다. $w_2$ 를 바꿔도 $z$ 가 변하지 않으니 고칠 이유가 없습니다.
@@ -331,6 +357,8 @@ $0.1774 \times 0 = 0$ 입니다. $w_2$ 를 바꿔도 $z$ 가 변하지 않으니
 - $h_2$: $z_2 = w_{21} x_1 + w_{22} x_2 + b_2$, $h_2 = \sigma(z_2)$
 - 출력: $z_3 = v_1 h_1 + v_2 h_2 + b_3$, $\hat y = \sigma(z_3)$
 
+$h_1$ 은 hidden neuron 의 이름이면서 그 neuron 의 출력 값 $\sigma(z_1)$ 을 가리키기도 합니다. 아래에서 "$h_1$ 의 gradient" 는 출력 값 $h_1$ 의 gradient 입니다.
+
 $w_{12}$ 처럼 아래에 붙은 두 숫자 가운데 앞은 hidden neuron 번호이고 뒤는 입력 번호라서, $w_{12}$ 는 $h_1$ 으로 들어가는 둘째 입력의
 weight 입니다. $v_1, v_2$ 는 출력 neuron 의 weight 입니다. 시작 값은 두 hidden neuron 이 서로 다르도록 아래처럼 골랐습니다.
 
@@ -341,8 +369,8 @@ weight 입니다. $v_1, v_2$ 는 출력 neuron 의 weight 입니다. 시작 값�
 | 출력 | $v_1 = 1$, $v_2 = -1$ | $b_3 = 0$ |
 
 loss 는 네 sample(입력과 정답 한 쌍)의 오차 제곱을 평균한 mean squared error(MSE)입니다. 손계산은 단계마다 소수 넷째 자리까지 반올림해 이어 갑니다.
-입력 $[1, 0]$(정답 1)을 넣으면 $z_1 = 1 \times 1 + 1 \times 0 + 0 = 1$ 이라서 $h_1 = \sigma(1) = 0.7311$ 이고, $z_2 = 1 + 0 - 1 = 0$ 이라서
-$h_2 = \sigma(0) = 0.5$ 입니다. 출력 쪽은 $z_3 = 1 \times 0.7311 + (-1) \times 0.5 + 0 = 0.2311$ 이라서 $\hat y = \sigma(0.2311) = 0.5575$ 가 되고,
+입력 $[1, 0]$(정답 1)을 넣으면 $z_1 = 1 \times 1 + 1 \times 0 + 0 = 1$ 이고 $h_1 = \sigma(1) = 0.7311$ 입니다. $z_2 = 1 + 0 - 1 = 0$ 이므로
+$h_2 = \sigma(0) = 0.5$ 입니다. 출력 쪽은 $z_3 = 1 \times 0.7311 + (-1) \times 0.5 + 0 = 0.2311$ 이고 $\hat y = \sigma(0.2311) = 0.5575$ 이며,
 오차 제곱은 $(0.5575 - 1)^2 = 0.1958$ 입니다.
 
 ![XOR network 에 입력 [1, 0] 을 넣은 forward. 화살표 위에 weight 가 있고 neuron 안에 z 와 출력이 있다. h₁ = 0.7311, h₂ = 0.5, ŷ = 0.5575 이고 오차 제곱은 0.1958 이다](figures/xor-net-forward.svg)
@@ -380,12 +408,12 @@ $w_{11} = w_{12}$ 이고 $w_{21} = w_{22}$ 라서 $[0, 1]$ 과 $[1, 0]$ 은 두 
 
 표의 $h_1$, $h_2$ 줄처럼 정답이 없는 hidden neuron 에도 출력을 키울 때 오차 제곱이 변하는 비율이 gradient 로 전해지는데, 이것이 credit
 assignment 문제의 답입니다. $h_1$ 의 gradient 는 음수라 $h_1$ 을 키우면 오차가 줄고, $h_2$ 의 gradient 는 양수라 $h_2$ 를 키우면 오차가 커집니다.
-$v_2 = -1$ 이라 $h_2$ 가 클수록 $\hat y$ 가 작아지는데, 지금 $\hat y = 0.5575$ 는 정답 1 보다 작으니 $h_2$ 를 줄이라는 이 신호가 맞습니다. 출력에
+$v_2 = -1$ 이라 $h_2$ 가 클수록 $\hat y$ 가 작아지는데, 지금 $\hat y = 0.5575$ 는 정답 1 보다 작으니 $h_2$ 를 줄이라는 이 부호가 맞습니다. 출력에
 곱해지는 weight $v$ 의 크기가 클수록 그 hidden neuron 이 받는 gradient 도 커집니다.
 
 > **오해** backpropagation 은 hidden neuron 마다 정답을 만들어 줍니다.
 >
-> **사실** backward 가 전하는 것은 정답이 아니라 출력을 바꿀 때 loss 가 변하는 비율이고, $h_1$ 이 무엇을 계산하는 neuron 이 될지는 매 step 이 비율을 따라 고친 결과로 정해집니다.
+> **사실** backward 가 전하는 것은 정답이 아니라 출력을 바꿀 때 loss 가 변하는 비율이고, $h_1$ 이 무엇을 계산하는 neuron 이 될지는 매 step 에서 이 비율을 따라 고친 결과로 정해집니다.
 
 <details><summary><b>심화: 아홉 parameter 의 gradient</b></summary>
 
@@ -438,7 +466,7 @@ $$
 \frac{0.195370 - 0.196229}{0.02} = \frac{-0.000859}{0.02} \approx -0.0430
 $$
 
-backward 의 $-0.0429$ 와 거의 같고, 남은 차이는 중간 값을 넷째 자리에서 반올림한 데서 생깁니다. 새 연산의 backward 규칙을 직접 짰을 때 이렇게
+backward 의 $-0.0429$ 와 거의 같고, 남은 차이는 중간 값을 넷째 자리에서 반올림한 데서 생깁니다. 새 연산의 backward 규칙을 직접 만들었을 때 이렇게
 확인하는데, PyTorch 의 `torch.autograd.gradcheck` 도 같은 방식으로 작은 차이로 잰 비율과 backward 결과를 비교합니다.
 
 </details>
@@ -496,8 +524,7 @@ loss 는 0.2478 에서 0.2468 로 줄었지만 $[0, 1]$ 과 $[1, 0]$ 의 오차 
 
 ## 학습 결과
 
-네 sample 로 forward 와 backward 를 하고 평균 gradient 로 아홉 parameter 를 고치는 step 을 $\eta = 1$ 로 2,000 번 되풀이했습니다(직접 계산한
-결과).
+네 sample 로 forward 와 backward 를 하고 평균 gradient 로 아홉 parameter 를 고치는 step 을 $\eta = 1$ 로 2,000 번 되풀이했습니다.
 
 | step | loss | $[0, 0]$ 의 $\hat y$ | $[0, 1]$, $[1, 0]$ 의 $\hat y$ | $[1, 1]$ 의 $\hat y$ |
 | --- | --- | --- | --- | --- |
@@ -540,17 +567,19 @@ $z_3$ 이 음수라 $\hat y$ 는 0.5 보다 작고, 0 으로 예측해 XOR 의 �
 
 ## vanishing gradient
 
-backward 에서 sigmoid 를 하나 지날 때마다 그 기울기가 gradient 에 곱해지는데, 이 기울기는 많아야 0.25 라서 출력에서 멀어질수록 gradient 가
+backward 에서 sigmoid 를 하나 지날 때마다 그 기울기가 gradient 에 곱해지는데, 이 기울기는 최대 0.25 라서 출력에서 멀어질수록 gradient 가
 작아집니다. XOR network 의 입력 $[1, 0]$ 에서도 $z_3$ 의 gradient 는 $-0.2183$ 이었습니다. sigmoid 를 한 번 더 지나면서 $z_1$ 은
 $\sigma'(1) = 0.7311 \times 0.2689 = 0.1966$ 이 곱해져 $-0.0429$ 가 되었고, $z_2$ 는 $\sigma'(0) = 0.5 \times 0.5 = 0.25$ 가 곱해져 0.0546
 이 되어 둘 다 4 ~ 5 분의 1 로 줄었습니다.
 
-학습 곡선이 처음 100 step 동안 거의 평평했던 것도 이 때문입니다. step 0 의 평균 gradient 를 보면, 출력 쪽에서 가장 큰 $b_3$ 은 네 sample 의
+학습 곡선이 처음 100 step 동안 거의 평평했던 데에도 이 곱셈이 한 원인입니다. step 0 의 평균 gradient 를 보면, 출력 쪽에서 가장 큰 $b_3$ 은 네 sample 의
 값을 평균한 $(0.2751 - 0.2183 - 0.2183 + 0.2672) \div 4 = 0.0264$ 입니다. 그런데 hidden 쪽에서 가장 큰 $w_{11}$ 은
-$(0 + 0 - 0.0429 + 0.0281) \div 4 = -0.0037$ 로 크기가 7 분의 1 에 그쳐서, hidden neuron 이 거의 움직이지 않습니다. hidden neuron 이 입력을
-구별하기 시작한 200 ~ 500 step 사이에야 loss 가 빠르게 떨어졌습니다.
+$(0 + 0 - 0.0429 + 0.0281) \div 4 = -0.0037$ 로 크기가 7 분의 1 에 그쳐서, hidden neuron 이 거의 움직이지 않습니다.
 
-층이 많으면 이 곱이 거듭되어, sigmoid 층 $n$ 개를 거친 gradient 에는 0.25 이하의 수가 $n$ 번 곱해지므로 가장 커도 처음의 $0.25^n$ 배입니다.
+이 7 분의 1 에는 두 원인이 섞여 있습니다. sample 마다 $z_1$ 의 gradient 가 $z_3$ 의 gradient 보다 4 ~ 10 분의 1 로 작아진 것(sigmoid 기울기가 곱해진 결과)과,
+sample 사이에 부호가 엇갈려 평균에서 일부 상쇄된 것입니다. hidden neuron 이 입력을 구별하기 시작한 200 ~ 500 step 사이에야 loss 가 빠르게 떨어졌습니다.
+
+층이 많으면 이 곱이 쌓입니다. sigmoid 층 $n$ 개를 지난 gradient 에는 0.25 이하의 수가 $n$ 번 곱해지니, 가장 커도 처음의 $0.25^n$ 배입니다.
 
 | sigmoid 층 수 | 1 | 2 | 3 | 5 | 10 |
 | --- | --- | --- | --- | --- | --- |
@@ -559,10 +588,11 @@ $(0 + 0 - 0.0429 + 0.0281) \div 4 = -0.0037$ 로 크기가 7 분의 1 에 그쳐
 ![sigmoid 층을 n 개 지날 때 gradient 에 곱해지는 sigmoid 기울기의 곱이 가질 수 있는 가장 큰 값. 1 층 0.25, 2 층 0.0625, 3 층 0.0156, 5 층 0.00098, 10 층 0.00000095 로, 층이 하나 늘 때마다 4 분의 1 이하로 준다](figures/vanishing-gradient.svg)
 
 층이 다섯 개면 $0.25^5 = 0.00098$ 이라 입력에 가까운 층의 gradient 가 출력 쪽의 1000 분의 1 이하가 되고, 그 층은 거의 배우지 못합니다. 이렇게
-입력 쪽으로 갈수록 gradient 가 사라지는 현상을 **vanishing gradient** 라고 합니다. 요즘 network 는 입력이 음수면 0 을 내고 양수면 입력을 그대로
-내는 ReLU 를 activation function 으로 쓰는데, ReLU 는 입력이 양수일 때 기울기가 1 입니다. 또 입력을 출력에 그대로 더하는 연결로 gradient 가
-지나갈 길을 따로 만듭니다. ACT 가 카메라 이미지를 처리하는 데 쓰는 ResNet18 이 이 연결을 쓴 network 이고, 이 연결은 [ResNet](../resnet/README.md)
-에서 다룹니다.
+입력 쪽으로 갈수록 gradient 가 사라지는 현상을 **vanishing gradient** 라고 합니다.
+
+이 문제를 줄이는 방법 하나는 activation function 을 ReLU 로 바꾸는 것입니다. ReLU 는 입력이 음수면 0 을 출력하고 양수면 입력을 그대로 출력해서, 양수일 때
+기울기가 1 입니다. 다른 하나는 입력을 출력에 그대로 더하는 연결을 두어 gradient 가 곱해지지 않고 지나가는 길을 만드는 것이고, 이 연결은
+[ResNet](../resnet/README.md) 에서 다룹니다.
 
 **확인 문제.** sigmoid 층 세 개를 거친 gradient 는 sigmoid 기울기의 곱만 따졌을 때 가장 커도 처음의 몇 배일까요? 세 층의 출력이 모두 0.9 라면 어떨까요?
 
@@ -576,19 +606,19 @@ $(0 + 0 - 0.0429 + 0.0281) \div 4 = -0.0037$ 로 크기가 7 분의 1 에 그쳐
 ## 처음 숫자를 서로 다르게 두는 이유
 
 perceptron 은 $w = [0, 0]$, $b = 0$ 에서 출발해도 잘 배웠지만, 두 층 network 를 모든 parameter 0 에서 출발시키면 이 XOR 문제에서는 gradient
-아홉 개가 모두 0 이 되어 아무것도 배우지 못합니다. 0 이 아니어도 두 hidden neuron 이 똑같은 값에서 출발하면 문제가 생깁니다. 두 neuron 의
-weight 가 모두 $[1, 1]$ 이고 bias 가 0 이며 출력 weight 도 $v_1 = v_2 = 1$ 이면, forward 값이 같고 backward 에서 받는 gradient 도 같습니다. 입력
-$[1, 0]$ 에서는 두 neuron 의 $z$ 가 모두 $z_3$ 의 gradient $-0.0574$ 에 $v = 1$ 과 $\sigma'(1) = 0.1966$ 을 곱한 $-0.0113$ 을 받습니다. 같은
-양만큼 고쳐지니 다음 step 에도 같은 일이 되풀이됩니다.
+아홉 개가 모두 0 이 되어 아무것도 배우지 못합니다(계산은 아래 심화). 0 이 아니어도 두 hidden neuron 이 똑같은 값에서 출발하면 문제가 생깁니다. 두 neuron 의
+weight 가 모두 $[1, 1]$ 이고 bias 가 0 이며 출력 쪽이 $v_1 = v_2 = 1$, $b_3 = 0$ 이면, forward 값이 같고 backward 에서 받는 gradient 도 같습니다. 입력
+$[1, 0]$ 에서는 $z_3$ 의 gradient $-0.0574$(계산은 아래 심화)에 $v = 1$ 과 $\sigma'(1) = 0.1966$ 을 곱한 $-0.0113$ 이 두 neuron 의 $z$ 에 똑같이 들어옵니다. 같은
+양만큼 고쳐지니 다음 step 에도 같은 일이 되풀이됩니다. $v_1$ 과 $v_2$ 가 다르면 곱해지는 값이 달라 gradient 도 달라지므로 이 대칭은 깨집니다.
 
 ![두 hidden neuron 이 같은 weight [1, 1], bias 0 에서 출발하면 같은 gradient −0.0113 을 받아 같은 값으로 고쳐지고, 2,000 step 뒤에도 둘 다 weight 5.34, bias −0.38 이라 직선 하나밖에 긋지 못한다](figures/symmetry.svg)
 
 2,000 step 뒤에도 두 neuron 은 모두 weight 5.34, bias $-0.38$ 로 똑같습니다. 예측은 $[0, 0]$ 이 0.069, $[0, 1]$·$[1, 0]$ 이 0.662, $[1, 1]$ 이
-0.670 이라 $[1, 1]$ 을 틀리고(loss 0.1708), 20,000 step 을 학습해도 loss 는 0.167 근처에서 멈춥니다. 똑같은 neuron 두 개는 neuron 하나와 같아서
-직선 하나밖에 긋지 못하고, perceptron 이 XOR 를 못 푼 것과 같은 이유로 풀지 못합니다.
+0.670 이라 $[1, 1]$ 을 틀리고(loss 0.1708), 20,000 step 을 학습해도 loss 는 0.167 근처에서 멈춥니다. 두 neuron 이 늘 같은 값을 출력하면 $z_3 = (v_1 + v_2)\,h + b_3$ 이라 $v_1 + v_2$ 배로 곱해지는 neuron 하나와 같습니다.
+그래서 직선 하나밖에 긋지 못하고, perceptron 이 XOR 를 못 푼 것과 같은 이유로 풀지 못합니다.
 
 그래서 parameter 는 서로 다른 작은 random 값으로 출발시킵니다. PyTorch 의 `nn.Linear` 는 기본으로 weight 와 bias 를 $-1/\sqrt{\text{입력 수}}$
-와 $+1/\sqrt{\text{입력 수}}$ 사이에서 고르게 뽑습니다. 입력이 2 개면 $\pm 1/\sqrt 2 \approx \pm 0.71$ 사이입니다.
+와 $+1/\sqrt{\text{입력 수}}$ 사이에서 균등하게 뽑습니다. 입력이 2 개면 $\pm 1/\sqrt 2 \approx \pm 0.71$ 사이입니다.
 
 <details><summary><b>심화: 모두 0 에서 출발한 network 와 같은 값에서 출발한 두 neuron 의 backward</b></summary>
 
@@ -610,12 +640,12 @@ $2 \times (0.8119 - 1) = -0.3763$ 이고 $z_3$ 의 gradient 는 $-0.3763 \times 
 
 </details>
 
-**확인 문제.** hidden neuron 이 4 개인 network 의 hidden weight 와 bias 를 모두 같은 값으로 출발시켰습니다. 학습이 끝난 뒤 hidden layer 가 긋는
+**확인 문제.** hidden neuron 이 4 개인 network 의 hidden weight 와 bias 를 모두 같은 값으로, 출력 weight 도 모두 같은 값으로 출발시켰습니다. 학습이 끝난 뒤 hidden layer 가 긋는
 서로 다른 직선은 몇 개일까요?
 
 <details><summary>답 보기</summary>
 
-한 개입니다. 네 neuron 이 늘 같은 gradient 를 받아 같은 값으로 남으므로 모두 같은 직선 하나를 긋습니다.
+한 개입니다. 출력 weight 까지 같아서 네 neuron 이 늘 같은 gradient 를 받아 같은 값으로 남으므로 모두 같은 직선 하나를 긋습니다. 출력 weight 가 서로 다르면 hidden 이 받는 gradient 도 달라져 대칭이 깨집니다.
 
 </details>
 
@@ -624,7 +654,7 @@ $2 \times (0.8119 - 1) = -0.3763$ 이고 $z_3$ 의 gradient 는 $-0.3763 \times 
 PyTorch 에서 이 강의의 계산을 맡는 부분이 autograd 입니다. `requires_grad=True` 로 만든 tensor(PyTorch 의 숫자 묶음)로 계산하면, PyTorch 는 연산마다
 결과와 함께 그 연산의 backward 규칙을 담은 `grad_fn` 을 남깁니다. `L = (a * b + c) * f` 를 계산하면 `L.grad_fn` 은 `MulBackward0` 이고, 그 앞은
 `AddBackward0` 이며, 다시 그 앞은 `MulBackward0` 입니다. 사용자가 직접 만든 tensor(leaf)에는 받은 gradient 를 `.grad` 에 더하는 `AccumulateGrad` 가
-붙습니다.
+연결됩니다.
 
 ![PyTorch 가 L = (a × b + c) × f 를 계산하며 기록한 graph. L 의 grad_fn 인 MulBackward0 은 d = 4 와 f = −2 를 저장하고, AddBackward0 을 지나 a = 2 와 b = −3 을 저장한 MulBackward0 으로 이어진다. leaf 마다 붙은 AccumulateGrad 가 a.grad = 6, b.grad = −4, c.grad = −2, f.grad = 4 를 쌓는다](figures/autograd-graph.svg)
 
@@ -633,21 +663,20 @@ PyTorch 에서 이 강의의 계산을 맡는 부분이 autograd 입니다. `req
 
 | 강의의 개념 | PyTorch 에서의 모습 |
 | --- | --- |
-| local derivative 에 필요한 forward 값 | `MulBackward0` 은 두 입력을 저장하고, `SigmoidBackward0` 은 출력을 저장한다 |
-| 여러 곳에 쓰인 값의 gradient 더하기 | `.grad` 는 덮어쓰지 않고 더하므로 `L = q + a` 의 `a.grad` 는 2 + 1 = 3 이다 |
-| forward 마다 새로 그리는 graph | 공식 문서에 따르면 graph 는 iteration 마다 처음부터 다시 만든다 |
-| backward 뒤의 중간 값 | `backward()` 가 끝나면 저장한 값을 지워서, 같은 graph 로 다시 부르면 오류가 난다 |
+| local derivative 에 필요한 forward 값 | `MulBackward0` 은 두 입력을, `SigmoidBackward0` 은 출력을 저장합니다 |
+| 여러 곳에 쓰인 값의 gradient 더하기 | `.grad` 에 덮어쓰지 않고 더합니다. `L = q + a` 의 `a.grad` 는 2 + 1 = 3 |
+| forward 마다 새로 그리는 graph | 공식 문서에 따르면 graph 는 iteration(데이터 한 묶음으로 forward, backward, update 를 한 번 하는 단위)마다 처음부터 다시 만듭니다 |
+| backward 뒤의 중간 값 | `backward()` 가 끝나면 저장한 값을 지웁니다. forward 를 다시 하지 않고 같은 graph 로 `backward()` 를 또 호출하면 오류가 납니다 |
 
-로봇을 움직일 때는 backward 를 하지 않으니 graph 도 중간 값도 필요 없습니다. 그래서 LeRobot 의 ACT 구현은 행동을 고르는 `select_action` 함수를
-`@torch.no_grad()` 로 감싸, 그 안의 계산을 graph 에 기록하지 않습니다. 학습할 때 일부 parameter 를 고정하려면 그 parameter 에
-`requires_grad_(False)` 를 적용하는데, 그러면 autograd 가 그 parameter 의 gradient 를 계산하지 않습니다. LeRobot 의 SmolVLA 는 parameter 약
-4억 5천만 개 가운데 action 을 내는 부분(약 1억 개)만 학습하는데, 기본으로 켜져 있는 설정 `freeze_vision_encoder` 와 `train_expert_only`
-가 이미지와 글을 처리하는 VLM(vision-language model)의 parameter 에 `requires_grad = False` 를 적용합니다.
+로봇을 움직일 때는 backward 를 하지 않으니 graph 도 중간 값도 필요 없습니다. 그래서 LeRobot 의 ACT 구현은 행동을 고르는 `select_action` 함수에
+`torch.no_grad()` 를 적용해, 그 안의 계산을 graph 에 기록하지 않습니다.
+
+학습할 때 일부 parameter 를 고정하려면 그 parameter 에 `requires_grad_(False)` 를 적용합니다. 그러면 autograd 가 그 parameter 의 gradient 를 계산하지 않습니다.
 
 > **오해** `backward()` 를 부르면 `.grad` 가 새 gradient 로 바뀝니다.
 >
 > **사실** `.grad` 는 길별 gradient 를 더하려고 늘 더해 쌓고, 이 규칙은 학습 step 사이에도 적용됩니다. `L = q + a` 를 forward 부터 다시 계산해 backward 를 한 번 더 부르면 `a.grad` 가 2 +
-> 1 = 3 이 아니라 3 + 3 = 6 이 되므로, 학습 loop 는 매 step gradient 를 0 으로 지우고 시작합니다.
+> 1 = 3 이 아니라 3 + 3 = 6 이 되므로, 학습 loop(forward, backward, update 를 되풀이하는 반복)는 매 step gradient 를 0 으로 지우고 시작합니다.
 
 ## 핵심 질문
 
@@ -667,7 +696,7 @@ reverse-mode 는 parameter 가 몇 개여도 왜 backward 한 번이면 되고, 
 
 <details><summary>답 보기</summary>
 
-출력 하나에서 출발해 거꾸로 훑으므로 parameter 가 9 개든 8천만 개든 backward 한 번에 모든 gradient 가 나옵니다. 그 대가로 forward 의 중간 값을
+출력 하나에서 출발해 거슬러 가므로 parameter 가 9 개든 8천만 개든 backward 한 번에 모든 gradient 가 나옵니다. 그 대가로 forward 의 중간 값을
 저장해야 합니다.
 
 </details>
@@ -709,14 +738,13 @@ gradient 를 지운 뒤 update 하는 학습 loop 는 다음 강의 [PyTorch Tra
 - Baydin et al., [Automatic Differentiation in Machine Learning: a Survey](https://jmlr.org/papers/v18/17-468.html) (2018) — 3장에서 같은
   예제로 forward-mode 와 reverse-mode 를 나란히 계산하고, 3.2 절에서 두 방식의 계산량과 메모리를 비교합니다
 - Andrej Karpathy, [The spelled-out intro to neural networks and backpropagation: building micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0)
-  — $L = (a \times b + c) \times f$ 같은 작은 graph 의 backward 를 손으로 채우고, 같은 계산을 작은 autograd 로 짜는 과정까지 보여 주는 영상
+  — $L = (a \times b + c) \times f$ 같은 작은 graph 의 backward 를 손으로 채우고, 같은 계산을 작은 autograd 로 만드는 과정까지 보여 주는 영상입니다
 - 3Blue1Brown, [Backpropagation, intuitively](https://www.youtube.com/watch?v=Ilg3gGewQ5U)·[Backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8)
-  — gradient 가 층을 거슬러 전해지는 모습을 그림으로 보여 주는 두 영상
-- Stanford CS231n, [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/) — 덧셈·곱셈·max 연산이 gradient 를 어떻게 나눠
-  주는지 정리한 강의 노트
+  — gradient 가 층을 거슬러 가는 모습을 그림으로 보여 주는 두 영상입니다
+- Stanford CS231n, [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/) — 덧셈·곱셈·max 연산이 gradient 를 어떻게 나누는지 정리한 강의 노트입니다
 - Christopher Olah, [Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/) — 여러 길의 gradient
   를 더하는 규칙과 forward-mode·reverse-mode 의 차이를 graph 그림으로 설명합니다
 - PyTorch, [Autograd mechanics](https://docs.pytorch.org/docs/stable/notes/autograd.html) — forward 중에 graph 를 기록하는 방식, 저장하는
-  중간 값, no-grad mode, `requires_grad` 로 parameter 를 고정하는 방법
+  중간 값, no-grad mode, `requires_grad` 로 parameter 를 고정하는 방법을 설명합니다
 - PyTorch, [A Gentle Introduction to torch.autograd](https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html) — `grad_fn` 으로
-  이어진 graph 와 `backward()` 를 짧은 코드로 보여 주는 tutorial
+  이어진 graph 와 `backward()` 를 짧은 코드로 보여 주는 tutorial 입니다

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>policy 와 impedance controller 의 두 주기. SERL 에서 policy 는 10 Hz 로 목표 자세를 내고 impedance controller 가 1 kHz 로 따라가서, 목표 하나 사이에 torque 를 100 번 계산한다. variable impedance 는 policy 가 stiffness 와 damping 도 함께 낸다</title>
+  <title>policy 와 impedance controller 의 두 주기. SERL 에서 policy 는 10 Hz 로 목표 자세를 정하고 impedance controller 가 1 kHz 로 따라가서, 목표 하나 사이에 torque 를 100 번 계산한다. variable impedance 는 policy 가 stiffness 와 damping 도 함께 정한다</title>
   <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d88b8b"/></marker><marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a99ad6"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/></marker></defs>
   <rect x="1" y="1" width="718" height="298" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="360.0" y="30.0" fill="#e2e8f0" font-size="13" text-anchor="middle" font-weight="600">policy 와 impedance controller 의 두 주기</text>
@@ -248,5 +248,5 @@
   <line x1="637.4" y1="194" x2="637.4" y2="206" stroke="#d6aa62" stroke-width="0.7" opacity="0.8"/>
   <line x1="640.0" y1="194" x2="640.0" y2="206" stroke="#d6aa62" stroke-width="0.7" opacity="0.8"/>
   <text x="360.0" y="234.0" fill="#94a3b8" font-size="12" text-anchor="middle">policy 의 목표 하나(100 ms) 동안 controller 는 1 ms 마다, 모두 100 번 torque 를 계산한다</text>
-  <text x="360.0" y="262.0" fill="#94a3b8" font-size="12" text-anchor="middle">variable impedance 는 policy 가 x_d 와 함께 K·D 도 낸다 (VICES: 20 Hz policy, 500 Hz controller)</text>
+  <text x="360.0" y="262.0" fill="#94a3b8" font-size="12" text-anchor="middle">variable impedance 는 policy 가 x_d 와 함께 K·D 도 정한다 (VICES: 20 Hz policy, 500 Hz controller)</text>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>policy 가 운전해 가운데에서 벗어난 위치마다, 실행한 조향은 policy 의 것이지만 저장하는 정답은 그 위치에서 expert 가 냈을 조향이다</title>
+  <title>policy 가 운전해 가운데에서 벗어난 위치마다, 실행한 조향은 policy 의 것이지만 저장하는 정답은 그 위치에서 expert 가 골랐을 조향이다</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
@@ -41,7 +41,7 @@
   <line x1="40.0" y1="219.0" x2="70.0" y2="219.0" stroke="#7cb4d8" stroke-width="2.5" marker-end="url(#arrow-acc)"/>
   <text x="80.0" y="224.0" fill="#7cb4d8" font-size="14" text-anchor="start">실행한 조향 — policy 의 출력</text>
   <line x1="40.0" y1="247.0" x2="70.0" y2="247.0" stroke="#d6aa62" stroke-width="2.5" marker-end="url(#arrow-acc2)"/>
-  <text x="80.0" y="252.0" fill="#d6aa62" font-size="14" text-anchor="start">저장하는 정답 — 그 위치에서 expert 가 냈을 조향</text>
+  <text x="80.0" y="252.0" fill="#d6aa62" font-size="14" text-anchor="start">저장하는 정답 — 그 위치에서 expert 가 골랐을 조향</text>
   <circle cx="55" cy="276" r="5" fill="#e2e8f0"/>
   <text x="80.0" y="281.0" fill="#e2e8f0" font-size="14" text-anchor="start">지나간 위치 — policy 가 데려간, 시연에 없던 위치</text>
 </svg>

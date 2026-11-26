@@ -38,7 +38,7 @@ function Photo({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   )
 }
 
-const INPUT_BEATS = 5
+const INPUT_BEATS = 6
 
 function Input({ f }: { f: number }) {
   const speech = beat(f, 0, 30)
@@ -93,7 +93,8 @@ function Input({ f }: { f: number }) {
           { from: 1 * BEAT, text: '카메라 사진도 함께 들어옵니다' },
           { from: 2 * BEAT, text: '로봇은 이 둘을 보고 팔이 움직일 동작을 정해야 합니다' },
           { from: 3 * BEAT, text: '동작은 한 번이 아니라 아주 자주, 끊김 없이 필요합니다' },
-          { from: 4 * BEAT, text: '말과 사진을 함께 이해하는 큰 모델이 있습니다. 이 모델에게 동작도 맡길 수 있을까요?' },
+          { from: 4 * BEAT, text: '말과 사진을 함께 이해하는 큰 모델이 있습니다' },
+          { from: 5 * BEAT, text: '이 모델에 동작도 맡길 수 있을까요?' },
         ]}
       />
     </>
@@ -174,10 +175,10 @@ function SayWords({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '예전에는 큰 모델이 동작을 단어처럼 하나씩 말하게 했습니다' },
-          { from: 1 * BEAT, text: '다음 동작은 앞의 동작을 듣고 골라야 해서 차례로 기다려야 합니다' },
+          { from: 1 * BEAT, text: '다음 동작은 앞의 동작을 입력으로 받아 골라야 해서 차례로 기다려야 합니다' },
           { from: 2 * BEAT, text: '동작 하나를 낼 때마다 큰 모델 전체를 계산하니 느립니다' },
           { from: 3 * BEAT, text: '팔은 필요한 만큼 새 동작을 받지 못하고 기다립니다' },
-          { from: 4 * BEAT, text: '게다가 동작을 거친 칸 하나로 반올림해 말하니, 섬세한 움직임이 거칠어집니다' },
+          { from: 4 * BEAT, text: '게다가 동작을 거친 구간으로 반올림하니 섬세한 움직임이 거칠어집니다' },
         ]}
       />
     </>
@@ -252,9 +253,10 @@ function SideModel({ f }: { f: number }) {
           { from: 0 * BEAT, text: 'π0 는 큰 모델 옆에 동작만 만드는 작은 모델을 붙입니다' },
           { from: 1 * BEAT, text: '말과 사진은 큰 모델이 읽습니다' },
           { from: 2 * BEAT, text: '읽은 내용은 저장해 둡니다' },
-          { from: 3 * BEAT, text: '작은 모델은 저장된 내용에서 필요한 것만 꺼내 봅니다. 이 계산이 attention 입니다' },
+          { from: 3 * BEAT, text: '작은 모델은 저장된 내용에서 필요한 것만 꺼내 봅니다' },
+          { from: 3 * BEAT + 60, text: '이 계산이 attention 입니다' },
           { from: 4 * BEAT, text: '로봇 몸의 상태인 관절 각도는 작은 모델이 직접 봅니다' },
-          { from: 5 * BEAT, text: '큰 모델은 미리 배운 것을 가져오고, 작은 모델은 로봇 시연으로 새로 배웁니다' },
+          { from: 5 * BEAT, text: '큰 모델은 미리 배운 것을 쓰고, 작은 모델은 로봇 시연으로 새로 배웁니다' },
         ]}
       />
     </>
@@ -270,7 +272,7 @@ const target = (i: number) => POLISH.y + 100 + 44 * Math.sin(i * 0.46) - 10 * Ma
 const px = (i: number) => POLISH.x + 20 + (i * (POLISH.w - 40)) / (POINTS - 1)
 const SMALL4 = { x: 560, y: 120, w: 180, h: 90 }
 
-const POLISH_BEATS = 7
+const POLISH_BEATS = 8
 
 function Polish({ f }: { f: number }) {
   const p = fade(f, 2 * BEAT + 20, 2 * BEAT + 80) * 0.2 + fade(f, 3 * BEAT, 3 * BEAT + 100) * 0.8
@@ -328,9 +330,11 @@ function Polish({ f }: { f: number }) {
           { from: 1 * BEAT, text: '작은 모델은 읽은 내용을 보고 어느 쪽으로 고칠지 정합니다' },
           { from: 2 * BEAT, text: '한 번에는 조금만 고칩니다' },
           { from: 3 * BEAT, text: '이 과정을 여러 번 되풀이하면 흐릿함이 걷힙니다' },
-          { from: 4 * BEAT, text: '남는 것은 앞으로 이어질 동작 한 묶음입니다. 낱개가 아니라 한꺼번에 나옵니다' },
-          { from: 5 * BEAT, text: '읽은 내용은 저장해 둔 것을 꺼내 쓰니, 다듬을 때마다 큰 모델을 다시 돌리지 않습니다' },
-          { from: 6 * BEAT, text: '흐릿한 값을 여러 번 다듬어 동작을 만드는 이 방법을 flow matching 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '남는 것은 앞으로 이어질 동작 한 묶음입니다' },
+          { from: 4 * BEAT + 60, text: '낱개가 아니라 한꺼번에 나옵니다' },
+          { from: 5 * BEAT, text: '읽은 내용은 저장해 둔 것을 꺼내 쓰니 큰 모델을 다시 계산하지 않습니다' },
+          { from: 6 * BEAT, text: '흐릿한 값을 여러 번 다듬어 동작을 만듭니다' },
+          { from: 7 * BEAT, text: '이 방법을 flow matching 이라고 부릅니다' },
         ]}
       />
     </>
@@ -469,7 +473,7 @@ const CHAPTERS = [
   { title: '입력과 목표', beats: INPUT_BEATS, Scene: Input },
   { title: '단어로 말하는 방식', beats: WORDS_BEATS, Scene: SayWords },
   { title: '큰 모델 옆의 작은 모델', beats: SIDE_BEATS, Scene: SideModel },
-  { title: '흐릿한 동작 다듬기', beats: POLISH_BEATS, Scene: Polish },
+  { title: '흐릿한 동작의 정제', beats: POLISH_BEATS, Scene: Polish },
   { title: '로봇에서의 실행', beats: RUN_BEATS, Scene: Run },
   { title: '학습과 이름', beats: LEARN_BEATS, Scene: Learn },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

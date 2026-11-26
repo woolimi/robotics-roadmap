@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>1 초 분량 action chunk 의 평균 token 수. 값마다 bin 하나를 쓰는 방식은 차원 수 × 주기라서 BridgeV2 35, DROID 105, Bussing 140, Shirt Fold 700 개이고, FAST 는 20, 29, 28, 53 개다. 숫자는 FAST 논문의 Table I</title>
+  <title>1 초 분량 action chunk 의 평균 token 수. 값마다 bin 하나를 쓰는 방식은 차원 수 × 주파수라서 BridgeV2 35, DROID 105, Bussing 140, Shirt Fold 700 개이고, FAST 는 20, 29, 28, 53 개다. 숫자는 FAST 논문의 Table I</title>
   <defs><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d6aa62"/></marker><marker id="arrow-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cb4d8"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7fc4a2"/></marker></defs>
   <rect x="1" y="1" width="598" height="298" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="24.0" y="34.0" fill="#94a3b8" font-size="13" text-anchor="start">1 초 분량 action chunk 의 token 수 (FAST 논문 Table I)</text>
   <rect x="330.0" y="22.0" width="14.0" height="12.0" rx="4" fill="#2a1f0b" stroke="#d6aa62" stroke-width="1.5"/>
-  <text x="350.0" y="33.0" fill="#94a3b8" font-size="12" text-anchor="start">값마다 bin 하나 (차원 × 주기)</text>
+  <text x="350.0" y="33.0" fill="#94a3b8" font-size="12" text-anchor="start">값마다 bin 하나 (차원 × 주파수)</text>
   <rect x="330.0" y="42.0" width="14.0" height="12.0" rx="4" fill="#0f2a22" stroke="#7fc4a2" stroke-width="1.5"/>
   <text x="350.0" y="53.0" fill="#94a3b8" font-size="12" text-anchor="start">FAST</text>
   <text x="24.0" y="90.0" fill="#e2e8f0" font-size="13" text-anchor="start">BridgeV2</text>

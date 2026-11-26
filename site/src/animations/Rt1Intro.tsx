@@ -90,7 +90,7 @@ function InOut({ f }: { f: number }) {
           { from: 1 * BEAT, text: '카메라는 최근 사진 여러 장을 함께 보냅니다' },
           { from: 2 * BEAT, text: '말과 사진이 함께 모델 하나로 들어갑니다' },
           { from: 3 * BEAT, text: '모델은 로봇이 이번에 할 동작을 내놓습니다' },
-          { from: 4 * BEAT, text: '동작은 손끝, 집게, 바퀴 몫으로 나뉘어 있습니다' },
+          { from: 4 * BEAT, text: '동작은 손끝, 집게, 바퀴별 값으로 나뉘어 있습니다' },
           { from: 5 * BEAT, text: '새 사진이 올 때마다 이 계산을 되풀이하며 로봇이 움직입니다' },
         ]}
       />
@@ -100,7 +100,7 @@ function InOut({ f }: { f: number }) {
 
 // ---------- chapter 2: bins instead of one number ----------
 
-const BIN_BEATS = 8
+const BIN_BEATS = 9
 const AX = { x: 450, y: 170, cells: 7, w: 44, h: 36 }
 const cellX = (i: number) => AX.x + i * AX.w
 const AX_MID = AX.x + (AX.cells * AX.w) / 2
@@ -215,7 +215,8 @@ function Bins({ f }: { f: number }) {
           { from: 4 * BEAT, text: '그래서 각도의 범위를 칸으로 나눕니다' },
           { from: 5 * BEAT, text: '모델은 칸마다 정답일 가능성을 냅니다. 양쪽 칸에 막대가 남습니다' },
           { from: 6 * BEAT, text: '실행할 때는 높은 칸 하나를 골라 한쪽으로 돌아갑니다' },
-          { from: 7 * BEAT, text: '동작을 칸 번호로 냅니다. 이 번호를 action token 이라고 부릅니다' },
+          { from: 7 * BEAT, text: '동작을 칸 번호로 냅니다' },
+          { from: 8 * BEAT, text: '이 번호를 action token 이라고 부릅니다' },
         ]}
       />
     </>
@@ -224,7 +225,7 @@ function Bins({ f }: { f: number }) {
 
 // ---------- chapter 3: mixing the instruction into the photo summary ----------
 
-const MIX_BEATS = 6
+const MIX_BEATS = 7
 const STAGE_X = [270, 400, 530]
 
 function Mix({ f }: { f: number }) {
@@ -286,7 +287,8 @@ function Mix({ f }: { f: number }) {
           { from: 2 * BEAT, text: '말은 따로 있어서, 어떤 말이 와도 사진 요약은 같습니다' },
           { from: 3 * BEAT, text: '그래서 사진을 요약하는 도중에 말을 섞어 넣습니다' },
           { from: 4 * BEAT, text: '"빨간 캔 집어" 면 캔 쪽은 키우고 봉지 쪽은 줄입니다' },
-          { from: 5 * BEAT, text: '"초록 봉지 집어" 면 반대로 바뀝니다. 이 섞기를 FiLM 이라고 부릅니다' },
+          { from: 5 * BEAT, text: '"초록 봉지 집어" 면 반대로 바뀝니다' },
+          { from: 6 * BEAT, text: '이 섞기를 FiLM 이라고 부릅니다' },
         ]}
       />
     </>
@@ -295,7 +297,7 @@ function Mix({ f }: { f: number }) {
 
 // ---------- chapter 4: fewer pieces ----------
 
-const SHRINK_BEATS = 6
+const SHRINK_BEATS = 7
 const GRIDS = [40, 190, 340]
 const PG = { y: 80, cols: 6, rows: 3, cell: 20 }
 const SQ = { cx: 650, cy: 150, size: 160, cells: 8 }
@@ -351,7 +353,7 @@ function Shrink({ f }: { f: number }) {
             ))
           )}
           <text x={SQ.cx} y={252} textAnchor="middle" fill={ANIM.muted} fontSize={14}>
-            조각끼리 서로 볼 짝
+            조각끼리 계산할 쌍
           </text>
         </g>
         <text x={SQ.cx} y={278} textAnchor="middle" fill={ANIM.object} fontSize={14} opacity={slow * (1 - all)}>
@@ -376,11 +378,13 @@ function Shrink({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '사진 한 장은 작은 조각 여러 개가 되고, 사진도 여러 장입니다' },
-          { from: 1 * BEAT, text: '모델은 조각끼리 모두 서로를 봅니다. 조각이 늘면 볼 짝은 훨씬 더 늘어납니다' },
+          { from: 1 * BEAT, text: '조각마다 다른 모든 조각과의 관련도를 계산합니다' },
+          { from: 1 * BEAT + 60, text: '조각이 늘면 계산할 쌍이 훨씬 더 늘어납니다' },
           { from: 2 * BEAT, text: '계산이 오래 걸리면 로봇의 동작이 끊깁니다' },
           { from: 3 * BEAT, text: '그래서 조각을 몇 개로 줄입니다. 버리면 정보가 사라지니 섞어서 줄입니다' },
           { from: 4 * BEAT, text: '얼마나 섞을지는 학습으로 정합니다. 캔이 있는 구역은 크게 담깁니다' },
-          { from: 5 * BEAT, text: '이 줄이기를 TokenLearner 라고 부릅니다. 볼 짝이 크게 줄어 계산이 짧아집니다' },
+          { from: 5 * BEAT, text: '이 방법을 TokenLearner 라고 부릅니다' },
+          { from: 6 * BEAT, text: '계산할 쌍이 크게 줄어 계산 시간이 짧아집니다' },
         ]}
       />
     </>
@@ -460,7 +464,7 @@ function Limits({ f }: { f: number }) {
           { from: 1 * BEAT, text: '시연에 있는 동작과 물체의 짝이 파랗게 채워집니다' },
           { from: 2 * BEAT, text: '시연에 없던 짝도, 동작과 물체를 각각 본 적이 있으면 해냅니다' },
           { from: 3 * BEAT, text: '한 번도 시연에 없던 동작은 어떤 물체로도 하지 못합니다' },
-          { from: 4 * BEAT, text: '다음 강의에서는 인터넷의 사진과 글로 배운 모델에 이 칸 번호를 이어 붙입니다' },
+          { from: 4 * BEAT, text: '인터넷의 사진과 글로 배운 모델에 이 칸 번호를 이어 붙이는 방법도 있습니다' },
         ]}
       />
     </>
@@ -470,8 +474,8 @@ function Limits({ f }: { f: number }) {
 const CHAPTERS = [
   { title: '입력과 출력', beats: IO_BEATS, Scene: InOut },
   { title: '칸으로 내는 동작', beats: BIN_BEATS, Scene: Bins },
-  { title: '지시를 사진에 섞기', beats: MIX_BEATS, Scene: Mix },
-  { title: '조각 줄이기', beats: SHRINK_BEATS, Scene: Shrink },
+  { title: '지시와 사진의 결합', beats: MIX_BEATS, Scene: Mix },
+  { title: '조각 수 축소', beats: SHRINK_BEATS, Scene: Shrink },
   { title: '시연과 한계', beats: LIMIT_BEATS, Scene: Limits },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

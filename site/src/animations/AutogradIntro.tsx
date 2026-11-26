@@ -374,7 +374,7 @@ function Machine({ f }: { f: number }) {
           { from: 2 * BEAT, text: "그렇게 해서 맨 오른쪽에 결과가 나옵니다" },
           {
             from: 3 * BEAT,
-            text: "상자 하나는 입력이 조금 바뀌면 자기 출력이 얼마나 변하는지 압니다",
+            text: "상자 하나만 보면 입력이 바뀔 때 출력이 얼마나 변하는지 구할 수 있습니다",
           },
           {
             from: 4 * BEAT,
@@ -467,11 +467,11 @@ function Back({ f }: { f: number }) {
           },
           {
             from: 2 * BEAT,
-            text: "다음 상자도 같습니다. 앞에서 넘어온 몫에 이 상자의 비율만 곱합니다",
+            text: "다음 상자도 같습니다. 앞에서 넘어온 값에 이 상자의 비율만 곱합니다",
           },
           {
             from: 3 * BEAT,
-            text: "입력 쪽 끝까지 가면 끝납니다. 화살표가 굵을수록 결과가 그 손잡이에 민감합니다",
+            text: "입력 쪽 끝까지 가면 끝납니다" }, { from: 3 * BEAT + 60, text: "화살표가 굵을수록 결과가 그 손잡이에 민감합니다",
           },
           {
             from: 4 * BEAT,
@@ -705,7 +705,7 @@ function Wider({ f }: { f: number }) {
         items={[
           {
             from: 0 * BEAT,
-            text: "한 손잡이가 두 곳에 쓰이면 거꾸로 올 때 길이 둘입니다",
+            text: "한 손잡이가 두 곳에 쓰이면 거꾸로 올 때 두 갈래 길이 생깁니다",
           },
           { from: 1 * BEAT, text: "두 길로 온 몫은 덮어쓰지 않고 더합니다" },
           {
@@ -714,11 +714,11 @@ function Wider({ f }: { f: number }) {
           },
           {
             from: 3 * BEAT,
-            text: "그래도 출력의 어긋남이 거꾸로 넘어와 안쪽 상자도 몫을 받습니다",
+            text: "그래도 출력의 어긋남이 거꾸로 넘어와 안쪽 상자의 몫도 구할 수 있습니다",
           },
           {
             from: 4 * BEAT,
-            text: "다만 상자를 많이 거칠수록 비율이 계속 곱해져 몫이 점점 작아집니다",
+            text: "다만 상자를 많이 거칠수록 비율을 계속 곱하므로 몫이 점점 작아집니다",
           },
         ]}
       />
@@ -728,7 +728,7 @@ function Wider({ f }: { f: number }) {
 
 // ---------- chapter 5: one learning step, then the names ----------
 
-const STEP_BEATS = 7;
+const STEP_BEATS = 8;
 const STEP_CHIPS = [
   "팔 각도 계산",
   "정답과 비교",
@@ -866,11 +866,11 @@ function Step({ f }: { f: number }) {
           },
           {
             from: 5 * BEAT,
-            text: "계산 기록은 computational graph, 거꾸로 훑기는 backpropagation 이라고 부릅니다",
+            text: "계산 기록을 computational graph 라고 부릅니다" }, { from: 5 * BEAT + 60, text: "거꾸로 훑는 계산은 backpropagation 입니다",
           },
           {
             from: 6 * BEAT,
-            text: "PyTorch 에서는 loss.backward() 한 줄이 맡고, 팔이 움직일 때는 쓰지 않습니다",
+            text: "PyTorch 에서는 loss.backward() 한 줄로 이 계산을 합니다" }, { from: 7 * BEAT, text: "이 계산은 학습할 때만 쓰고, 팔이 움직일 때는 쓰지 않습니다",
           },
         ]}
       />
@@ -879,10 +879,10 @@ function Step({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: "손잡이가 너무 많다", beats: PROBLEM_BEATS, Scene: Problem },
+  { title: "손잡이 수의 문제", beats: PROBLEM_BEATS, Scene: Problem },
   { title: "작은 기계", beats: MACHINE_BEATS, Scene: Machine },
   { title: "거꾸로 훑기", beats: BACK_BEATS, Scene: Back },
-  { title: "길이 둘일 때, 안쪽 상자", beats: WIDER_BEATS, Scene: Wider },
+  { title: "갈림길과 안쪽 상자", beats: WIDER_BEATS, Scene: Wider },
   { title: "학습 한 걸음", beats: STEP_BEATS, Scene: Step },
 ].reduce<
   {

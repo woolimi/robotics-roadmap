@@ -11,8 +11,8 @@
   <path d="M129,92 L131,76 L139,86 M157,92 L155,76 L147,86" fill="none" stroke="#7cb4d8" stroke-width="1.6"/>
   <text x="115" y="164" fill="#e2e8f0" font-size="12" text-anchor="middle">"고양이 두 마리" 0.30</text>
   <text x="115" y="188" fill="#e2e8f0" font-size="12" text-anchor="middle">"고양이 세 마리" 0.29</text>
-  <text x="115" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">설명 글에 개수가</text>
-  <text x="115" y="256" fill="#94a3b8" font-size="12" text-anchor="middle">정확히 적힌 일이 드물다</text>
+  <text x="115" y="236" fill="#94a3b8" font-size="12" text-anchor="middle">개수 세기에 약함</text>
+  <text x="115" y="256" fill="#94a3b8" font-size="12" text-anchor="middle">(원인은 미확인)</text>
   <rect x="225" y="16" width="190" height="262" rx="10" fill="#0e1628" stroke="#1e293b"/>
   <text x="320" y="44" fill="#e2e8f0" font-size="15" text-anchor="middle">위치 관계 · 단어 순서</text>
   <rect x="255" y="62" width="130" height="68" rx="8" fill="#111a2e" stroke="#7cb4d8" stroke-width="1.5"/>

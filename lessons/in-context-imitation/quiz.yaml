@@ -15,7 +15,7 @@
       answer: 1
       explanation: |
         post-training 은 새 과제의 (관측, action) 쌍을 정답으로 삼아 weight 를 고치므로 과제마다 시연 수집과 학습이 필요하다. in-context
-        imitation learning 은 한 번 학습한 weight 를 고정해 두고, 새 과제의 시연을 현재 관측과 함께 입력으로 넣어 바로 action 을 낸다. 첫 보기는
+        imitation learning 은 한 번 학습한 weight 를 고정해 두고, 새 과제의 시연을 현재 관측과 함께 입력으로 넣어 바로 action 을 만든다. 첫 보기는
         두 방식을 거꾸로 적었다. in-context imitation learning 은 실행할 때 학습 단계가 전혀 없으므로 "학습이 몇 분 만에 끝난다" 도 틀렸다.
         post-training 은 시연으로 weight 를 고치는 방식이고, 지시문을 넣는 방식이 아니다.
     - question: |
@@ -28,7 +28,7 @@
       answer: 3
       explanation: |
         in-context imitation learning 은 실행할 때 weight 를 고치지 않는다. 시연은 network 의 입력(context)으로 들어가고, network 는 시연과
-        현재 관측을 함께 읽어 action 을 낸다. gradient 로 weight 를 옮기는 것은 fine-tuning 이고, weight 를 덮어쓰거나 되돌려 다시 학습하는 과정도
+        현재 관측을 함께 읽어 action 을 만든다. gradient 로 weight 를 옮기는 것은 fine-tuning 이고, weight 를 덮어쓰거나 되돌려 다시 학습하는 과정도
         없다. 과제 정보는 weight 가 아니라 입력에만 있다.
     - question: |
         과제 10 개를 로봇에 가르쳐야 한다. 과제마다 post-training 하는 방식과 비교해 in-context imitation learning 이 줄이는 것은 무엇인가?
@@ -62,7 +62,7 @@
         in-context imitation learning 의 학습을 meta-learning 이라고 부르는 이유는 무엇인가?
       choices:
         - '여러 로봇의 데이터를 섞어 학습해서, 로봇 한 대가 아니라 여러 로봇의 동작을 함께 배우기 때문이다'
-        - 'weight 를 고치는 network 와 action 을 내는 network 를 따로 두고 번갈아 가며 학습하기 때문이다'
+        - 'weight 를 고치는 network 와 action 을 출력하는 network 를 따로 두고 번갈아 가며 학습하기 때문이다'
         - '학습이 끝난 뒤에도 실행하면서 얻은 데이터로 weight 를 계속 고쳐 성능을 올려 가기 때문이다'
         - '과제를 푸는 법 대신 시연을 보고 새 과제를 배우는 법을 익히도록 weight 를 고치기 때문이다'
       answer: 3
@@ -93,7 +93,7 @@
         - 'action 의 숫자 여러 개를 feature 로 가진 node 하나를 새로 만들어서, graph 의 맨 끝에 따로 붙여 둔다'
         - '물체 node 를 action 만큼 옮겨 놓아서, 물체가 움직인 결과로 action 을 나타낸다'
         - 'action 을 실행했을 때 gripper 가 놓일 자리로 gripper node 를 옮긴 local graph 로 나타낸다'
-        - 'action 은 graph 에 넣지 않고, graph 를 다 읽은 뒤 별도의 network 가 숫자로 낸다'
+        - 'action 은 graph 에 넣지 않고, graph 를 다 읽은 뒤 별도의 network 가 숫자로 출력한다'
       answer: 2
       explanation: |
         Instant Policy 는 action 을 실행했을 때 gripper 가 놓일 자리에 gripper node 를 옮겨 놓은 local graph 로 action 을 나타낸다. 그래서
@@ -178,7 +178,7 @@
         - 'diffusion 을 쓰면 시연 없이도 action 을 만들 수 있어서, 실행할 때 context 가 필요 없기 때문이다'
       answer: 2
       explanation: |
-        정답이 여럿인 장면에서 차이의 제곱을 줄이는 regression 은 정답들의 평균을 낸다. diffusion 은 noise 에서 출발해 정답 하나 쪽으로
+        정답이 여럿인 장면에서 차이의 제곱을 줄이는 regression 은 정답들의 평균을 출력한다. diffusion 은 noise 에서 출발해 정답 하나 쪽으로
         걷어 내므로 이 평균을 피한다. 논문에서 diffusion 을 빼고 바로 맞히게 한 모델은 평균 성공률이 크게 떨어졌다. diffusion 은 network 를
         여러 번 쓰므로 더 느리고, regression 도 graph 를 입력으로 받을 수 있으며, diffusion 을 써도 시연은 필요하다.
     - question: |

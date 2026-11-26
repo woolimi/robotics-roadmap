@@ -233,7 +233,7 @@ function Drift({ f }: { f: number }) {
           },
           {
             from: 1 * BEAT,
-            text: '아주 조금씩 틀리는데, 달릴수록 틀림이 쌓입니다',
+            text: '아주 조금씩 틀리는데, 달릴수록 틀린 만큼 쌓입니다',
           },
           {
             from: 2 * BEAT,
@@ -357,7 +357,7 @@ function Squares({ f }: { f: number }) {
           },
           {
             from: 2 * BEAT,
-            text: 'LiDAR 는 빛을 쏘아 거리를 재는데, 빛이 지나간 칸은 비어 있다고 적습니다',
+            text: 'LiDAR 는 빛을 쏘아 거리를 잽니다' }, { from: 2 * BEAT + 60, text: '빛이 지나간 칸은 비어 있다고 적습니다',
           },
           {
             from: 3 * BEAT,
@@ -474,7 +474,7 @@ function Overlap({ f }: { f: number }) {
           },
           {
             from: 2 * BEAT,
-            text: '포개지는 만큼이 실제로 움직인 양이라, 바퀴로 센 위치를 고칠 수 있습니다',
+            text: '포개지는 만큼이 실제로 움직인 양이라 바퀴로 센 위치를 고칠 수 있습니다',
           },
           {
             from: 3 * BEAT,
@@ -482,7 +482,7 @@ function Overlap({ f }: { f: number }) {
           },
           {
             from: 4 * BEAT,
-            text: '곧고 긴 복도에서는 어디로 밀어도 똑같이 겹쳐서 앞뒤 움직임은 알 수 없습니다',
+            text: '곧고 긴 복도에서는 어디로 밀어도 똑같이 겹쳐 앞뒤 움직임을 알 수 없습니다',
           },
         ]}
       />
@@ -588,7 +588,7 @@ function Closing({ f }: { f: number }) {
           },
           {
             from: 2 * BEAT,
-            text: '한 바퀴 돌아 출발점 가까이 오면, 예전에 본 곳과 같다는 것을 알아봅니다',
+            text: '한 바퀴 돌아 출발점 가까이 오면 예전에 본 곳임을 알아봅니다',
           },
           {
             from: 3 * BEAT,
@@ -604,7 +604,7 @@ function Closing({ f }: { f: number }) {
           },
           {
             from: 6 * BEAT,
-            text: '다만 비슷하게 생긴 다른 곳을 같은 곳으로 잘못 이으면 지도가 휘어 버립니다',
+            text: '다만 비슷한 다른 곳을 같은 곳으로 잘못 이으면 지도가 휘어 버립니다',
           },
         ]}
       />
@@ -614,7 +614,7 @@ function Closing({ f }: { f: number }) {
 
 // ---------- chapter 6: the names, and ROS 2 ----------
 
-const NAMES_BEATS = 6
+const NAMES_BEATS = 7
 const THUMB = { x: 560, y: 96, scale: 0.36 }
 const onThumb = (x: number, y: number): [number, number] => [THUMB.x + (x - OUT.x) * THUMB.scale, THUMB.y + (y - OUT.y) * THUMB.scale]
 
@@ -676,11 +676,11 @@ function Names({ f }: { f: number }) {
           },
           {
             from: 1 * BEAT,
-            text: '칸으로 그린 지도는 occupancy grid, 모양 겹치기는 scan matching 입니다',
+            text: '칸으로 그린 지도는 occupancy grid 입니다' }, { from: 1 * BEAT + 60, text: '모양 겹치기는 scan matching 입니다',
           },
           {
             from: 2 * BEAT,
-            text: '점과 선의 그물은 pose graph, 고리를 닫는 일은 loop closure 입니다',
+            text: '점과 선의 그물은 pose graph 입니다' }, { from: 2 * BEAT + 60, text: '고리를 닫는 일은 loop closure 입니다',
           },
           {
             from: 3 * BEAT,
@@ -689,7 +689,7 @@ function Names({ f }: { f: number }) {
           { from: 4 * BEAT, text: '다 그린 지도는 파일로 저장해 둡니다' },
           {
             from: 5 * BEAT,
-            text: '저장한 지도 위에서 AMCL 이 로봇의 위치를 찾고, 그 지도로 길도 계획합니다',
+            text: '저장한 지도 위에서 AMCL 이 로봇의 위치를 찾습니다' }, { from: 6 * BEAT, text: '그 지도로 길도 계획합니다',
           },
         ]}
       />
@@ -701,9 +701,9 @@ const CHAPTERS = [
   { title: '처음 가는 건물', beats: START_BEATS, Scene: Start },
   { title: '바퀴로 센 위치', beats: DRIFT_BEATS, Scene: Drift },
   { title: '칸으로 그리는 지도', beats: GRID_BEATS, Scene: Squares },
-  { title: '모양 겹치기', beats: MATCH_BEATS, Scene: Overlap },
-  { title: '고리 닫기', beats: LOOP_BEATS, Scene: Closing },
-  { title: '이름과 ROS 2', beats: NAMES_BEATS, Scene: Names },
+  { title: '벽 모양의 정합', beats: MATCH_BEATS, Scene: Overlap },
+  { title: '출발점 복귀와 보정', beats: LOOP_BEATS, Scene: Closing },
+  { title: '용어와 ROS 2 도구', beats: NAMES_BEATS, Scene: Names },
 ].reduce<
   {
     title: string

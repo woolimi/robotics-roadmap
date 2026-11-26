@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif">
-  <title>5×5 칸 사진 조각과 두 규칙의 mask. 가운데 3×3 칸이 cube 이고 오른쪽 아래 한 칸은 그늘져 (100, 20, 15) 다. R ≥ 150 규칙은 그 칸을 놓쳐 8 칸을 고르고 중심이 (219.875, 239.875) 로 밀린다. 빨강의 몫 ≥ 0.6 규칙은 9 칸을 모두 골라 중심이 (220, 240) 이다</title>
+  <title>5×5 칸 사진 조각과 두 규칙의 mask. 가운데 3×3 칸이 cube 이고 오른쪽 아래 한 칸은 그늘져 (100, 20, 15) 다. R ≥ 150 규칙은 그 칸을 놓쳐 8 칸을 고르고 중심이 (219.875, 239.875) 로 밀린다. 빨강의 비율 ≥ 0.6 규칙은 9 칸을 모두 골라 중심이 (220, 240) 이다</title>
   <rect x="1" y="1" width="718" height="358" rx="12" fill="#0b1220" stroke="#1e293b"/>
   <text x="130" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle">사진 조각</text>
   <text x="66" y="72" fill="#64748b" font-size="10" text-anchor="middle">218</text>
@@ -99,7 +99,7 @@
   <text x="402" y="229" fill="#475569" font-size="13" text-anchor="middle">0</text>
   <rect x="418" y="208" width="32" height="32" fill="#111a2e" stroke="#1e293b" stroke-width="1.5"/>
   <text x="434" y="229" fill="#475569" font-size="13" text-anchor="middle">0</text>
-  <text x="610" y="45" fill="#7fc4a2" font-size="14" text-anchor="middle">빨강의 몫 ≥ 0.6 규칙</text>
+  <text x="610" y="45" fill="#7fc4a2" font-size="14" text-anchor="middle">빨강의 비율 ≥ 0.6 규칙</text>
   <text x="546" y="72" fill="#64748b" font-size="10" text-anchor="middle">218</text>
   <text x="578" y="72" fill="#64748b" font-size="10" text-anchor="middle">219</text>
   <text x="610" y="72" fill="#64748b" font-size="10" text-anchor="middle">220</text>

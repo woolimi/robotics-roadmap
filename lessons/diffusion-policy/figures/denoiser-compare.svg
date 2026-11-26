@@ -42,7 +42,7 @@
   <text x="164" y="284" fill="#7fc4a2" font-size="13" text-anchor="middle">→ 부드럽게 변하는 action 에 유리</text>
   <text x="164" y="306" fill="#d88b8b" font-size="13" text-anchor="middle">급하게 바뀌는 속도 명령에는 약하다</text>
   <text x="164" y="338" fill="#e2e8f0" font-size="13" text-anchor="middle">조건: FiLM 으로 모든 block 에</text>
-  <text x="164" y="360" fill="#94a3b8" font-size="12" text-anchor="middle">channel 마다 γ 를 곱하고 β 를 더한다</text>
+  <text x="164" y="360" fill="#94a3b8" font-size="12" text-anchor="middle">channel 마다 γ 를 곱하고 δ 를 더한다</text>
   <rect x="328" y="16" width="296" height="368" rx="10" fill="#111a2e" stroke="#1e293b"/>
   <text x="476" y="44" fill="#e2e8f0" font-size="15" text-anchor="middle" font-weight="600">transformer denoiser</text>
   <text x="476" y="64" fill="#94a3b8" font-size="12" text-anchor="middle">time-series diffusion transformer</text>

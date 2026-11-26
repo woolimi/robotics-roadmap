@@ -236,7 +236,7 @@ function Wrong({ f }: { f: number }) {
           </text>
           <ShareBar x={BX} y={80} w={BW} h={26} grow={share} hot={small} />
           <text x={sevenX + (shareA * BW) / 2} y={132} textAnchor="middle" fill={ANIM.accent} fontSize={14} opacity={small}>
-            7 의 몫
+            7 의 비율
           </text>
           <g opacity={meterA}>
             <text x={40} y={168} fill={ANIM.muted} fontSize={14}>
@@ -274,10 +274,10 @@ function Wrong({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '점수를 숫자들이 나눠 가진 몫으로 바꿉니다' },
-          { from: 1 * BEAT, text: '정답 7 이 가진 몫은 아주 작습니다' },
-          { from: 2 * BEAT, text: '정답의 몫이 작을수록 크게 틀렸다고 칩니다' },
-          { from: 3 * BEAT, text: '정답에 몫이 몰리면 틀린 정도는 작아집니다' },
+          { from: 0 * BEAT, text: '점수를 합이 1 인 비율로 바꿉니다' },
+          { from: 1 * BEAT, text: '정답 7 의 비율은 아주 작습니다' },
+          { from: 2 * BEAT, text: '정답의 비율이 작을수록 크게 틀렸다고 칩니다' },
+          { from: 3 * BEAT, text: '정답에 비율이 몰리면 틀린 정도는 작아집니다' },
           { from: 4 * BEAT, text: '사진이 여러 장이면 장마다 구한 값을 평균합니다' },
         ]}
       />
@@ -350,11 +350,11 @@ function Knobs({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '계산 장치 안에는 돌릴 수 있는 손잡이가 아주 많습니다' },
-          { from: 1 * BEAT, text: '틀린 정도에서 출발해, 손잡이마다 어느 쪽으로 돌릴지 거꾸로 알려 줍니다' },
+          { from: 1 * BEAT, text: '손잡이마다 돌릴 방향을 틀린 정도에서 거꾸로 계산합니다' },
           { from: 2 * BEAT, text: '손잡이마다 돌릴 방향이 다릅니다' },
           { from: 3 * BEAT, text: '그 방향으로 아주 조금만 돌립니다' },
           { from: 4 * BEAT, text: '돌리고 나면 7 의 점수가 조금 올라갑니다' },
-          { from: 5 * BEAT, text: '한 장만 보면 방향이 들쭉날쭉해서, 여러 장의 평균 방향으로 돌립니다' },
+          { from: 5 * BEAT, text: '한 장만 보면 방향이 제각각이어서, 여러 장의 평균 방향으로 돌립니다' },
         ]}
       />
     </>
@@ -426,10 +426,10 @@ function Laps({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '사진 한 묶음으로 네 단계를 한 바퀴 돕니다' },
-          { from: 1 * BEAT, text: '다음 묶음으로 같은 한 바퀴를 또 돕니다' },
-          { from: 2 * BEAT, text: '바퀴를 돌수록 틀린 정도가 줄어듭니다' },
-          { from: 3 * BEAT, text: '연습에 쓴 사진만 잘 맞히면 곤란하니, 처음 보는 사진으로도 따로 재 봅니다' },
+          { from: 0 * BEAT, text: '사진 한 묶음으로 네 단계를 한 바퀴 진행합니다' },
+          { from: 1 * BEAT, text: '다음 묶음으로 같은 한 바퀴를 또 진행합니다' },
+          { from: 2 * BEAT, text: '한 바퀴를 반복할수록 틀린 정도가 줄어듭니다' },
+          { from: 3 * BEAT, text: '연습에 쓴 사진만 잘 맞히면 곤란해서 처음 보는 사진으로도 재 봅니다' },
           { from: 4 * BEAT, text: '처음 보는 사진에서 다시 나빠지기 시작하면 거기서 멈춥니다' },
         ]}
       />
@@ -558,13 +558,14 @@ function Robot({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇 학습도 같은 한 바퀴입니다. 숫자 사진 자리에 로봇 카메라 장면이 들어갑니다' },
+          { from: 0 * BEAT, text: '로봇 학습도 같은 한 바퀴입니다' },
+          { from: 0 * BEAT + 60, text: '숫자 사진 자리에 로봇 카메라 장면이 들어갑니다' },
           { from: 1 * BEAT, text: '정답은 사람이 시연한 동작이고, 둘의 차이가 틀린 정도입니다' },
           { from: 2 * BEAT, text: '관절 각도처럼 작은 값과 집게 벌림처럼 큰 값은 크기를 맞춰 넣습니다' },
           { from: 3 * BEAT, text: '이 한 바퀴를 아주 많이 되풀이합니다' },
           { from: 4 * BEAT, text: '모델이 크면 기억 공간이 모자라니, 묶음을 쪼개 나눠 계산합니다' },
-          { from: 5 * BEAT, text: '이렇게 한 바퀴씩 되풀이하는 학습 과정을 training loop 라고 부릅니다' },
-          { from: 6 * BEAT, text: '마지막에는 저장해 둔 모델을 실제로 움직여 보고, 성공이 가장 많은 것을 고릅니다' },
+          { from: 5 * BEAT, text: '한 바퀴씩 되풀이하는 학습 과정을 training loop 라고 부릅니다' },
+          { from: 6 * BEAT, text: '마지막에는 저장해 둔 모델을 실제로 움직여 보고 성공이 많은 것을 고릅니다' },
         ]}
       />
     </>
@@ -572,9 +573,9 @@ function Robot({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '사진 읽기', beats: PHOTO_BEATS, Scene: Reading },
+  { title: '사진 입력', beats: PHOTO_BEATS, Scene: Reading },
   { title: '틀린 정도', beats: WRONG_BEATS, Scene: Wrong },
-  { title: '손잡이 고치기', beats: KNOB_BEATS, Scene: Knobs },
+  { title: '손잡이 조정', beats: KNOB_BEATS, Scene: Knobs },
   { title: '되풀이와 멈춤', beats: LAP_BEATS, Scene: Laps },
   { title: '로봇 학습', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {

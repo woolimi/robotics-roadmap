@@ -59,7 +59,7 @@
         - 'System 2 는 큰 VLM 이라 드물게 계산하고, System 1 은 diffusion transformer 라 자주 계산한다'
       answer: 3
       explanation: |
-        GR00T N1 의 System 2 는 Eagle-2 VLM 이고 논문에 따르면 L40 에서 10 Hz 로 계산하며, System 1 은 flow matching diffusion transformer 이고 120 Hz 로 action 을 낸다.
+        GR00T N1 의 System 2 는 Eagle-2 VLM 이고 논문에 따르면 L40 에서 10 Hz 로 계산하며, System 1 은 flow matching diffusion transformer 이고 120 Hz 로 action 을 만든다.
         첫 보기는 큰 VLM 과 작은 network 의 역할을 거꾸로 짝지었다.
         System 1 은 VLM 이 아니라 diffusion transformer 다.
         System 2 는 글을 쓰지 않고 숫자 묶음 φ 를 넘기며, System 1 도 학습한 network 다.
@@ -97,13 +97,13 @@
     - question: |
         GR00T N1 의 diffusion transformer 는 VLM 출력을 어떻게 읽는가?
       choices:
-        - 'VLM 이 지시문을 글로 다시 써 주면, 그 글을 tokenizer 로 잘라 token 으로 읽는다'
+        - 'VLM 이 지시문을 글로 다시 써 주면, 그 글을 tokenizer 로 잘라 token 으로 입력한다'
         - 'VLM 출력과 action token 을 한 줄로 이어 붙여서, 층마다 같은 self-attention 계산에 함께 넣는다'
-        - 'cross-attention 으로 읽는다. action 쪽 token 이 query 이고 VLM 출력이 key·value 다'
+        - 'cross-attention 으로 참조한다. action 쪽 token 이 query 이고 VLM 출력이 key·value 다'
         - 'VLM 출력은 쓰지 않고, 로봇의 지금 관절 상태만 보고 다음 action 덩어리를 만든다'
       answer: 2
       explanation: |
-        GR00T N1 의 diffusion transformer 는 cross-attention block 과 self-attention block 을 번갈아 쌓고, cross-attention 에서 VLM 출력 φ 를 key·value 로 읽는다.
+        GR00T N1 의 diffusion transformer 는 cross-attention block 과 self-attention block 을 번갈아 쌓고, cross-attention 에서 VLM 출력 φ 를 key·value 로 참조한다.
         VLM 은 글을 다시 쓰지 않고 숫자 묶음을 넘긴다.
         token 을 한 줄로 이어 층마다 같은 self-attention 에 넣는 것은 π0 의 방식이다.
         VLM 출력을 쓰지 않으면 사진과 지시문을 action 에 반영할 수 없다.
@@ -116,7 +116,7 @@
         - 'VLM 이 action token 을 볼 수 있게 되어, 지시문을 이해하는 성능이 좋아진다'
       answer: 1
       explanation: |
-        π0 는 두 부분이 층마다 같은 attention 계산 안에서 만나므로 층 수가 같아야 한다. GR00T N1 은 VLM 출력 하나를 cross-attention 으로 읽어 두 구조를 맞출 필요가 없고, 실제로 N1.6·N1.7 은 VLM 을 바꿨다.
+        π0 는 두 부분이 층마다 같은 attention 계산 안에서 만나므로 층 수가 같아야 한다. GR00T N1 은 VLM 출력 하나를 cross-attention 으로 참조해 두 구조를 맞출 필요가 없고, 실제로 N1.6·N1.7 은 VLM 을 바꿨다.
         cross-attention 도 VLM 출력을 읽는 계산이라 계산이 사라지지 않는다.
         cross-attention 도 attention 계산이라 MLP 만으로 읽는 것이 아니다.
         GR00T N1 의 VLM 쪽은 action token 을 볼 연결이 없다.
@@ -157,7 +157,7 @@
         - 'GR00T N1 은 0 대신 무작위 숫자로 채워서, 채운 칸이 실제 값처럼 보이지 않게 한다'
         - '차이가 없다. 두 모델 모두 0 을 채운 뒤 모든 로봇에 같은 weight 를 곱한다'
         - 'GR00T N1 은 0 을 채운 칸을 encoder 없이 diffusion transformer 가 직접 읽게 한다'
-        - 'embodiment id 로 고른 로봇별 weight 를 곱해서, 같은 칸이라도 로봇마다 다르게 읽는다'
+        - 'embodiment id 로 고른 로봇별 weight 를 곱해서, 같은 칸이라도 로봇마다 다르게 해석한다'
       answer: 3
       explanation: |
         GR00T N1 공개 구현은 상태를 64 칸까지 0 으로 채우고 action 을 32 칸까지 0 으로 채운 뒤 embodiment id 로 고른 weight 묶음을 곱한다. π0 는 18 칸으로 채운 숫자에 모든 로봇이 같은 weight 를 쓴다.
@@ -211,7 +211,7 @@
     - question: |
         GR00T N1 과 π0 의 action 생성 방식을 비교하면 어떤 점이 같고 어떤 점이 다른가?
       choices:
-        - '둘 다 action 을 token 으로 바꿔 언어 모델처럼 하나씩 낸다'
+        - '둘 다 action 을 token 으로 바꿔 언어 모델처럼 하나씩 출력한다'
         - 'π0 는 flow matching 이고 GR00T N1 은 DDPM 의 noise 예측이라, 정답으로 맞히는 값이 다르다'
         - '식은 서로 다르지만, 덩어리 길이와 Euler step 수는 같다'
         - '둘 다 flow matching 으로 덩어리를 만들고, 덩어리 길이와 Euler step 수가 다르다'
@@ -288,7 +288,7 @@
       choices:
         - '둘 다 그 로봇의 관절 값 형식으로 나오고, 영상 한 편에 붙이는 데 드는 시간만 다르다'
         - 'latent action 은 로봇 데이터가 있어야 학습하고, IDM 은 영상만 있으면 학습할 수 있다'
-        - 'latent action 은 영상만으로 배우고, IDM 은 로봇 데이터로 배워 그 로봇의 action 을 낸다'
+        - 'latent action 은 영상만으로 배우고, IDM 은 로봇 데이터로 배워 그 로봇의 action 을 만든다'
         - 'latent action 은 simulation 영상에만 붙이고, IDM 은 사람 영상에만 붙여 action 을 만든다'
       answer: 2
       explanation: |
@@ -317,7 +317,7 @@
     - question: |
         GR00T N1 같은 pretrained 모델의 이점이 가장 크게 보이는 것은 post-training 데이터가 어떤 경우인가?
       choices:
-        - '작업마다 시연이 적을 때다. 처음부터 학습한 모델보다 적은 데이터로 높은 성공률을 낸다'
+        - '작업마다 시연이 적을 때다. 처음부터 학습한 모델보다 적은 데이터로 높은 성공률에 이른다'
         - '작업마다 시연이 아주 많을 때다. 데이터가 많을수록 pretraining 의 효과가 계속 커진다'
         - '시연이 없을 때만 효과가 있고, 시연이 조금이라도 있으면 효과가 없다'
         - '데이터 양과 관계없이 효과가 같다'

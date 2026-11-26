@@ -170,7 +170,7 @@ const POSES: Angles[] = [
   { s: -0.9, p: 0.6 },
   { s: -0.6, p: 1.2 },
 ]
-const FRAME_BEATS = 6
+const FRAME_BEATS = 7
 
 function Moments({ f }: { f: number }) {
   const stagger = (i: number, b: number) => fade(f, b * BEAT + i * 14, b * BEAT + 28 + i * 14)
@@ -221,11 +221,12 @@ function Moments({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '시연하는 동안 아주 짧은 간격으로 같은 일을 되풀이합니다' },
-          { from: 1 * BEAT, text: '먼저 카메라로 사진을 한 장 찍고' },
-          { from: 2 * BEAT, text: '팔이 지금 어떤 자세인지 읽고' },
+          { from: 1 * BEAT, text: '먼저 카메라로 사진을 한 장 찍습니다' },
+          { from: 2 * BEAT, text: '팔이 지금 어떤 자세인지 읽습니다' },
           { from: 3 * BEAT, text: '사람이 팔에 보낸 명령도 함께 적습니다' },
           { from: 4 * BEAT, text: '여기에 찍은 시각까지 붙인 한 묶음이 한 장면입니다' },
-          { from: 5 * BEAT, text: '명령을 받은 팔은 조금 뒤에야 그 자세가 되므로 명령은 다음 장면의 팔 자세와 닮습니다' },
+          { from: 5 * BEAT, text: '명령을 받은 팔은 조금 뒤에야 그 자세가 됩니다' },
+          { from: 6 * BEAT, text: '그래서 명령은 다음 장면의 팔 자세와 닮습니다' },
         ]}
       />
     </>
@@ -499,7 +500,7 @@ const CHAPTERS = [
   { title: '한 순간의 기록', beats: FRAME_BEATS, Scene: Moments },
   { title: '저장', beats: STORE_BEATS, Scene: Store },
   { title: '좋은 시연', beats: GOOD_BEATS, Scene: Quality },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: Robot },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

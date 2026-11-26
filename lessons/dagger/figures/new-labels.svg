@@ -34,5 +34,5 @@
   <text x="490.0" y="236.0" fill="#94a3b8" font-size="12" text-anchor="middle">d_L = 0.75, d_R = 2.75</text>
   <text x="490.0" y="256.0" fill="#94a3b8" font-size="12" text-anchor="middle">x = d_R − d_L = 2.0</text>
   <text x="490.0" y="278.0" fill="#d6aa62" font-size="13" text-anchor="middle">정답 a = 4x = 8.0°</text>
-  <text x="300.0" y="318.0" fill="#94a3b8" font-size="12" text-anchor="middle">정답은 정확한 위치를 아는 expert 가 그 자리에서 냈을 조향이다</text>
+  <text x="300.0" y="318.0" fill="#94a3b8" font-size="12" text-anchor="middle">정답은 정확한 위치를 아는 expert 가 그 자리에서 골랐을 조향이다</text>
 </svg>

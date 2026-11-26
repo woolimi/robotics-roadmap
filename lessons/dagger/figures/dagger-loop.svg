@@ -13,7 +13,7 @@
   <rect x="320.0" y="218.0" width="250.0" height="92.0" rx="8" fill="#111a2e" stroke="#d6aa62" stroke-width="2"/>
   <text x="445.0" y="250.0" fill="#e2e8f0" font-size="14" text-anchor="middle">③ expert 에게 정답 묻기</text>
   <text x="445.0" y="271.0" fill="#94a3b8" font-size="13" text-anchor="middle">그 위치에서 expert 가</text>
-  <text x="445.0" y="290.0" fill="#94a3b8" font-size="13" text-anchor="middle">냈을 조향 a = π*(o)</text>
+  <text x="445.0" y="290.0" fill="#94a3b8" font-size="13" text-anchor="middle">골랐을 조향 a = π*(o)</text>
   <rect x="30.0" y="218.0" width="250.0" height="92.0" rx="8" fill="#111a2e" stroke="#7fc4a2" stroke-width="2"/>
   <text x="155.0" y="250.0" fill="#e2e8f0" font-size="14" text-anchor="middle">④ 합치고 다시 학습</text>
   <text x="155.0" y="271.0" fill="#94a3b8" font-size="13" text-anchor="middle">지금까지 모은 데이터</text>

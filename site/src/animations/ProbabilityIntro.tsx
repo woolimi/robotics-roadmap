@@ -114,7 +114,7 @@ function Shaky({ f }: { f: number }) {
 
 // ---------- chapter 2: the middle and the width ----------
 
-const SPREAD_BEATS = 5
+const SPREAD_BEATS = 6
 
 function MeanAndWidth({ f }: { f: number }) {
   const cx = 400
@@ -169,7 +169,8 @@ function MeanAndWidth({ f }: { f: number }) {
           { from: 1 * BEAT, text: '가운데 값이 평균입니다. 가장 그럴듯한 값이지요' },
           { from: 2 * BEAT, text: '이번에는 값마다 평균에서 얼마나 떨어졌는지 잽니다' },
           { from: 3 * BEAT, text: '떨어진 정도를 대표하는 값이 흔들림의 폭입니다' },
-          { from: 4 * BEAT, text: '폭의 이름이 표준편차입니다. 평균과 표준편차 두 값이면 흔들림을 적을 수 있습니다' },
+          { from: 4 * BEAT, text: '폭의 이름이 표준편차입니다' },
+          { from: 5 * BEAT, text: '평균과 표준편차 두 값이면 흔들림을 적을 수 있습니다' },
         ]}
       />
     </>
@@ -178,7 +179,7 @@ function MeanAndWidth({ f }: { f: number }) {
 
 // ---------- chapter 3: the bell and the margin ----------
 
-const BELL_BEATS = 5
+const BELL_BEATS = 6
 
 function Bell({ f }: { f: number }) {
   const cx = 400
@@ -241,7 +242,8 @@ function Bell({ f }: { f: number }) {
           { from: 1 * BEAT, text: '가운데가 가장 높고, 양쪽이 똑같이 낮아집니다' },
           { from: 2 * BEAT, text: '평균에서 폭 한 배 안에 값의 대부분이 들어옵니다' },
           { from: 3 * BEAT, text: '폭의 두 배, 세 배로 넓히면 거의 모든 값이 들어옵니다' },
-          { from: 4 * BEAT, text: '폭의 세 배를 여유로 두면 거의 부딪히지 않습니다. 이 종 모양을 Gaussian 이라고 부릅니다' },
+          { from: 4 * BEAT, text: '폭의 세 배를 여유로 두면 거의 부딪히지 않습니다' },
+          { from: 5 * BEAT, text: '이 종 모양을 Gaussian 이라고 부릅니다' },
         ]}
       />
     </>
@@ -250,7 +252,7 @@ function Bell({ f }: { f: number }) {
 
 // ---------- chapter 4: averaging and the error that stays ----------
 
-const AVG_BEATS = 5
+const AVG_BEATS = 6
 
 function Averaging({ f }: { f: number }) {
   const base = 262
@@ -319,10 +321,12 @@ function Averaging({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '한 번만 읽은 값은 꽤 흔들립니다' },
-          { from: 1 * BEAT, text: '여러 번 읽어 평균을 내면 큰 쪽 오차와 작은 쪽 오차가 서로 지워져 폭이 줄어듭니다' },
+          { from: 1 * BEAT, text: '여러 번 읽어 평균을 내면 폭이 줄어듭니다' },
+          { from: 1 * BEAT + 60, text: '위로 틀린 값과 아래로 틀린 값이 서로 지워지기 때문입니다' },
           { from: 2 * BEAT, text: '많이 평균할수록 실제 거리 둘레로 좁게 모입니다' },
           { from: 3 * BEAT, text: '그런데 센서가 늘 한쪽으로 틀리게 읽는다면 어떨까요?' },
-          { from: 4 * BEAT, text: '평균을 내도 치우침은 남습니다. 이 오차가 bias 이고, 기준을 재서 따로 빼야 합니다' },
+          { from: 4 * BEAT, text: '평균을 내도 치우침은 남습니다' },
+          { from: 5 * BEAT, text: '이 오차가 bias 이고, 기준을 재서 따로 빼야 합니다' },
         ]}
       />
     </>
@@ -381,8 +385,8 @@ function Together({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: 'GPS 위치는 동쪽 값과 북쪽 값, 두 값으로 나옵니다' },
-          { from: 1 * BEAT, text: '여러 번 받으면 점이 오른쪽 위로 기운 모양으로 모입니다' },
-          { from: 2 * BEAT, text: '동쪽으로 크게 틀릴 때 북쪽도 같은 쪽으로 틀리니, 두 값은 함께 움직입니다' },
+          { from: 1 * BEAT, text: '여러 번 재면 점이 오른쪽 위로 기운 모양으로 모입니다' },
+          { from: 2 * BEAT, text: '동쪽으로 크게 틀리면 북쪽도 같은 쪽으로 틀려 두 값이 함께 움직입니다' },
           { from: 3 * BEAT, text: '이 쏠림을 담은 것이 공분산 행렬이고, 그려 보면 기운 오차 타원입니다' },
         ]}
       />
@@ -469,7 +473,7 @@ function Belief({ f }: { f: number }) {
           { from: 3 * BEAT, text: '벽 앞에서도 가끔 잘못 울려서, 믿음이 확신까지 오르지는 않습니다' },
           { from: 4 * BEAT, text: '같은 자리에서 "문" 신호가 한 번 더 오면 믿음이 확신에 가까워집니다' },
           { from: 5 * BEAT, text: '측정이 올 때마다 믿음을 고치는 이 규칙이 Bayes rule 입니다' },
-          { from: 6 * BEAT, text: '로봇이 움직이는 동안 이 일을 되풀이하는 방법이 다음 강의의 Kalman filter 입니다' },
+          { from: 6 * BEAT, text: '로봇이 움직이는 동안 이 일을 되풀이하는 방법은 Kalman filter 입니다' },
         ]}
       />
     </>
@@ -480,9 +484,9 @@ const CHAPTERS = [
   { title: '흔들리는 센서', beats: SENSE_BEATS, Scene: Shaky },
   { title: '평균과 폭', beats: SPREAD_BEATS, Scene: MeanAndWidth },
   { title: '종 모양과 여유', beats: BELL_BEATS, Scene: Bell },
-  { title: '평균 내기와 치우침', beats: AVG_BEATS, Scene: Averaging },
+  { title: '평균과 치우침', beats: AVG_BEATS, Scene: Averaging },
   { title: '함께 움직이는 값', beats: PAIR_BEATS, Scene: Together },
-  { title: '믿음 고치기', beats: BELIEF_BEATS, Scene: Belief },
+  { title: '믿음의 갱신', beats: BELIEF_BEATS, Scene: Belief },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

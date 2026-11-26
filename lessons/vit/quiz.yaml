@@ -103,7 +103,7 @@
       answer: 3
       explanation: |
         [CLS] 는 어느 patch 에도 해당하지 않는 학습된 vector 로, 모든 사진에서 같은 값으로 출발해 attention 으로 patch 들의 정보를 모은다.
-        마지막 층의 [CLS] 출력이 head 로 들어가 class 점수를 낸다.
+        마지막 층의 [CLS] 출력이 classification head 로 들어가 class 점수를 계산한다.
         [CLS] 는 patch 가 아니므로 첫째 보기는 틀렸다. 처음 값은 사진에서 계산하지 않고 학습으로 정하므로 둘째 보기도 틀렸다. 정답을
         입력으로 넣으면 학습이 의미가 없으므로 셋째 보기도 틀렸다.
     - question: |

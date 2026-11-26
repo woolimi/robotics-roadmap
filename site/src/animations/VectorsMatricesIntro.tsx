@@ -128,7 +128,7 @@ function Input({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇 앞에 장애물이 있고, LiDAR 가 그 자리를 알려 줍니다' },
+          { from: 0 * BEAT, text: '로봇 앞에 장애물이 있고, 거리 센서인 LiDAR 가 장애물 위치를 읽습니다' },
           { from: 1 * BEAT, text: "LiDAR 의 답은 '앞으로 이만큼, 왼쪽으로 이만큼' 입니다" },
           { from: 2 * BEAT, text: '이 두 길이를 순서대로 묶으면 위치를 하나로 말할 수 있습니다' },
           { from: 3 * BEAT, text: '순서가 바뀌면 다른 자리가 되니, 어느 쪽이 먼저인지도 정해 둡니다' },
@@ -289,11 +289,11 @@ function Turned({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '그런데 LiDAR 는 로봇 정면에서 왼쪽으로 돌아간 채 달려 있습니다' },
-          { from: 1 * BEAT, text: 'LiDAR 의 앞과 왼쪽으로 잰 두 길이는 이렇습니다' },
+          { from: 1 * BEAT, text: '화면의 두 길이는 LiDAR 의 앞쪽과 왼쪽 방향으로 잰 값입니다' },
           { from: 2 * BEAT, text: '같은 장애물을 로봇의 앞과 왼쪽으로 재면 두 길이가 달라집니다' },
           { from: 3 * BEAT, text: '길이가 달라져도 장애물까지의 거리는 그대로입니다' },
           { from: 4 * BEAT, text: '바꾸는 규칙은 축 화살표 둘이 어디에 도착하는지만 알면 정해집니다' },
-          { from: 5 * BEAT, text: '장애물은 돌아간 첫 화살표 두 번에 둘째 화살표 한 번을 이은 자리입니다' },
+          { from: 5 * BEAT, text: '돌아간 첫 화살표 두 번과 둘째 화살표 한 번을 이은 점이 장애물입니다' },
         ]}
       />
     </>
@@ -388,7 +388,7 @@ function Order({ f }: { f: number }) {
           { from: 2 * BEAT, text: '이번에는 순서를 바꿔, 먼저 가로로 늘입니다' },
           { from: 3 * BEAT, text: '그다음 돌립니다' },
           { from: 4 * BEAT, text: '같은 두 변환인데 도착한 자리가 다릅니다. 순서가 중요합니다' },
-          { from: 5 * BEAT, text: '반대로 돌리면 처음 자리로 돌아오니, 결과만 보고도 처음 값을 구할 수 있습니다' },
+          { from: 5 * BEAT, text: '반대로 돌리면 처음 자리로 돌아와서 결과에서 처음 값을 구할 수 있습니다' },
         ]}
       />
     </>
@@ -482,7 +482,8 @@ function Squash({ f }: { f: number }) {
           { from: 1 * BEAT, text: '그러면 평면 전체가 선 하나 위로 눌립니다' },
           { from: 2 * BEAT, text: '서로 다른 두 점이 같은 자리에 도착하기도 합니다' },
           { from: 3 * BEAT, text: '도착한 자리만 봐서는 어느 점에서 왔는지 알 수 없습니다' },
-          { from: 4 * BEAT, text: '쭉 편 로봇 팔이 이렇습니다. 팔이 뻗은 방향으로는 손끝이 움직일 수 없습니다' },
+          { from: 4 * BEAT, text: '쭉 편 로봇 팔이 이렇습니다' },
+          { from: 4 * BEAT + 60, text: '팔이 뻗은 방향으로는 손끝이 움직일 수 없습니다' },
         ]}
       />
     </>
@@ -491,7 +492,7 @@ function Squash({ f }: { f: number }) {
 
 // ---------- chapter 6: the names ----------
 
-const NAME_BEATS = 4
+const NAME_BEATS = 5
 
 function Names({ f }: { f: number }) {
   const cards = [
@@ -550,7 +551,8 @@ function Names({ f }: { f: number }) {
           { from: 0 * BEAT, text: '숫자를 순서대로 묶은 것을 vector 라고 부릅니다' },
           { from: 1 * BEAT, text: '그림자 길이를 재는 계산은 dot product 입니다' },
           { from: 2 * BEAT, text: '축 화살표가 도착하는 곳을 적은 표가 행렬입니다' },
-          { from: 3 * BEAT, text: '되돌리는 변환은 inverse, 되돌릴 수 없는 행렬은 singular 입니다' },
+          { from: 3 * BEAT, text: '되돌리는 변환을 inverse 라고 합니다' },
+          { from: 4 * BEAT, text: '되돌릴 수 없는 행렬을 singular 라고 합니다' },
         ]}
       />
     </>
@@ -558,12 +560,12 @@ function Names({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '입력', beats: INPUT_BEATS, Scene: Input },
-  { title: '방향 재기', beats: MEASURE_BEATS, Scene: Measure },
+  { title: '장애물 위치의 입력', beats: INPUT_BEATS, Scene: Input },
+  { title: '방향 성분', beats: MEASURE_BEATS, Scene: Measure },
   { title: '돌아간 LiDAR', beats: TURN_BEATS, Scene: Turned },
-  { title: '순서와 되돌리기', beats: ORDER_BEATS, Scene: Order },
+  { title: '순서와 역변환', beats: ORDER_BEATS, Scene: Order },
   { title: '되돌릴 수 없는 경우', beats: SQUASH_BEATS, Scene: Squash },
-  { title: '이름 붙이기', beats: NAME_BEATS, Scene: Names },
+  { title: '용어 정리', beats: NAME_BEATS, Scene: Names },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

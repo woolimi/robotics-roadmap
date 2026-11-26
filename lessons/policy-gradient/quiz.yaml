@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: stochastic-policy
@@ -6,7 +6,7 @@
   section: 확률로-고르는-policy
   variants:
     - question: |
-        policy gradient 는 Q 값이 가장 큰 action 을 고르는 argmax policy 대신 action 마다 확률을 내는 policy 를 쓴다. 그 이유는 무엇인가?
+        policy gradient 는 Q 값이 가장 큰 action 을 고르는 argmax policy 대신 action 마다 확률을 출력하는 policy 를 쓴다. 그 이유는 무엇인가?
       choices:
         - 'argmax 는 parameter 를 조금 바꾸면 선택이 계단처럼 바뀌어 gradient 가 거의 0 이지만, 확률 policy 는 매끄럽게 바뀌기 때문이다'
         - 'argmax 는 매 step 모든 action 의 Q 를 비교해야 해서, 로봇이 1초에 여러 번 action 을 정하기에는 계산이 너무 느리기 때문이다'
@@ -56,7 +56,7 @@
       answer: 1
       explanation: |
         log-probability 의 gradient 는 그 action 을 더 자주 고르게 하는 방향을 가리키고, 두 action softmax 에서는 $1 - \pi$ 처럼 확률이 작을수록 크다.
-        reward 의 기댓값은 이 값에 곱하는 weight 이지 이 값 자체가 아니다. 확률을 0 으로 만드는 방향은 이 값의 반대쪽이다. value 의 gradient 는 critic
+        reward 의 기댓값은 이 값에 곱하는 가중값 이지 이 값 자체가 아니다. 확률을 0 으로 만드는 방향은 이 값의 반대쪽이다. value 의 gradient 는 critic
         을 학습할 때 쓰는 다른 값이다.
     - question: |
         log-derivative trick 이 policy gradient 에서 하는 일은 무엇인가?
@@ -140,17 +140,17 @@
         이미 받은 reward 는 step t 의 action 과 상관없는 수라서 기댓값에 기여하지 않고 variance 만 키운다. 그래서 빼도 gradient 의 기댓값은 같다.
         episode 가 끝나면 전체 return 도 계산할 수 있다. 기댓값은 커지지 않고 그대로다. discount factor 는 전체 return 에도 쓸 수 있다.
     - question: |
-        CartPole 처럼 막대가 서 있는 동안 step 마다 reward 1 을 받는 문제에서 reward-to-go 를 weight 로 쓰면, 오래 버틴 episode 의 앞쪽 action 은 어떻게 되는가?
+        CartPole 처럼 막대가 서 있는 동안 step 마다 reward 1 을 받는 문제에서 reward-to-go 를 가중값으로 쓰면, 오래 버틴 episode 의 앞쪽 action 은 어떻게 되는가?
       choices:
-        - 'reward 가 매 step 같은 1 이므로, 앞쪽이든 뒤쪽이든 모든 action 이 같은 weight 를 받는다'
-        - '뒤에 남은 reward 가 많아 weight 가 커서, 그 action 들의 확률이 많이 오른다'
-        - '앞쪽 action 은 막대가 쓰러진 순간과 멀어서 weight 가 0 이 되고, 확률이 바뀌지 않는다'
-        - '앞쪽 action 은 뒤의 reward 에 discount 가 여러 번 곱해져 weight 가 작고, 확률이 조금만 오른다'
+        - 'reward 가 매 step 같은 1 이므로, 앞쪽이든 뒤쪽이든 모든 action 이 같은 가중값을 받는다'
+        - '뒤에 남은 reward 가 많아 가중값이 커서, 그 action 들의 확률이 많이 오른다'
+        - '앞쪽 action 은 막대가 쓰러진 순간과 멀어서 가중값이 0 이 되고, 확률이 바뀌지 않는다'
+        - '앞쪽 action 은 뒤의 reward 에 discount 가 여러 번 곱해져 가중값이 작고, 확률이 조금만 오른다'
       answer: 1
       explanation: |
         reward-to-go 는 그 step 뒤에 받는 reward 의 합이라서, 오래 버틴 episode 의 앞쪽 step 일수록 더할 reward 가 많다. 그래서 그 action 들의 확률이
-        많이 오른다. reward 가 매 step 같아도 뒤에 남은 개수가 달라 weight 가 다르다. 앞쪽 step 의 weight 가 0 이 되는 일은 없다. 앞쪽이 아니라 뒤쪽
-        step 일수록 weight 가 작다.
+        많이 오른다. reward 가 매 step 같아도 뒤에 남은 개수가 달라 가중값이 다르다. 앞쪽 step 의 가중값이 0 이 되는 일은 없다. 앞쪽이 아니라 뒤쪽
+        step 일수록 가중값이 작다.
     - question: |
         reward 가 0, 0, 1 로 들어오고 끝난 episode 에서 $\gamma = 0.9$ 일 때, 첫 step 의 reward-to-go $G_0$ 는?
       choices:
@@ -172,7 +172,7 @@
       choices:
         - '기댓값은 그대로이고 variance 가 줄어든다. action 과 상관없는 값은 기댓값이 0 인 항만 더하기 때문이다'
         - '기댓값이 baseline 만큼 작아져서, 평균보다 조금 나은 action 의 확률도 내려가도록 학습 방향이 바뀐다'
-        - 'variance 는 그대로이고, 평균보다 나은 action 의 weight 가 커져 gradient 의 기댓값만 커진다'
+        - 'variance 는 그대로이고, 평균보다 나은 action 의 가중값이 커져 gradient 의 기댓값만 커진다'
         - 'baseline 을 빼면 옛 policy 로 모은 sample 도 쓸 수 있어서, on-policy 조건 없이 학습할 수 있다'
       answer: 0
       explanation: |
@@ -197,10 +197,10 @@
         - 'reward 가 모두 양수이면 gradient 의 기댓값이 음수가 되어, 평균적으로 좋은 action 의 확률이 내려가기 때문이다'
         - 'reward 가 양수이면 log-probability 의 부호가 뒤집혀서, 고른 action 의 확률을 엉뚱한 쪽으로 고치기 때문이다'
         - 'discount factor 가 1 보다 작아서 뒤에 받은 reward 가 줄어들고, 좋은 action 의 효과가 묻히기 때문이다'
-        - 'weight 가 늘 큰 양수라서, 초반에 나쁜 action 을 연달아 고르면 그 확률이 올라 더 자주 골라지기 때문이다'
+        - '가중값이 늘 큰 양수라서, 초반에 나쁜 action 을 연달아 고르면 그 확률이 올라 더 자주 골라지기 때문이다'
       answer: 3
       explanation: |
-        baseline 이 없으면 weight 가 늘 큰 양수라서 고른 action 쪽으로 확률을 세게 끌어당긴다. 운이 나빠 나쁜 action 을 연달아 고르면 그 action 의
+        baseline 이 없으면 가중값이 늘 큰 양수라서 고른 action 쪽으로 확률을 세게 끌어당긴다. 운이 나빠 나쁜 action 을 연달아 고르면 그 action 의
         확률이 올라 더 자주 골라지는 순환이 생긴다. 평균 reward 를 baseline 으로 빼면 평균보다 못한 action 은 확률이 내려간다. gradient 의 기댓값은
         여전히 맞는 방향이다. log-probability 는 reward 와 상관없이 계산된다. discount factor 는 이 현상의 원인이 아니다.
 
@@ -223,7 +223,7 @@
     - question: |
         여러 state 를 거치는 문제에서 숫자 하나짜리 baseline 대신 state 별 value $V(s)$ 를 baseline 으로 쓰는 이유는 무엇인가?
       choices:
-        - '$V(s)$ 를 쓰면 좋은 state 의 weight 가 커져서, gradient 의 기댓값이 진짜 gradient 보다 커지기 때문이다'
+        - '$V(s)$ 를 쓰면 좋은 state 의 가중값이 커져서, gradient 의 기댓값이 진짜 gradient 보다 커지기 때문이다'
         - 'value 로 state 의 좋은 정도를 알 수 있으므로, policy network 없이 value 가 큰 쪽으로 가면 되기 때문이다'
         - 'state 마다 baseline 이 다르면 옛 policy 의 sample 도 쓸 수 있어서, on-policy 조건이 사라지기 때문이다'
         - 'state 마다 앞으로 받을 return 이 크게 달라서, 그 state 의 평균을 빼야 variance 가 줄기 때문이다'
@@ -241,7 +241,7 @@
         - '학습하지 않고, 처음에 정한 reward 의 평균을 모든 state 의 value 로 그대로 쓴다'
       answer: 0
       explanation: |
-        value network 는 state 를 받아 숫자 하나를 내는 regression 모델이라서, 받은 $G_t$ 나 $r + \gamma V(s')$ 를 정답으로 MSE 를 줄인다. log-probability
+        value network 는 state 를 받아 숫자 하나를 출력하는 regression 모델이라서, 받은 $G_t$ 나 $r + \gamma V(s')$ 를 정답으로 MSE 를 줄인다. log-probability
         를 키우는 것은 actor 의 update 다. action 을 분류하는 cross-entropy 는 value 를 예측하는 방법이 아니다. 고정된 값을 쓰면 state 마다 다른
         return 을 따라가지 못한다.
 
@@ -265,7 +265,7 @@
         actor-critic 이 REINFORCE 와 달리 episode 가 끝나기 전에도 매 step policy 를 고칠 수 있는 이유는 무엇인가?
       choices:
         - 'reward 하나와 critic 이 추정한 다음 state 의 value 로 advantage 를 계산해서, return 을 기다릴 필요가 없기 때문이다'
-        - 'actor-critic 은 reward 를 쓰지 않고 critic 이 낸 value 만으로 advantage 를 계산해서, reward 를 기다릴 필요가 없기 때문이다'
+        - 'actor-critic 은 reward 를 쓰지 않고 critic 이 출력한 value 만으로 advantage 를 계산해서, reward 를 기다릴 필요가 없기 때문이다'
         - 'actor-critic 은 off-policy 방법이라서, 지난 episode 에서 모아 둔 데이터로 매 step 고칠 수 있기 때문이다'
         - 'critic 이 environment 의 transition 확률을 계산하므로, 다음 state 를 미리 알 수 있기 때문이다'
       answer: 0
@@ -293,7 +293,7 @@
     - question: |
         legged_gym·rsl_rl 의 보행 policy 에서 actor MLP 의 출력 12 개는 학습 중에 어떻게 쓰이는가?
       choices:
-        - '관절 12 개의 torque 라서, policy 가 낸 값을 그대로 motor 에 보내 다리를 움직인다'
+        - '관절 12 개의 torque 라서, policy 가 출력한 값을 그대로 motor 에 보내 다리를 움직인다'
         - '관절 12 개 각각에 대해 그 action 을 고를 확률이라서, softmax 를 거쳐 합이 1 이 된다'
         - '관절 12 개의 standard deviation 이라서, state 마다 exploration 의 크기를 정한다'
         - '관절마다 Gaussian 의 평균이 되고, 따로 둔 standard deviation 으로 action 을 뽑는다'
@@ -312,14 +312,14 @@
         - 'advantage 의 부호와 상관없이, 큰 action 을 막으려고 평균을 0 쪽으로 당긴다'
       answer: 1
       explanation: |
-        $a > \mu$ 이면 $(a - \mu)/\sigma^2$ 가 양수이고, 양수 advantage 를 곱해 더하므로 평균이 커져 좋은 결과를 낸 action 쪽으로 움직인다. 평균을
+        $a > \mu$ 이면 $(a - \mu)/\sigma^2$ 가 양수이고, 양수 advantage 를 곱해 더하므로 평균이 커져 좋은 결과를 출력한 action 쪽으로 움직인다. 평균을
         줄이는 것은 advantage 가 음수일 때다. 평균의 gradient 가 0 이 아니므로 평균이 그대로일 수 없다. 이 update 에는 평균을 0 으로 당기는 항이 없다.
     - question: |
         학습이 끝난 Gaussian 보행 policy 를 실제 로봇에서 실행할 때 action 은 보통 어떻게 정하는가?
       choices:
         - '학습 때와 같은 standard deviation 으로 계속 뽑아서, 학습 때 본 동작 범위를 그대로 따른다'
         - 'standard deviation 을 두 배로 키워 뽑아서, 실제 로봇의 낯선 상황에도 대비한다'
-        - 'Gaussian 에서 뽑지 않고 network 가 낸 평균을 그대로 action 으로 쓴다'
+        - 'Gaussian 에서 뽑지 않고 network 가 출력한 평균을 그대로 action 으로 쓴다'
         - '여러 번 뽑아 그중 가장 큰 값을 써서, 관절을 충분히 움직이게 한다'
       answer: 2
       explanation: |

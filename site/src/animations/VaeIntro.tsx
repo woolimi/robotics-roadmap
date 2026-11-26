@@ -144,7 +144,8 @@ function Demos({ f }: { f: number }) {
           { from: 0 * BEAT, text: '사람이 로봇을 조종해 상자를 피해 가는 시연을 모았습니다' },
           { from: 1 * BEAT, text: '어떤 시연은 상자 위쪽으로 돌아갑니다' },
           { from: 2 * BEAT, text: '어떤 시연은 아래쪽으로 돌아갑니다' },
-          { from: 3 * BEAT, text: '정답 하나를 맞히게 학습하면 위아래의 가운데로 갑니다. 거기는 상자 한가운데라 부딪힙니다' },
+          { from: 3 * BEAT, text: '정답 하나를 맞히게 학습하면 위아래의 가운데로 갑니다' },
+          { from: 3 * BEAT + 60, text: '거기는 상자 한가운데라 부딪힙니다' },
           { from: 4 * BEAT, text: '필요한 것은 갈라진 모양 그대로 배우고, 그때그때 하나를 뽑는 모델입니다' },
         ]}
       />
@@ -243,7 +244,7 @@ function Squeeze({ f }: { f: number }) {
           { from: 2 * BEAT, text: '그 정보만으로 원래 시연을 다시 그려 내는 쪽도 둡니다' },
           { from: 3 * BEAT, text: '되살린 시연이 원래와 닮도록 둘을 함께 학습합니다' },
           { from: 4 * BEAT, text: '그런데 학습에 쓴 시연들은 양쪽 몇 군데에만 모입니다' },
-          { from: 5 * BEAT, text: '가운데 빈 곳은 한 번도 본 적이 없어서, 거기서 되살리면 엉뚱한 움직임이 나옵니다' },
+          { from: 5 * BEAT, text: '가운데 빈 곳은 본 적이 없어서 거기서 되살리면 엉뚱한 움직임이 나옵니다' },
         ]}
       />
     </>
@@ -293,14 +294,14 @@ function RangeScene({ f }: { f: number }) {
             <Arrow d={line(329, 239, 366, 239)} t={pick} color={ANIM.muted} width={1.5} />
             <MapCard x={370} y={192} w={140} h={94} routes={[{ kind: 'up', t: pick, color: ANIM.accent, width: 2.5 }]} />
             <text x={440} y={304} textAnchor="middle" fill={ANIM.muted} fontSize={13} opacity={more}>
-              범위 전체가 이 시연의 몫
+              범위 전체가 이 시연을 대표
             </text>
           </g>
         </g>
         <g opacity={chain}>
           <Chip x={90} y={190} w={130} label="줄이는 쪽" size={16} />
           <Arrow d={line(222, 213, 333, 213)} t={chain} color={ANIM.muted} width={1.5} />
-          <Chip x={335} y={190} w={130} label={f < 5 * BEAT ? '뽑기 · 운' : '곱하고 더하기'} size={f < 5 * BEAT ? 17 : 14} lit={luck} />
+          <Chip x={335} y={190} w={130} label={f < 5 * BEAT ? '뽑기 · 운' : '곱셈과 덧셈'} size={f < 5 * BEAT ? 17 : 14} lit={luck} />
           <Arrow d={line(467, 213, 578, 213)} t={chain} color={ANIM.muted} width={1.5} />
           <Chip x={580} y={190} w={130} label="되살리는 쪽" size={16} />
           <Arrow d={arc(645, 238, 155, 238, 55)} t={backT} color={ANIM.accent} width={1.5} />
@@ -319,10 +320,11 @@ function RangeScene({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '그래서 줄이는 쪽이 점 대신 범위를 내게 합니다' },
           { from: 1 * BEAT, text: '학습할 때는 범위 안에서 점 하나를 뽑아 되살립니다' },
-          { from: 2 * BEAT, text: '어디가 뽑혀도 같은 시연이 나와야 하니, 범위 전체가 이 시연의 몫입니다' },
+          { from: 2 * BEAT, text: '어디가 뽑혀도 같은 시연이 나와야 하니 범위 전체가 이 시연을 대표합니다' },
           { from: 3 * BEAT, text: '위쪽 시연의 범위와 아래쪽 시연의 범위가 맞닿으면 빈 곳이 사라집니다' },
           { from: 4 * BEAT, text: '그런데 뽑기는 운이라서, 학습 신호가 줄이는 쪽까지 거슬러 가지 못합니다' },
-          { from: 5 * BEAT, text: '운을 바깥에서 먼저 뽑고, 범위의 폭을 곱한 뒤 중심을 더합니다. 이제 신호가 거슬러 갑니다' },
+          { from: 5 * BEAT, text: '운을 바깥에서 먼저 뽑고, 범위의 폭을 곱한 뒤 중심을 더합니다' },
+          { from: 5 * BEAT + 60, text: '이제 신호가 거슬러 갈 수 있습니다' },
           { from: 6 * BEAT, text: '이 방법을 reparameterization trick 이라고 부릅니다' },
         ]}
       />
@@ -332,7 +334,7 @@ function RangeScene({ f }: { f: number }) {
 
 // ---------- chapter 4: pull toward the middle ----------
 
-const PULL_BEATS = 6
+const PULL_BEATS = 7
 const SCATTER = [100, 260, 540, 700]
 const BALANCED = [290, 370, 430, 510]
 
@@ -402,7 +404,8 @@ function Pull({ f }: { f: number }) {
           { from: 2 * BEAT, text: '반대로 복원을 잘하려면 범위끼리 멀리 떨어져 서로 구별되어야 합니다' },
           { from: 3 * BEAT, text: '당기는 힘이 너무 세면 범위가 한 덩어리가 되어 시연을 구별하지 못합니다' },
           { from: 4 * BEAT, text: '두 힘이 맞으면 범위들이 겹치며 한가운데를 빈틈없이 채웁니다' },
-          { from: 5 * BEAT, text: '이 구조가 VAE 입니다. 한가운데에서 점을 뽑아 되살리면 새 시연이 나옵니다' },
+          { from: 5 * BEAT, text: '이 구조가 VAE 입니다' },
+          { from: 6 * BEAT, text: '한가운데에서 점을 뽑아 되살리면 새 시연이 나옵니다' },
         ]}
       />
     </>
@@ -411,7 +414,7 @@ function Pull({ f }: { f: number }) {
 
 // ---------- chapter 5: ACT ----------
 
-const ACT_BEATS = 6
+const ACT_BEATS = 7
 
 function Act({ f }: { f: number }) {
   const cy = 175
@@ -455,10 +458,12 @@ function Act({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '실제 로봇 ACT 가 배우는 시연도 움직임이 조금씩 다릅니다' },
           { from: 1 * BEAT, text: '학습할 때는 시연을 줄이는 쪽이 그 시연의 특징을 작은 정보로 담습니다' },
-          { from: 2 * BEAT, text: '로봇은 그 정보와 카메라 사진으로 시연의 움직임을 내도록 배웁니다. 이 구조가 CVAE 입니다' },
+          { from: 2 * BEAT, text: '로봇은 그 정보와 카메라 사진으로 시연의 움직임을 내도록 배웁니다' },
+          { from: 2 * BEAT + 60, text: '이 구조가 CVAE 입니다' },
           { from: 3 * BEAT, text: '로봇을 움직일 때는 시연이 없으니 줄이는 쪽을 버립니다' },
           { from: 4 * BEAT, text: '대신 한가운데 값을 고정해 넣고, 사진만 보고 움직입니다' },
-          { from: 5 * BEAT, text: '같은 사진에는 늘 같은 움직임이 나옵니다. 위아래가 반반 갈린 시연이면 어느 쪽인지 보장이 없습니다' },
+          { from: 5 * BEAT, text: '같은 사진에는 늘 같은 움직임이 나옵니다' },
+          { from: 6 * BEAT, text: '위아래가 반반 갈린 시연이면 어느 쪽인지 보장이 없습니다' },
         ]}
       />
     </>
@@ -467,9 +472,9 @@ function Act({ f }: { f: number }) {
 
 const CHAPTERS = [
   { title: '갈라진 시연', beats: DEMOS_BEATS, Scene: Demos },
-  { title: '줄였다 되살리기', beats: SQUEEZE_BEATS, Scene: Squeeze },
+  { title: '압축과 복원', beats: SQUEEZE_BEATS, Scene: Squeeze },
   { title: '점 대신 범위', beats: RANGE_BEATS, Scene: RangeScene },
-  { title: '가운데로 모으기', beats: PULL_BEATS, Scene: Pull },
+  { title: '중심 수렴', beats: PULL_BEATS, Scene: Pull },
   { title: '로봇 ACT', beats: ACT_BEATS, Scene: Act },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

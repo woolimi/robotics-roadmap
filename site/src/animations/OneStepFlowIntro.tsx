@@ -119,7 +119,7 @@ function Slow({ f }: { f: number }) {
           { from: 1 * BEAT, text: '사람 시연에서는 상자의 위로도, 아래로도 돌아갔습니다' },
           { from: 2 * BEAT, text: '모델은 출발점에서 길을 따라 조금씩 걸어가며 손의 경로를 만듭니다' },
           { from: 3 * BEAT, text: '걸음마다 모델 계산이 한 번씩 필요합니다' },
-          { from: 4 * BEAT, text: '걸음이 많을수록 오래 걸리고, 로봇 옆의 작은 컴퓨터에서는 더 오래 걸립니다' },
+          { from: 4 * BEAT, text: '걸음이 많을수록 오래 걸리고, 로봇 옆의 작은 컴퓨터에서는 더 그렇습니다' },
           { from: 5 * BEAT, text: '그렇다면 한 걸음에 도착할 수는 없을까요?' },
         ]}
       />
@@ -262,8 +262,9 @@ function Teacher({ f }: { f: number }) {
           { from: 1 * BEAT, text: '먼저 여러 걸음으로 가는 모델, 선생이 길을 끝까지 가 봅니다' },
           { from: 2 * BEAT, text: '시작점과 도착점을 이은 짝을 모읍니다' },
           { from: 3 * BEAT, text: '한 걸음으로 가는 모델, 학생이 그 짝을 보고 배웁니다' },
-          { from: 4 * BEAT, text: '짝을 곧게 편 직선으로 다시 배우면 reflow, 선생의 결과를 따라 하면 distillation 입니다' },
-          { from: 5 * BEAT, text: '같은 길 위의 점을 모두 같은 도착점으로 보내도록 배우면 consistency model 입니다' },
+          { from: 4 * BEAT, text: '짝을 곧게 편 직선으로 다시 배우면 reflow 입니다' },
+          { from: 4 * BEAT + 60, text: '선생의 결과를 따라 하면 distillation 입니다' },
+          { from: 5 * BEAT, text: '같은 길 위의 점을 같은 도착점으로 보내면 consistency model 입니다' },
           { from: 6 * BEAT, text: '이 방법들은 대부분 선생을 먼저 학습해야 해서 학습이 두 단계입니다' },
         ]}
       />
@@ -351,8 +352,9 @@ function Scratch({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '선생 없이 처음부터 배우는 방법도 있습니다' },
           { from: 1 * BEAT, text: '작은 걸음 두 번의 평균 방향은 큰 걸음 한 번의 방향과 같아야 합니다' },
-          { from: 2 * BEAT, text: '작은 걸음부터 차례로 쌓아 큰 걸음의 정답을 만드는 방법이 shortcut model 입니다' },
-          { from: 3 * BEAT, text: '순간 방향에 방향이 바뀌는 만큼을 더하면 평균 방향이 됩니다. 이것이 MeanFlow 입니다' },
+          { from: 2 * BEAT, text: '작은 걸음을 쌓아 큰 걸음의 정답을 만드는 방법이 shortcut model 입니다' },
+          { from: 3 * BEAT, text: '순간 방향에 방향이 바뀌는 만큼을 더하면 평균 방향이 됩니다' },
+          { from: 3 * BEAT + 60, text: '이것이 MeanFlow 입니다' },
           { from: 4 * BEAT, text: '두 방법 모두 선생 없이 처음부터 한 번에 학습합니다' },
         ]}
       />
@@ -441,10 +443,11 @@ function Robot({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '로봇이 동작을 내는 시간은 두 부분입니다. 사진과 말을 읽는 시간, 동작을 만드는 시간' },
+          { from: 0 * BEAT, text: '로봇이 동작을 내는 시간은 두 부분입니다' },
+          { from: 0 * BEAT + 60, text: '사진과 말을 읽는 시간과 동작을 만드는 시간입니다' },
           { from: 1 * BEAT, text: '한 걸음 모델은 동작을 만드는 부분만 줄입니다' },
           { from: 2 * BEAT, text: '읽는 시간은 그대로라서 전체는 그만큼 줄지 않습니다' },
-          { from: 3 * BEAT, text: '위로 갈지 아래로 갈지 고르는 힘이 약해져 가끔 가운데로 갈 수 있습니다' },
+          { from: 3 * BEAT, text: '위로 갈지 아래로 갈지 분명하지 않게 되어 가끔 가운데로 갈 수 있습니다' },
           { from: 4 * BEAT, text: '정밀해야 하는 과제에서는 성공률이 더 떨어질 수 있습니다' },
           { from: 5 * BEAT, text: '이미 쓰는 모델이 있으면 선생으로 삼고, 없으면 처음부터 배우게 합니다' },
         ]}
@@ -457,8 +460,8 @@ const CHAPTERS = [
   { title: '느린 계산', beats: SLOW_BEATS, Scene: Slow },
   { title: '한 걸음의 한계', beats: ONE_BEATS, Scene: OneStep },
   { title: '선생이 필요한 방법', beats: TEACHER_BEATS, Scene: Teacher },
-  { title: '선생 없이 배우기', beats: SCRATCH_BEATS, Scene: Scratch },
-  { title: '로봇에서', beats: ROBOT_BEATS, Scene: Robot },
+  { title: '선생 없는 학습', beats: SCRATCH_BEATS, Scene: Scratch },
+  { title: '로봇 적용', beats: ROBOT_BEATS, Scene: Robot },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0
   acc.push({ title: ch.title, from, to: from + ch.beats * BEAT, Scene: ch.Scene })

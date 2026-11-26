@@ -116,7 +116,7 @@ function Vacuum({ x, y, opacity = 1, lit = 0 }: { x: number; y: number; opacity?
 // ---------- chapter 1: learning from a score ----------
 
 const G1: Grid = { x: 250, y: 56, c: 70 }
-const REWARD_BEATS = 5
+const REWARD_BEATS = 6
 const TRIES = [1, 1, 1, 0, 1, 0, 0, 0] // 1 = fell on the stairs, 0 = reached the charger; the stairs get rarer
 
 function Reward({ f }: { f: number }) {
@@ -173,8 +173,10 @@ function Reward({ f }: { f: number }) {
           { from: 0 * BEAT, text: '청소기 로봇이 방에 있습니다. 충전기까지 돌아가야 하지요' },
           { from: 1 * BEAT, text: '방 한가운데에는 계단이 있어서, 떨어지면 큰일입니다' },
           { from: 2 * BEAT, text: '어느 쪽으로 가라고 알려 주는 사람은 없습니다' },
-          { from: 3 * BEAT, text: '움직여 본 뒤에야 점수를 받습니다. 충전기면 좋은 점수, 계단이면 나쁜 점수입니다' },
-          { from: 4 * BEAT, text: '점수가 높은 길을 시도로 찾아가는 일을 reinforcement learning 이라 부릅니다' },
+          { from: 3 * BEAT, text: '움직여 본 뒤에야 점수가 나옵니다' },
+          { from: 3 * BEAT + 60, text: '충전기면 좋은 점수, 계단이면 나쁜 점수입니다' },
+          { from: 4 * BEAT, text: '시도해 보며 점수가 높은 길을 찾는 방법이 있습니다' },
+          { from: 5 * BEAT, text: '이 방법을 reinforcement learning 이라 부릅니다' },
         ]}
       />
     </>
@@ -183,7 +185,7 @@ function Reward({ f }: { f: number }) {
 
 // ---------- chapter 2: two machines ----------
 
-const MACHINES_BEATS = 6
+const MACHINES_BEATS = 7
 const AX = 220
 const BX = 580
 
@@ -268,10 +270,12 @@ function Machines({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '이번에는 슬롯머신 두 대입니다. 어느 쪽이 동전을 더 주는지 모릅니다' },
           { from: 1 * BEAT, text: 'A 를 당기니 동전이 하나, B 를 당기니 한 개도 안 나왔습니다' },
-          { from: 2 * BEAT, text: '그러면 A 가 낫다고 믿고, 계속 A 만 당기게 되기 쉽습니다' },
-          { from: 3 * BEAT, text: '하지만 B 는 첫 번에 운이 나빴을 뿐입니다. 오래 당기면 B 가 더 많이 줍니다' },
+          { from: 2 * BEAT, text: '그러면 A 가 낫다고 믿고, A 만 당기기 쉽습니다' },
+          { from: 3 * BEAT, text: '하지만 B 는 첫 번에 운이 나빴을 뿐입니다' },
+          { from: 3 * BEAT + 60, text: '오래 당기면 B 가 더 많이 줍니다' },
           { from: 4 * BEAT, text: '그래서 믿는 쪽을 주로 당기되, 가끔은 다른 쪽도 일부러 당겨 봅니다' },
-          { from: 5 * BEAT, text: '덜 당겨 본 기계일수록 기대를 더 겁니다. 이런 시험을 exploration 이라 부릅니다' },
+          { from: 5 * BEAT, text: '덜 당겨 본 기계일수록 기대를 더 겁니다' },
+          { from: 6 * BEAT, text: '이런 시험을 exploration 이라 부릅니다' },
         ]}
       />
     </>
@@ -358,7 +362,7 @@ function Mdp({ f }: { f: number }) {
         frame={f}
         items={[
           { from: 0 * BEAT, text: '청소기는 한 칸 움직이면 서 있는 자리가 바뀝니다' },
-          { from: 1 * BEAT, text: '자리가 바뀌면 갈 수 있는 길도, 받을 점수도 달라집니다' },
+          { from: 1 * BEAT, text: '자리가 바뀌면 갈 수 있는 길도, 얻을 점수도 달라집니다' },
           { from: 2 * BEAT, text: '바닥이 미끄러우면 가려던 쪽으로 못 갈 때도 있습니다' },
           { from: 3 * BEAT, text: '충전기까지 가는 길은 짧은 길도 있고 돌아가는 길도 있습니다' },
           { from: 4 * BEAT, text: '같은 점수라도 늦게 받을수록 조금씩 깎아서 셉니다' },
@@ -447,12 +451,13 @@ function Spread({ f }: { f: number }) {
       <Captions
         frame={f}
         items={[
-          { from: 0 * BEAT, text: '충전기 바로 옆 자리는 한 걸음이면 점수를 받으니 좋은 자리입니다' },
+          { from: 0 * BEAT, text: '충전기 바로 옆 자리는 한 걸음이면 점수를 얻으니 좋은 자리입니다' },
           { from: 1 * BEAT, text: '그 옆 자리는 한 걸음 더 멀어서 조금 덜 좋습니다' },
           { from: 2 * BEAT, text: '이렇게 좋은 정도가 한 걸음씩 거꾸로 전해집니다' },
           { from: 3 * BEAT, text: '출발 칸까지 전해지면, 이웃 자리를 비교해 길을 고를 수 있습니다' },
           { from: 4 * BEAT, text: '계단 자리는 좋지 않아서, 고른 길이 그쪽을 비켜 갑니다' },
-          { from: 5 * BEAT, text: '이 정도를 value 라 하고, 구하는 방법을 value iteration 이라 부릅니다' },
+          { from: 5 * BEAT, text: '이 정도를 value 라고 합니다' },
+          { from: 5 * BEAT + 60, text: '구하는 방법은 value iteration 입니다' },
         ]}
       />
     </>
@@ -515,8 +520,9 @@ function Learn({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '그런데 바닥이 얼마나 미끄러운지 로봇은 미리 모릅니다' },
           { from: 1 * BEAT, text: '그래서 직접 움직여 보고, 겪은 일만으로 기억 표를 고칩니다' },
-          { from: 2 * BEAT, text: '충전기에 닿은 경험이 바로 앞 칸의 표를 고쳐 놓습니다' },
-          { from: 3 * BEAT, text: '되풀이할수록 기억이 출발 칸까지 올라옵니다. 이 방법을 Q-learning 이라 부릅니다' },
+          { from: 2 * BEAT, text: '로봇은 충전기에 닿은 경험으로 바로 앞 칸의 표를 고칩니다' },
+          { from: 3 * BEAT, text: '되풀이할수록 기억이 출발 칸까지 올라옵니다' },
+          { from: 3 * BEAT + 60, text: '이 방법을 Q-learning 이라 부릅니다' },
         ]}
       />
     </>
@@ -525,7 +531,7 @@ function Learn({ f }: { f: number }) {
 
 // ---------- chapter 6: a robot arm ----------
 
-const ARM_BEATS = 4
+const ARM_BEATS = 5
 const BASE = { x: 130, y: 236 }
 const TARGET = { x: 640, y: 112 }
 const TRAIL = Array.from({ length: 7 }, (_, i) => {
@@ -579,8 +585,9 @@ function Arm({ f }: { f: number }) {
         items={[
           { from: 0 * BEAT, text: '로봇 팔이 손끝을 목표점에 가져가는 과제도 같은 구조입니다' },
           { from: 1 * BEAT, text: '점수는 목표에 닿은 마지막에야 나옵니다' },
-          { from: 2 * BEAT, text: '끝의 점수가 앞의 움직임으로 거꾸로 전해져, 어느 움직임이 좋았는지 가려냅니다' },
-          { from: 3 * BEAT, text: '점수를 어떻게 주느냐가 배울 행동을 정합니다. 가까워질수록 더 주면 빨리 배웁니다' },
+          { from: 2 * BEAT, text: '끝의 점수가 앞의 움직임으로 거꾸로 전해져 좋은 움직임을 가려냅니다' },
+          { from: 3 * BEAT, text: '점수를 어떻게 주느냐가 배울 행동을 정합니다' },
+          { from: 4 * BEAT, text: '가까워질수록 점수를 더 주면 빨리 배웁니다' },
         ]}
       />
     </>
@@ -588,11 +595,11 @@ function Arm({ f }: { f: number }) {
 }
 
 const CHAPTERS = [
-  { title: '점수로 배우기', beats: REWARD_BEATS, Scene: Reward },
-  { title: '두 기계 중 고르기', beats: MACHINES_BEATS, Scene: Machines },
+  { title: '점수 기반 학습', beats: REWARD_BEATS, Scene: Reward },
+  { title: '두 기계의 선택', beats: MACHINES_BEATS, Scene: Machines },
   { title: '이어진 길', beats: MDP_BEATS, Scene: Mdp },
-  { title: '좋은 자리 전하기', beats: SPREAD_BEATS, Scene: Spread },
-  { title: '겪어서 배우기', beats: LEARN_BEATS, Scene: Learn },
+  { title: '가치 전파', beats: SPREAD_BEATS, Scene: Spread },
+  { title: '경험 기반 학습', beats: LEARN_BEATS, Scene: Learn },
   { title: '로봇 팔', beats: ARM_BEATS, Scene: Arm },
 ].reduce<{ title: string; from: number; to: number; Scene: (p: { f: number }) => ReactElement }[]>((acc, ch) => {
   const from = acc.length ? acc[acc.length - 1].to : 0

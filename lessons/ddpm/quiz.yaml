@@ -1,4 +1,4 @@
-# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 낸다.
+# 강의 퀴즈. topic 하나가 한 문항이고, 다시 풀면 지난 회차의 다음 variant 를 보인다.
 # answer 는 choices 의 0부터 센 번호다.
 
 - topic: forward-process
@@ -55,14 +55,14 @@
         DDPM 원 논문은 $T = 1000$ 에 $\beta_t$ 를 0.0001 ~ 0.02 처럼 작게 잡았다. step 을 5 개로 줄이고 $\beta_t$ 를 크게
         잡으면 안 되는 이유는 무엇인가?
       choices:
-        - '한 step 의 변화가 크면 맞혀야 할 직전 값이 여러 무리로 갈라져, 종 모양 하나를 가정한 reverse step 이 맞지 않는다'
+        - '한 step 의 변화가 크면 맞혀야 할 직전 값이 여러 봉우리로 갈라져, 종 모양 하나를 가정한 reverse step 이 맞지 않는다'
         - 'step 이 적으면 forward process 의 끝이 $\mathcal N(0, 1)$ 보다 넓게 퍼져서 출발점과 맞지 않기 때문이다'
         - '$\beta_t$ 가 크면 학습할 때 정답 noise 의 크기도 함께 커져서 loss 가 발산하기 때문이다'
         - 'GPU 메모리가 step 수에 반비례해서, step 을 적게 잡으면 한 step 의 계산이 메모리를 넘기 때문이다'
       answer: 0
       explanation: |
         reverse step 은 $x_{t-1}$ 이 $x_t$ 근처의 봉우리 하나로 몰려 있다고 보고 그 가운데와 폭을 맞힌다. step 이 크면 데이터가 갈라져
-        있을 때 직전 값도 여러 무리로 갈라지고, 종 모양 하나로 맞히면 데이터에 없는 평균에 놓인다. 끝이 넓게 퍼진다는 보기는 틀렸는데,
+        있을 때 직전 값도 여러 봉우리로 갈라지고, 종 모양 하나로 맞히면 데이터에 없는 평균에 놓인다. 끝이 넓게 퍼진다는 보기는 틀렸는데,
         계수의 제곱 합이 1 이라 분산은 1 을 넘지 않는다. loss 가 발산한다는 보기도 틀렸고, 정답 noise 는 $\beta_t$ 와 상관없이 늘 표준
         정규분포에서 뽑는다. sampling 은 step 을 하나씩 밟으므로 GPU 메모리는 step 수와 관계없다.
     - question: |
@@ -154,13 +154,13 @@
         sampling 과 헷갈린 것이다. forward step 을 차례로 밟는다는 보기도 틀렸고, 한 번에 건너뛰는 식이 있어 차례로 밟을 필요가 없다.
         encoder 와 decoder 로 되살리는 것은 VAE 의 학습이다.
     - question: |
-        데이터가 서로 떨어진 두 무리로 이루어져 있을 때, DDPM 의 noise 예측 loss 가 학습을 아무리 오래 해도 0 이 되지 않는 이유는
+        데이터가 서로 떨어진 두 봉우리로 이루어져 있을 때, DDPM 의 noise 예측 loss 가 학습을 아봉우리 오래 해도 0 이 되지 않는 이유는
         무엇인가?
       choices:
-        - 'network 가 너무 작아서, 떨어진 두 무리의 noise 를 한꺼번에 정확히 표현할 parameter 가 모자라기 때문이다'
+        - 'network 가 너무 작아서, 떨어진 두 봉우리의 noise 를 한꺼번에 정확히 표현할 parameter 가 모자라기 때문이다'
         - 'learning rate 가 0 이 아니라서 weight 가 최솟값 근처에서 끝까지 흔들리기 때문이다'
         - '정답 noise 를 학습 예마다 새로 뽑으므로, 고정된 정답이 없어 loss 를 제대로 계산할 수 없기 때문이다'
-        - '큰 $t$ 에서는 같은 $x_t$ 가 두 무리 어느 쪽에서도 올 수 있어 정답 noise 가 여럿이기 때문이다'
+        - '큰 $t$ 에서는 같은 $x_t$ 가 두 봉우리 어느 쪽에서도 올 수 있어 정답 noise 가 여럿이기 때문이다'
       answer: 3
       explanation: |
         $x_t$ 는 noise 가 섞인 값이라, noise 가 클 때는 같은 값이 서로 다른 원래 값에서 나올 수 있고 그때마다 정답 noise 도 다르다.
@@ -195,7 +195,7 @@
         - '아무 변화가 없다. 새 noise 는 평균이 0 이라 결과에 영향을 주지 않는다'
       answer: 1
       explanation: |
-        reverse step 의 괄호 안 계산은 $x_{t-1}$ 이 있을 법한 범위의 가운데를 낸다. 같은 $x_t$ 에 이를 수 있는 $x_{t-1}$ 은 그 근처에 퍼져
+        reverse step 의 괄호 안 계산은 $x_{t-1}$ 이 있을 법한 범위의 가운데를 출력한다. 같은 $x_t$ 에 이를 수 있는 $x_{t-1}$ 은 그 근처에 퍼져
         있으므로 새 noise 로 그 범위에서 하나를 뽑아야 데이터의 퍼진 모양이 살아난다. 빼면 가운데만 따라가 sample 이 봉우리 안쪽에 좁게
         몰린다. 더 정확해진다는 보기는 퍼진 정도가 줄어드는 효과를 놓쳤다. 값이 발산한다는 보기도 틀렸고, 가운데만 따라가도 값은
         데이터 근처에 머문다. 평균이 0 이라 영향이 없다는 보기는 새 noise 가 매 step 퍼진 정도를 더한다는 점을 놓쳤다.
@@ -243,19 +243,19 @@
         않는다. 학습 loss 를 바꿔 다시 학습한다는 보기는 틀렸고, DDIM 은 이미 학습한 network 를 그대로 쓴다. schedule 을 바꿔 $T = 10$ 으로 다시
         학습한다는 보기도 틀렸는데, 학습 schedule 은 그대로 두고 sampling 만 바꾼다. batch 로 묶는 것은 계산 양을 줄이지 않는다.
     - question: |
-        DDIM 으로 sampling step 수를 계속 줄여 결국 한 번에 noise 에서 데이터로 건너뛰면, 데이터가 떨어진 두 무리일 때 결과는
+        DDIM 으로 sampling step 수를 계속 줄여 결국 한 번에 noise 에서 데이터로 건너뛰면, 데이터가 떨어진 두 봉우리일 때 결과는
         어떻게 되는가?
       choices:
-        - 'network 가 출발 noise 를 보고 두 무리 중 하나를 골라서, 그 무리의 값이 정확히 하나 나온다'
+        - 'network 가 출발 noise 를 보고 두 봉우리 중 하나를 골라서, 그 봉우리의 값이 정확히 하나 나온다'
         - 'step 을 하나도 밟지 않은 것과 같아서, 출발 noise 가 그대로 출력된다'
-        - '어림한 원래 값이 그대로 나오는데, 이 값은 두 무리의 평균이라 데이터에 없는 값일 수 있다'
+        - '어림한 원래 값이 그대로 나오는데, 이 값은 두 봉우리의 평균이라 데이터에 없는 값일 수 있다'
         - '한 번에 너무 멀리 건너뛰어 계산이 불안정해지고, 값이 무한히 커진다'
       answer: 2
       explanation: |
-        한 번에 건너뛰면 첫 step 의 $\hat x_0$ 가 그대로 sample 이 된다. noise 가 큰 step 에서는 어느 무리에서 왔는지 알기 어려워
-        network 가 정답들의 평균에 가까운 값을 내므로, 결과는 두 무리 사이에 놓일 수 있다. 여러 step 으로 나눠야 무리를 고를 기회가 생긴다.
-        network 가 무리 하나를 골라 정확히 낸다는 보기는 이 평균 효과를 놓쳤다. 출발 noise 를 그대로 낸다는 보기도 틀렸고, 결과는 network 가 어림한
-        $\hat x_0$ 다. 값이 발산한다는 보기는 틀렸는데, $\hat x_0$ 는 두 무리 사이의 유한한 값이다.
+        한 번에 건너뛰면 첫 step 의 $\hat x_0$ 가 그대로 sample 이 된다. noise 가 큰 step 에서는 어느 봉우리에서 왔는지 알기 어려워
+        network 가 정답들의 평균에 가까운 값을 출력하므로, 결과는 두 봉우리 사이에 놓일 수 있다. 여러 step 으로 나눠야 봉우리를 고를 기회가 생긴다.
+        network 가 봉우리 하나를 골라 정확히 출력한다는 보기는 이 평균 효과를 놓쳤다. 출발 noise 를 그대로 출력한다는 보기도 틀렸고, 결과는 network 가 어림한
+        $\hat x_0$ 다. 값이 발산한다는 보기는 틀렸는데, $\hat x_0$ 는 두 봉우리 사이의 유한한 값이다.
     - question: |
         Diffusion Policy 는 100 step schedule 로 학습하고 실제 로봇에서는 DDIM 으로 10 step 만 밟았다. 그 이유로 가장 알맞은 것은?
       choices:
@@ -266,7 +266,7 @@
       answer: 1
       explanation: |
         sampling 시간은 network 를 쓰는 횟수에 비례해서, 100 step 을 다 밟으면 action 을 만드는 데 열 배 오래 걸린다. 논문 본문에 따르면 DDIM 10 step
-        으로 RTX 3080 에서 0.1 초가 걸렸다. 품질이 항상 더 좋다는 보기는 틀렸고, step 을 줄이면 품질이 같거나 조금 떨어진다. GPU 메모리를
+        으로 Nvidia 3080 에서 0.1 초가 걸렸다. 품질이 항상 더 좋다는 보기는 틀렸고, step 을 줄이면 품질이 같거나 조금 떨어진다. GPU 메모리를
         이유로 든 보기도 틀렸는데, PushT 의 action chunk 는 숫자 32 개로 그림보다 훨씬 작다. DDIM 은 데이터 양과 관계없이 쓸 수 있다.
 
 - topic: multimodal
@@ -274,7 +274,7 @@
   section: 1-차원-두-봉우리
   variants:
     - question: |
-        DDPM 의 network 도 MSE 로 학습해서 평균을 낸다. 그런데도 봉우리가 둘인 데이터에서 sample 이 봉우리 사이에 거의 놓이지
+        DDPM 의 network 도 MSE 로 학습해서 평균을 출력한다. 그런데도 봉우리가 둘인 데이터에서 sample 이 봉우리 사이에 거의 놓이지
         않는 이유는 무엇인가?
       choices:
         - 'DDPM 은 평균을 내지 않도록 별도의 classification loss 를 함께 쓰기 때문이다'
@@ -297,7 +297,7 @@
       answer: 0
       explanation: |
         decoder 는 weight 를 곱하고 더하는 계산이라 출력이 한 값에서 다른 값으로 건너뛰지 못한다. 그래서 $\mathcal N(0, I)$ 에서 뽑은 latent
-        일부는 두 봉우리 사이로 가는 출력을 낸다. latent 의 차원이 크다는 보기는 틀렸고, 보통 latent 는 데이터보다 차원이 작다. latent 를 쓰지 않는다는 보기도
+        일부는 두 봉우리 사이로 가는 출력을 출력한다. latent 의 차원이 크다는 보기는 틀렸고, 보통 latent 는 데이터보다 차원이 작다. latent 를 쓰지 않는다는 보기도
         틀렸는데, VAE 의 sampling 은 latent 를 뽑아 decoder 에 넣는 방식이다. KL 항은 latent 를 prior 쪽으로 당기는 항이지 출력을 데이터 전체의 중심으로 모으는 항이 아니다.
     - question: |
         데이터가 $+2$ 와 $-2$ 반반일 때, noise 가 아주 큰 step 에서 noise 를 정확히 맞히는 network 가 어림하는 원래 값은 어느
@@ -305,14 +305,14 @@
       choices:
         - '$+2$. 두 값이 반반이면 network 는 언제나 더 큰 쪽을 고르도록 학습된다'
         - '0 근처. 어느 쪽에서 왔는지 거의 알 수 없어, 두 값을 반반 섞은 평균에 가깝다'
-        - '$x_t$ 와 같은 값. noise 가 크면 network 는 원래 값을 어림하지 않고 입력을 그대로 낸다'
+        - '$x_t$ 와 같은 값. noise 가 크면 network 는 원래 값을 어림하지 않고 입력을 그대로 출력한다'
         - '$\pm 2$ 중 출발 noise 와 부호가 같은 값. 부호만 보면 어느 쪽에서 왔는지 알 수 있다'
       answer: 1
       explanation: |
-        MSE 로 학습한 network 는 같은 입력에 대한 정답들을 가능성으로 섞은 평균을 낸다. noise 가 크면 $+2$ 에서 온 $x_t$ 와 $-2$ 에서 온
+        MSE 로 학습한 network 는 같은 입력에 대한 정답들을 가능성으로 섞은 평균을 출력한다. noise 가 크면 $+2$ 에서 온 $x_t$ 와 $-2$ 에서 온
         $x_t$ 의 분포가 크게 겹쳐 가능성이 반반에 가까우므로 추정은 0 근처다. noise 가 작아질수록 한쪽 가능성이 커져 추정이 $\pm 2$ 로
-        다가간다. 언제나 큰 쪽을 고른다는 보기는 틀렸고, network 에는 그런 규칙이 없다. $x_t$ 와 같은 값을 낸다는 보기도 틀렸는데, network 는 어느
-        step 에서든 원래 값을 어림한다. 출발 noise 와 부호가 같은 값을 정확히 낸다는 보기는 noise 가 클 때 어느 쪽인지 거의 알 수 없다는 점을
+        다가간다. 언제나 큰 쪽을 고른다는 보기는 틀렸고, network 에는 그런 규칙이 없다. $x_t$ 와 같은 값을 출력한다는 보기도 틀렸는데, network 는 어느
+        step 에서든 원래 값을 어림한다. 출발 noise 와 부호가 같은 값을 정확히 출력한다는 보기는 noise 가 클 때 어느 쪽인지 거의 알 수 없다는 점을
         놓쳤다.
 
 - topic: diffusion-policy
@@ -323,21 +323,21 @@
         상자를 왼쪽과 오른쪽으로 비켜 간 시연이 반반 섞인 데이터로 policy 를 학습했다. MSE 로 action 을 직접 맞히는 policy 와
         Diffusion Policy 의 행동 차이로 맞는 것은?
       choices:
-        - '둘 다 가운데 길을 낸다. 두 policy 모두 제곱 오차로 학습해 평균을 내기 때문이다'
-        - 'MSE policy 는 왼쪽 길만 내고, Diffusion Policy 는 오른쪽 길만 낸다'
-        - 'MSE policy 는 두 시연의 평균인 가운데 길로 부딪히고, Diffusion Policy 는 한쪽 길을 낸다'
-        - 'MSE policy 는 실행마다 두 길을 번갈아 내고, Diffusion Policy 는 두 길 사이의 가운데 길을 낸다'
+        - '둘 다 가운데 길을 출력한다. 두 policy 모두 제곱 오차로 학습해 평균을 출력하기 때문이다'
+        - 'MSE policy 는 왼쪽 길만 출력하고, Diffusion Policy 는 오른쪽 길만 출력한다'
+        - 'MSE policy 는 두 시연의 평균인 가운데 길로 부딪히고, Diffusion Policy 는 한쪽 길을 출력한다'
+        - 'MSE policy 는 실행마다 두 길을 번갈아 출력하고, Diffusion Policy 는 두 길 사이의 가운데 길을 출력한다'
       answer: 2
       explanation: |
-        MSE policy 는 같은 관측에 대한 정답들의 평균을 출력하므로 정답이 둘로 갈라지면 데이터에 없던 가운데 길을 낸다. Diffusion Policy 도
+        MSE policy 는 같은 관측에 대한 정답들의 평균을 출력하므로 정답이 둘로 갈라지면 데이터에 없던 가운데 길을 출력한다. Diffusion Policy 도
         noise 를 제곱 오차로 학습하지만 그 평균은 denoising step 안에서만 쓰여, sample 은 시연에 있던 길 하나에 놓인다. 둘 다 가운데
-        길을 낸다는 보기는 이 차이를 놓쳤다. MSE policy 는 왼쪽 길만 내고 Diffusion Policy 는 오른쪽 길만 낸다는 보기도 틀렸다. MSE policy 는
-        가운데 길을 내고, Diffusion Policy 는 sampling 할 때마다 두 길 중 하나를 낸다. MSE policy 가 두 길을 번갈아 낸다는 보기는 틀렸는데, MSE policy 는
-        같은 관측에 늘 같은 출력을 낸다.
+        길을 출력한다는 보기는 이 차이를 놓쳤다. MSE policy 는 왼쪽 길만 출력하고 Diffusion Policy 는 오른쪽 길만 출력한다는 보기도 틀렸다. MSE policy 는
+        가운데 길을 출력하고, Diffusion Policy 는 sampling 할 때마다 두 길 중 하나를 출력한다. MSE policy 가 두 길을 번갈아 출력한다는 보기는 틀렸는데, MSE policy 는
+        같은 관측에 늘 같은 출력을 출력한다.
     - question: |
         Diffusion Policy 에서 DDPM 의 데이터 $x_0$ 와 조건은 각각 무엇인가?
       choices:
-        - '$x_0$ 는 카메라 이미지이고, 조건은 시연에서 꺼낸 action 이라 장면 그림을 만들어 낸다'
+        - '$x_0$ 는 카메라 이미지이고, 조건은 시연에서 꺼낸 action 이라 장면 그림을 만들어 출력한다'
         - '$x_0$ 는 여러 step 의 action 을 묶은 action chunk 이고, 최근 관측이 조건이다'
         - '$x_0$ 는 로봇의 다음 관측이고, 조건은 지금 action 이라 action 의 결과를 예측한다'
         - '$x_0$ 는 다음 step 의 action 하나이고, 조건 없이 noise 만으로 action 을 만든다'
@@ -353,7 +353,7 @@
         를 비워 두었다. 추론할 때 network 를 몇 번 쓰고, 논문의 실물 로봇처럼 줄이려면 무엇을 바꿔야 하는가?
       choices:
         - '10 번 쓴다. 비워 두면 논문의 실물 설정인 DDIM 10 step 이 기본값이라 바꿀 것이 없다'
-        - '1 번 쓴다. 학습이 끝난 policy 는 denoising 없이 action chunk 를 한 번에 낸다'
+        - '1 번 쓴다. 학습이 끝난 policy 는 denoising 없이 action chunk 를 한 번에 출력한다'
         - '100 번 쓴다. sampling step 수는 학습 step 수를 따르므로 `num_train_timesteps` 를 10 으로 바꿔 처음부터 다시 학습해야 한다'
         - '100 번. `noise_scheduler_type` 을 DDIM 으로, `num_inference_steps` 를 10 으로만 바꾸면 되고 다시 학습하지 않는다'
       answer: 3
