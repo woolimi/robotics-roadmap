@@ -50,8 +50,8 @@ simulation 과 실물 사이의 이런 차이를 **reality gap**(sim-to-real gap
 배워 simulation 에 넣고, 마찰과 질량 같은 숫자를 episode 마다 바꾸고, 센서 값에 noise 를 더해 이 차이를 메웁니다. 여기에 쉬운 지형에서 어려운 지형으로
 옮겨 가며 학습하는 curriculum 을 더하면, 처음부터 어려운 지형에서 시작해 학습이 풀리지 않는 문제를 피할 수 있습니다.
 
-Rudin 등(2021)은 이런 방법을 넣은 simulation 을 NVIDIA 의 Isaac Gym(GPU 에서 simulation 과 학습을 함께 돌려 로봇 수천 대를 동시에 움직이는 simulator)에서
-돌렸습니다. GPU 한 장으로 ANYmal 의 평지 보행은 4 분 안에 학습했고, 계단과 경사가 있는 지형의 보행은 20 분 안에 학습해 실제 로봇에 옮겼습니다.
+Rudin 등(2021)은 이런 방법을 넣은 simulation 을 NVIDIA 의 Isaac Gym(GPU 에서 simulation 과 학습을 함께 실행해 로봇 수천 대를 동시에 움직이는 simulator)에서
+실행했습니다. GPU 한 장으로 ANYmal 의 평지 보행은 4 분 안에 학습했고, 계단과 경사가 있는 지형의 보행은 20 분 안에 학습해 실제 로봇에 옮겼습니다.
 이 논문의 코드가 legged_gym 입니다.
 
 ## 보행 policy 의 observation 과 action
@@ -579,7 +579,7 @@ legged_gym 은 한 변이 8 m 인 지형 칸을 가로 20 줄(지형 종류) × 
 실제 로봇에서는 LiDAR 높이 지도가 완벽하지 않아 빨리 걸을 때 실패가 늘어서, 명령 속도의 최댓값을 0.6 m/s 로 낮춰 계단을 오르내렸습니다.
 
 Lee 등은 지형을 정하는 숫자(계단의 높이·폭 등)를 고를 때, policy 가 명령한 방향으로 0.2 m/s 보다 빨리 나아가는 step 의 비율(0 ~ 1)이 0.5 ~ 0.9 인
-지형이 많이 뽑히도록 했습니다. 너무 쉽지도 어렵지도 않은 지형입니다. 후보 숫자 묶음을 여러 개 두고 그 비율이 범위에 든 후보 근처에서 다시 뽑아 가는 방법을
+지형이 많이 뽑히도록 했는데, 너무 쉽지도 어렵지도 않은 지형입니다. 후보 숫자 묶음을 여러 개 두고 그 비율이 범위에 든 후보 근처에서 다시 뽑아 가는 방법을
 particle filter 라고 하며, 저자들은 이 방법으로 숫자의 분포를 고쳐 갔습니다.
 
 curriculum 은 reward 에도 씁니다. Hwangbo 등은 penalty 가 처음부터 크면 policy 가 가만히 서 있기를 배워서, penalty weight 에 처음에는 0.3 을 곱했다가
@@ -621,8 +621,8 @@ teacher 의 출력은 action 말고도 하나 더 있습니다. teacher 안의 �
 이를 **latent vector** $l^T$ 라고 합니다. latent 는 데이터에 직접 적혀 있지 않고 학습으로 정해지는 숫자 묶음입니다([VAE](../vae/README.md)).
 
 예를 들어 뒤에 나오는 RMA(Kumar 등 2021)는 simulation 의 숫자 17 개를 작은 network 로 숫자 8 개로 줄입니다. 17 개는 마찰 계수 1 개, 지형 높이 1 개, 짐의
-질량과 위치 3 개, motor 세기 12 개입니다. 이렇게 줄인 값이 latent 입니다. Lee 등의 teacher 는 위 1 번 목록의 항목을 입력으로 써서 17 개와 다르지만, 작은 network 로 요약한다는
-점은 같습니다. 어떤 8 개로 줄일지는 사람이 정하지 않고,
+질량과 위치 3 개, motor 세기 12 개입니다. 이렇게 줄인 값이 latent 입니다. Lee 등의 teacher 는 입력이 위 1 번 목록의 항목이라 17 개와 다르지만, 작은 network 로 요약하는 것은
+같습니다. 어떤 8 개로 줄일지는 사람이 정하지 않고,
 teacher 를 reinforcement learning 으로 학습하는 동안 network 가 스스로 정합니다.
 
 student 는 teacher 의 action $a^T$ 와 자신의 action $a^S$ 의 차이 제곱에, teacher 의 latent $l^T$ 와 센서 이력으로 추정한 $l^S$ 의 차이 제곱을 더한 값을 loss 로 학습합니다.

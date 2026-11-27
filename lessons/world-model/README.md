@@ -195,7 +195,7 @@ step 의 예측입니다.
 
 action 을 차례로 넣어 여러 step 을 이어 계산하는 것을
 rollout 이라고 하는데, world model 안에서만 하는 rollout 은 따로 **상상 속 rollout**(imagination)이라고 부릅니다. Dreamer(arXiv 2019 년 12 월) 논문
-제목의 "Latent Imagination" 이 latent 안에서 하는 이 rollout 입니다. 이 rollout 은 중간에 실제 관측을 보고 고치지 않고 처음 정한 action 만 끝까지
+제목의 "Latent Imagination" 은 latent 안에서 하는 이 rollout 을 가리킵니다. 이 rollout 은 중간에 실제 관측을 보고 고치지 않고 처음 정한 action 만 끝까지
 넣으므로 **open-loop** 라고 합니다. [PID Control](../pid-control/README.md) 의 feedback loop 처럼 결과를 다시 재서 고치는 방식은 closed-loop 입니다.
 
 <details><summary><b>심화: world model 의 일반 식</b></summary>
@@ -377,7 +377,7 @@ step 2 의 예측 1.44 는 이미 0.2 만큼 틀린 1.2 를 받아 다시 1.2 �
 world model 은 B 가 두 번만 움직여도 충전기에 닿는다고 예측하므로 B 를 고르지만, 실제로 B 를 하면 칸 3 에서 멈춰 합이 $-4$ 로 A 의 $-3$ 보다
 나쁩니다. planning 은 예측 점수가 가장 높은 행동을 고르는 방법이라서, model 이 점수를 실제보다 높게 예측하는 행동이 있으면 그 행동이 뽑힙니다.
 
-Ha 와 Schmidhuber 의 World Models(2018 년 3 월)에서도 controller 가 world model 이 틀린 부분에 맞게 학습됐습니다. 저자들은 VizDoom 게임의 world
+Ha 와 Schmidhuber 의 World Models(2018 년 3 월)에서도 controller 는 world model 이 틀린 부분에 맞게 학습했습니다. 저자들은 VizDoom 게임의 world
 model 이 만든 가상 환경 안에서만 controller 를 학습했습니다. 이 world model 은 다음 장면을 확률 분포로 예측하고, 온도 $\tau$ 는 그 분포에서
 값을 뽑을 때의 무작위성을 정하는 값이며 작을수록 무작위성이 낮습니다.
 
@@ -390,7 +390,7 @@ $\tau = 0.1$ 로 무작위성을 낮추자 가상 환경의 괴물은 불덩이�
 방법은 Dreamer 절에서 봅니다.
 
 학습에는 **multi-step loss** 를 쓰기도 합니다. 실제 이미지에서 얻은 $z_0$ 하나에서 출발해 action 만 주고 여러 step 을 펼친 뒤, 펼친 예측마다
-실제 latent 와 비교하는 loss 입니다. 한 step 씩 배우면 학습 때는 실제 latent 에서 출발합니다. planning 때는 자기 예측에서 출발합니다.
+실제 latent 와 비교하는 loss 입니다. 한 step 씩 배우면 학습 때는 실제 latent 에서 출발하지만, planning 때는 자기 예측에서 출발합니다.
 multi-step loss 는 이 차이를 학습 단계에서부터 loss 에 넣습니다. 다만 아래 표의 PlaNet 과 Dreamer 는 multi-step loss 를 최종 agent 에 넣지 않았습니다.
 
 표에 나오는 세 이름을 먼저 정리합니다. latent overshooting 은 PlaNet 이 제안한 multi-step loss 로, 여러 step 앞의 예측이 그 시점의 이미지로 구한
@@ -542,7 +542,8 @@ critic 을 둡니다. 학습은 아래 순서로 합니다.
 4. 같은 return 을 정답으로 삼아 critic 의 weight 를 고칩니다
 
 예를 들어 한 상상 rollout 에서 예측 reward 의 합이 $-9$ 이고 15 step 뒤 latent 의 critic value 가 $-2$ 라면 return 은 $-9 + (-2) = -11$ 입니다.
-이 예는 계산을 줄이려고 할인하지 않았고, 논문은 $\gamma = 0.99$ 로 할인하고 여러 길이의 return 을 $\lambda = 0.95$ 로 섞어 씁니다. 이 섞기는 PPO 강의의 GAE 와 같은 방식으로, 짧은 rollout 의 return 과 긴 rollout 의 return 에 비중을 나눠 더하는 것입니다.
+
+이 예는 계산을 줄이려고 할인하지 않았고, 논문은 $\gamma = 0.99$ 로 할인하고 여러 길이의 return 을 $\lambda = 0.95$ 로 섞어 씁니다. 이렇게 섞는 방식은 PPO 강의의 GAE 와 같아서, 짧은 rollout 의 return 과 긴 rollout 의 return 에 비중을 나눠 더합니다.
 
 actor 를 고치는 방법은 [Policy Gradient](../policy-gradient/README.md) 와 다릅니다. Dreamer 는 action 에서 다음 latent 를 만드는 $f$, reward 를 예측하는
 $g$, value 를 예측하는 critic 이 모두 neural network 라서 return 을 actor 의 weight 로 미분할 수 있습니다(저자들은 reparameterization 으로 action 을

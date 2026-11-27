@@ -71,7 +71,7 @@ action 사이의 간격은 $1 \div 3 \approx 0.33$ 초입니다.
 
 [Behavior Cloning](../behavior-cloning/README.md) 의 팔은 관절 6 개와 집게, 모두 7 개의 목표 각도를 action 으로 출력했습니다. RT-1 의
 팔 action 은 관절 각도 대신 손끝을 옮기고 돌릴 양이지만 둘 다 차원마다 범위가 정해진 연속된 숫자라서, 이 강의의 binning 은 각도를 예로
-듭니다. 앞 절들은 상자 앞 장면의 핸들 각도($-50$° ~ $+50$°)이고, 칸 256 개 절부터는 팔 관절 1 의 각도($-128$° ~ $+128$°)입니다.
+듭니다. 앞 절들의 예는 상자 앞 장면의 핸들 각도($-50$° ~ $+50$°)이고, 칸 256 개 절부터의 예는 팔 관절 1 의 각도($-128$° ~ $+128$°)입니다.
 
 ## 칸별 확률
 
@@ -448,7 +448,7 @@ dataset)으로 학습한 pretrained weight 에서 시작합니다.
 
 격자의 자리마다 token 을 두므로 캔이 사진의 어느 구역에 있는지가 token 의 위치로 남습니다. 지시를 섞는 층까지 포함한 이 부분의 parameter 는
 약 1,600 만 개입니다. ImageNet pretraining 없이 처음부터 학습하면 처음 보는 지시의 성공률이 76% 에서 43% 로 떨어졌는데, 저자들은 ImageNet 의
-다양한 사진에서 배운 것이 새 지시와 새 환경에서도 해내는 능력, 곧 일반화에 크게 도움이 된다고 보았습니다.
+다양한 사진에서 배운 것이 새 지시와 새 환경에서도 해내는 능력인 일반화에 크게 도움이 된다고 보았습니다.
 
 **확인 문제.** 사진이 6 장이 아니라 4 장이라면 EfficientNet 이 만드는 image token 은 모두 몇 개일까요?
 
@@ -477,8 +477,8 @@ feature 를 일찍 뽑을 수 있다고 설명합니다.
 더해 $y = \gamma \hat x + \beta$ 를 만드는데, 학습이 끝나면 $\gamma$(gamma)와 $\beta$(beta)는 어떤 사진에나 똑같습니다. FiLM 은 같은 꼴의
 계산을 하되 $\gamma$ 와 $\beta$ 를 지시의 embedding 에서 그때그때 만듭니다.
 
-FiLM 은 Feature-wise Linear Modulation 의 줄임말로 feature 의 channel 마다 곱하고 더해 값을 조절한다는 뜻이고, Perez 등이 2018 년에 사진에
-관한 질문에 답하는 모델을 위해 제안했습니다.
+FiLM 은 Feature-wise Linear Modulation 의 줄임말로, feature 의 channel 마다 곱하고 더해 값을 조절한다는 뜻입니다. Perez 등이 2018 년에
+사진에 관한 질문에 답하는 모델을 위해 제안했습니다.
 
 계산을 보이려고 크기를 줄인 이 예에서는 embedding 을 숫자 2 개로 줄여, "빨간 캔 집어" 는 $e = (1, 0)$ 으로 정하고 "초록 봉지 집어" 는
 $e = (0, 1)$ 로 정합니다. EfficientNet 중간의 feature map 은 가로세로 2 자리씩에 channel 2 개로 줄이는데, channel 1 은 빨간색이 얼마나
@@ -556,7 +556,7 @@ RT-1 은 83% 였습니다. 저자들은 지시를 일찍 섞는 FiLM 을 그 차
 
 $236{,}196 \div 2{,}304 \approx 102.5$ 라서, token 수가 약 10 분의 1 이 되면 점수 표는 약 $10 \times 10 = 100$ 분의 1 이 됩니다.
 
-token 81 개 가운데 8 개만 골라 남기면 나머지 73 개의 정보가 사라지므로, TokenLearner 는 고르지 않고 섞습니다. 출력 token 하나마다 입력
+token 81 개 가운데 8 개만 골라 남기면 나머지 73 개의 정보가 사라지므로, TokenLearner 는 81 개를 섞어서 8 개를 만듭니다. 출력 token 하나마다 입력
 token 81 개 각각에 weight 를 매기고, 그 weight 로 81 개의 가중 평균을 냅니다. 가중 평균은 값마다 정한 비율을 곱해 더하는 평균이고, 비율을
 모두 더하면 1 입니다. 크기를 줄여 입력 token 4 개를 출력 token 2 개로 합쳐 봅시다. token 하나는 숫자 2 개이고, 값과 weight 는 아래 표처럼
 둡니다.
@@ -576,7 +576,7 @@ $0.1 \times (4, 0) + 0.7 \times (0, 4) = (0.4, 2.8)$ 입니다. 출력 A 는 빨
 weight 는 사람이 정하지 않고 학습합니다. 공식 구현([`token_learner.py`](https://github.com/google-research/robotics_transformer/blob/master/tokenizers/token_learner.py))에서는
 작은 MLP 가 입력 token 마다 출력 token 8 개 몫의 점수를 계산하고, 출력 token 마다 81 개의 점수를 softmax 로 합이 1 인 weight 로 바꿉니다.
 weight 를 입력에서 계산하므로 사진마다 달라져서, 캔이 왼쪽에 있으면 왼쪽 구역 token 의 weight 가 커지고 오른쪽에 있으면 오른쪽 구역
-token 의 weight 가 커질 수 있습니다. 어떤 token 을 얼마나 섞을지 배운다(learn)는 뜻에서 이름이 TokenLearner 이고, 2021 년 Ryoo 등이
+token 의 weight 가 커질 수 있습니다. 어떤 token 을 얼마나 섞을지 배운다(learn)는 뜻에서 이름이 TokenLearner 입니다. 2021 년 Ryoo 등이
 이미지와 영상용으로 제안했습니다.
 
 사진 6 장의 token 8 개씩을 이어 붙인 48 개에는 몇 번째 사진의 몇 번째 token 인지 알 수 있도록 positional encoding 을 더합니다. 사진 6 장은

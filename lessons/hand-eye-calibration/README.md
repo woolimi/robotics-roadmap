@@ -128,12 +128,12 @@ camera 의 움직임이고, 두 장의 사진에서 추정한 target pose 로 �
 ![자세 두 개로 만드는 AX = XB. gripper 가 자세 1 에서 2 로 움직인 양 A 는 FK 로 계산하고, camera 가 움직인 양 B 는 두 장의 target pose 로 계산한다. gripper 1 에서 camera 2 로 가는 두 길이 같으므로 A X = X B 다](figures/he-axxb.svg)
 
 위 그림은 이 식의 뜻을 보여 줍니다. 행렬 곱은 오른쪽부터 적용하므로, 카메라 자세 1 의 좌표 $p$ 를 gripper 자세 2 의 좌표로 바꾸는
-길이 두 가지 있습니다.
+경로가 두 가지 있습니다.
 
 1. $AX$: 먼저 $X$ 로 camera 1 의 좌표를 gripper 1 의 좌표로 바꾸고, $A$ 로 gripper 2 의 좌표로 바꿉니다
 2. $XB$: 먼저 $B$ 로 camera 1 의 좌표를 camera 2 의 좌표로 바꾸고, $X$ 로 gripper 2 의 좌표로 바꿉니다
 
-카메라가 gripper 에 단단히 붙어 있어서 두 번의 $X$ 는 같은 행렬이므로 두 길은 같은 곳에 닿습니다. 이 식은 Shiu 와 Ahmad 가 1989 년에 손목에 단 센서의
+카메라가 gripper 에 단단히 붙어 있어서 두 번의 $X$ 는 같은 행렬이므로 두 경로는 같은 곳에 닿습니다. 이 식은 Shiu 와 Ahmad 가 1989 년에 손목에 단 센서의
 calibration 문제로 처음 세웠습니다. 같은 해 Tsai 와 Lenz 가 빠른 풀이를 냈습니다.
 
 eye-to-hand 도 같은 꼴입니다. 고정된 값이 $T_{\text{grip,target}}$ 이 되므로 $T_{\text{base,grip}}$ 자리에 그 역행렬 $T_{\text{grip,base}}$ 를
@@ -267,7 +267,7 @@ translation 은 $R_A - I$ 의 셋째 열이 늘 0 이라 $z$ 성분을 알 수 �
 Tsai 와 Lenz 는 오차 식을 분석해 정확도를 좌우하는 조건을 정리했습니다.
 
 - 움직임마다 회전 각도가 클수록 rotation 오차와 translation 오차가 모두 줄어듭니다(각도에 반비례). 각도가 작은 움직임은 gripper 와 camera 의 회전 차이가 측정 noise 에 묻힙니다
-- 서로 다른 움직임의 회전 축 사이 각도가 클수록 rotation 오차가 줄어듭니다(그 각도의 sine 에 반비례). 두 축이 거의 평행하면 sine 이 0 에 가까워 오차가 커지고, 앞 절에서 본 평행한 축의 문제와 같은 이야기입니다
+- 서로 다른 움직임의 회전 축 사이 각도가 클수록 rotation 오차가 줄어듭니다(그 각도의 sine 에 반비례). 두 축이 거의 평행하면 sine 이 0 에 가까워 오차가 커지고, 앞 절에서 본 평행한 축의 문제와 같습니다
 - 카메라와 target 사이 거리가 짧을수록 translation 오차가 줄어듭니다. 회전 측정 오차가 거리만큼 위치 오차로 커지기 때문입니다. 논문이 든 예에서는 거리가 5 inch(127 mm)일 때 회전 측정이 3 mrad(1 mrad 는 1000 분의 1 radian, 3 mrad 는 약 0.17°)
   틀리면 $127 \times 0.003 \approx 0.38$ mm 의 translation 오차가 생깁니다
 - 자세 사이에 gripper 가 옮겨 가는 거리가 짧을수록 translation 오차가 줄어듭니다
@@ -356,7 +356,7 @@ Daniilidis 가 있습니다.
 | Daniilidis (1999) | rotation 과 translation 을 숫자 8 개 한 묶음(dual quaternion)으로 적어 한 번에 구합니다 | `CALIB_HAND_EYE_DANIILIDIS` | MoveIt Calibration(ROS 1 tutorial 의 기본) |
 
 Tsai 와 Lenz 는 IBM 의 Cartesian 로봇 손목에 카메라를 달아 실험했습니다. 자세마다 사진을 찍어 target 의 점들을 찾고 카메라
-pose 를 구하는 데 90 ms 가 걸렸고, 모든 자세를 모은 뒤 $X$ 를 구하는 데는 몇 ms 가 걸렸습니다. 논문은 당시 표준 해상도 카메라를 쓴 방법들보다
+pose 를 구하는 데 90 ms 가 걸렸고, 모든 자세를 모은 뒤 $X$ 를 구하는 데는 몇 ms 가 걸렸습니다. 저자들은 당시 표준 해상도 카메라를 쓴 방법들보다
 rotation 이 10 배 정확하다고 보고했습니다. 계산이 빨라서 로봇이 카메라를 집었다 놓을 때마다 다시 calibration 할 수 있다는 것도 장점으로 들었습니다.
 
 Park 와 Martin 은 rotation 을 rotation vector 로 바꿔서 회전 축의 짝을 맞추는 일을 하나의 문제로 만들었습니다. 예를 들어 gripper 의 회전 축이
@@ -366,7 +366,7 @@ form 으로 풀었습니다. 논문의 simulation 에서는 측정 수가 10 개
 
 Daniilidis 는 rotation 과 translation 을 숫자 8 개 한 묶음(dual quaternion)으로 함께 적었습니다. 이렇게 적으면 둘을 따로 풀 필요 없이 SVD 라는 행렬 분해
 한 번으로 한꺼번에 구할 수 있습니다. separable 방식에서는 먼저 구한 rotation 을 translation 식에 넣으므로 rotation 의 오차가 translation 에 그대로 넘어가지만,
-이 방법은 둘을 함께 구합니다. 논문은 기존 방법들이 rotation 과 translation 을 하나로 묶어 다루지 않았다고 지적했고, 실제 실험과 합성 실험 모두에서 비교한 다른
+이 방법은 둘을 함께 구합니다. 저자는 기존 방법들이 rotation 과 translation 을 하나로 묶어 다루지 않았다고 지적했고, 실제 실험과 합성 실험 모두에서 비교한 다른
 두 방법보다 나았다고 보고했습니다.
 
 실제 로봇으로 비교한 연구도 있습니다. Enebuse 등(2022)은 UR5e 손목에 Azure Kinect 를 달고 자세 101 개를 모아 여러 solver 를 비교했습니다. solver 6 개 가운데 rotation 은 Park 가
@@ -450,7 +450,7 @@ camera frame 사이의 static transform 으로 tf 에 publish 합니다.
 | 화면 | RViz 의 HandEyeCalibration panel (Target, Context, Calibrate 탭) | rqt 화면(sample 추가·삭제, 계산, 저장) |
 | 설치 설정 | Eye-in-hand / Eye-to-hand | `calibration_type`: `eye_in_hand` / `eye_on_base` |
 | target | 직접 만들어 인쇄하는 ArUco board, 기본 3 × 4 개 | tf 로 나오는 tracking 결과면 무엇이든 가능 |
-| 기본 solver | ROS 1 tutorial 은 Daniilidis, ROS 2 plugin 은 목록 첫 항목이 Tsai1989 | Tsai-Lenz |
+| 기본 solver | ROS 1 tutorial 은 Daniilidis 를 쓰고, ROS 2 plugin 은 목록 첫 항목인 Tsai1989 를 씁니다 | Tsai-Lenz |
 | 결과 | static transform publisher 를 담은 launch file | yaml 저장, `publish.launch.py` 로 tf 에 publish |
 
 MoveIt Calibration 에서는 Target 탭에서 board 를 만들어 인쇄한 뒤, 인쇄된 marker 한 변의 길이와 marker 사이 간격을 재어 m 단위로 넣습니다. Context 탭에서는

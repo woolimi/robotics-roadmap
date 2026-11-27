@@ -252,10 +252,12 @@ VLA-RL(2025 년 5 월)의 저자들은 이것을 critic warmup 이라고 불렀�
 걸쳐 놓은 장면을 classifier 가 성공으로 잘못 판정하면 그 행동도 reward 1 을 받아 확률이 올라갑니다.
 
 π\*0.6 의 reward 는 성공 여부 표시 하나로 만들되 빨리 끝낼수록 좋게 설계했습니다. step 마다 −1 을 주고, 마지막 step 에는 성공했으면 0 을 주고
-실패했으면 큰 음수 $-C$ 를 줍니다. 논문은 $C$ 를 실패한 episode 의 value 가 낮아지도록 정하는 큰 상수라고 적었습니다.
+실패했으면 큰 음수 $-C$ 를 줍니다. 저자들은 $C$ 를 실패한 episode 의 value 가 낮아지도록 정하는 큰 상수라고 적었습니다.
 
 그러면 critic 은 성공까지 남은 step 수에 − 를 붙인 값을 예측합니다. 이 강의의 예에서는 step 하나를 chunk 하나로 세어서, 성공까지 20 chunk 남은
-상태의 value 는 −20 이고 5 chunk 남은 상태의 value 는 −5 입니다. 논문은 학습할 때 이 값을 작업마다 최대 길이로 나눠 −1 ~ 0 사이로 맞춥니다. 20 chunk 짜리 작업에서 $C$ 를 100 으로 두면 실패로 끝나는 상태의 value 는 −100 쯤으로
+상태의 value 는 −20 이고 5 chunk 남은 상태의 value 는 −5 입니다. 저자들은 학습할 때 이 값을 작업마다 최대 길이로 나눠 −1 ~ 0 사이로 맞춥니다.
+
+20 chunk 짜리 작업에서 $C$ 를 100 으로 두면 실패로 끝나는 상태의 value 는 −100 쯤으로
 어떤 성공보다 낮습니다. 성공률이 이미 높은 작업에서도 더 빨리 끝내는 행동이 더 큰 reward 를 받습니다.
 
 중간 단계에도 점수를 주면 단서가 늘어납니다. RL4VLA 는 맞는 물체를 잡아 쥐고 있으면 reward 0.1 을 주고 제자리에 놓으면 1.0 을 주었습니다.
@@ -292,9 +294,11 @@ $$
 $\pi_\theta(a_t \mid s_t)$ 는 parameter 가 $\theta$ 인 policy 가 state $s_t$ 에서 action $a_t$ 를 고를 확률이고, $\theta_\text{old}$ 는
 데이터를 모을 때의 parameter 입니다. 이 식을 쓰려면 policy 가 실제로 고른 action 의 확률을 계산할 수 있어야 합니다.
 
-[RT-2 → OpenVLA](../vla-tokens/README.md) 에서 본 OpenVLA 는 action 의 숫자마다 값의 범위를 칸 256 개로 나누고, 숫자마다 칸에 짝지은
+[RT-2 → OpenVLA](../vla-tokens/README.md) 에서 본 OpenVLA 는 action 의 숫자마다 값의 범위를 구간 256 개로 나누고, 숫자마다 구간에 짝지은
 token 을 하나씩 고릅니다. 모델은 softmax 로 token 마다 확률을 계산하고, rollout 을 모을 때는 가장 확률이 큰 token 만 고르지 않고 이 확률대로
-뽑아서 가끔 다른 action 도 해 봅니다. 뒤 자리의 token 은 앞 자리의 token 을 본 다음에 고르므로, action 의 확률은 자리마다 고른 token 의
+뽑아서 가끔 다른 action 도 해 봅니다.
+
+뒤 자리의 token 은 앞 자리의 token 을 본 다음에 고르므로, action 의 확률은 자리마다 고른 token 의
 확률을 차례로 곱한 값입니다. 계산을 줄이려고 관절 세 개짜리 팔이 관절마다 token 하나를 출력한다고 하고, rollout 을 모은 뒤 VLA 를 몇 번
 고쳤더니 관절 1 token 의 확률만 0.5 에서 0.6 으로 바뀌었다고 해 봅시다. 관절 2, 3 token 의 확률이 0.8 과 0.25 로 그대로라면 action 의 확률은
 $0.5 \times 0.8 \times 0.25 = 0.1$ 에서 $0.6 \times 0.8 \times 0.25 = 0.12$ 로 바뀌어 ratio 가 1.2 이고, 이 값은 자리별 ratio 의 곱
@@ -373,7 +377,9 @@ $\ln 0.6 + \ln 0.8 + \ln 0.25 = -0.511 - 0.223 - 1.386 = -2.120$ 이고 $e^{-2.1
 확률 밀도는 그 action 을 만든 noise 의 높이를, noise 에서 action 으로 가며 공간이 늘어난 배수로 나눈 값입니다. 관절 7 개짜리 팔의 action
 50 개를 묶은 chunk 는 숫자 $50 \times 7 = 350$ 개라서, 이 배수를 알려면 출력 350 개 각각이 입력 350 개 각각에 따라 얼마나 변하는지를
 나타내는 변화 비율 $350 \times 350 = 122{,}500$ 개가 필요합니다. 속도를 출력하는 network 는 자리마다 다른 값을 출력하므로 이 계산을 Euler step 10 번마다
-따로 해야 합니다. πRL 저자들은 flow matching VLA 의 action log-likelihood 를 다루기 어렵다(intractable)고 적었고, π\*0.6 저자들도 같은 이유로 policy
+따로 해야 합니다.
+
+πRL 저자들은 flow matching VLA 의 action log-likelihood 를 다루기 어렵다(intractable)고 적었고, π\*0.6 저자들도 같은 이유로 policy
 gradient 방식의 학습이 어렵다고 적었습니다.
 
 <details><summary><b>심화: 1 차원 flow 의 확률 밀도</b></summary>

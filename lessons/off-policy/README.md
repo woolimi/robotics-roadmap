@@ -306,7 +306,7 @@ environment 를 움직여 transition 을 buffer 에 쌓습니다. ε 는 무작�
 ### 두 장치의 효과
 
 DQN 논문의 저자들은 batch 32, discount factor 0.99 로 게임마다 50,000,000 frame 을 학습했고, 이를 게임 시간으로 약 38 일이라고 적었습니다.
-저자들은 agent 가 화면 4 frame 마다 하나만 보고 action 을 고르게 하고 그 action 을 4 frame 동안 반복하게 했습니다(frame skip 4). 논문이 센 frame 이
+저자들은 agent 가 화면 4 frame 마다 하나만 보고 action 을 고르게 하고 그 action 을 4 frame 동안 반복하게 했습니다(frame skip 4). 저자들이 센 frame 이
 agent 가 본 화면이라면 게임기 화면(1 초에 60 frame)으로는 $50{,}000{,}000 \times 4 \div 60 \approx 3{,}333{,}333$ 초, 약 38.6 일이라 논문의 값과 맞습니다.
 
 두 장치를 하나씩 끈 비교 실험도 했는데, 게임 5 개를 10,000,000 frame 씩 학습한 점수는 아래와 같습니다. 표의 값은 learning rate 3 개로 각각 학습하고 250,000 frame 마다
@@ -615,7 +615,7 @@ $u = 2$ 이면 $-\log 0.071 \approx 2.65$ 가 더해집니다. action 이 숫자
 reward 가 0 ~ 1 인 환경과 0 ~ 1000 인 환경에서는 같은 $\alpha$ 라도 entropy 를 쳐주는 비중이 전혀 달라서, $\alpha$ 를 손으로 정하면 환경마다
 다시 맞춰야 합니다. 그래서 후속 논문 *Soft Actor-Critic Algorithms and Applications*(2018)에서는 원하는 entropy 를 목표값 $\bar{\mathcal H}$ 로
 정해 두고 $\alpha$ 도 학습합니다. 목표로는 $-\dim\mathcal A$ 를 쓰는데, $\dim\mathcal A$ 는 action 을 이루는 숫자의 개수라서 숫자 하나마다 −1 이 목표입니다.
-후속 논문은 이 값의 이유를 따로 적지 않고 설정 표(부록 D)에 $-\dim\mathcal A$(예: HalfCheetah 는 −6)로만 적었습니다. tanh 로 묶기 전의 Gaussian 이라면 숫자 하나의 목표 −1 은
+후속 논문의 저자들은 이 값의 이유를 따로 적지 않고 설정 표(부록 D)에 $-\dim\mathcal A$(예: HalfCheetah 는 −6)로만 적었습니다. tanh 로 묶기 전의 Gaussian 이라면 숫자 하나의 목표 −1 은
 $\ln\sigma + 1.42 = -1$ 에서 $\sigma \approx 0.09$ 에 해당합니다. Pendulum 은 torque 하나라
 목표가 −1 이고, MuJoCo 의 HalfCheetah(관절 6 개인 두 다리 로봇)는 −6 입니다.
 
@@ -702,10 +702,10 @@ sample efficiency 가 높습니다. simulator 에서는 한 컴퓨터로 환경 
 ### 실물 로봇의 SAC
 
 SAC 후속 논문의 저자들은 simulator 없이 실물에서 바로 학습했습니다. 다리 4 개에 actuator 8 개가 달린 Minitaur 는 160,000 step, 최대 500 step 짜리
-episode 약 400 번 만에 걷는 법을 배웠고, 논문은 이를 실제 시간으로 약 2 시간이라고 적었습니다. 평평한 바닥에서만 학습했는데도 Minitaur 는 그 걸음으로 경사를
+episode 약 400 번 만에 걷는 법을 배웠고, 저자들은 이를 실제 시간으로 약 2 시간이라고 적었습니다. 평평한 바닥에서만 학습했는데도 Minitaur 는 그 걸음으로 경사를
 오르내리고 계단도 내려갔습니다. Dynamixel servo 9 개로 움직이는 손가락 세 개짜리 손으로 수도꼭지 모양의 밸브를 돌리는 작업에서는, PPO 로 배운 이전
 연구(Zhu 등, 2018)가 7.4 시간 걸린 데 비해 밸브 각도를 입력으로 쓴 SAC 는 3 시간 만에 배웠습니다. 카메라 영상만 보고 배우면 300,000 step 이 필요했습니다. 환경을 되돌리는 시간과 network 를 학습하는 시간을 모두 포함하면 약 20 시간이
-걸렸습니다. 논문이 적은 시간은 실제로 걸린 시간이라 step 수와 제어 주파수만으로는 계산되지 않습니다.
+걸렸습니다. 저자들이 적은 시간은 실제로 걸린 시간이라 step 수와 제어 주파수만으로는 계산되지 않습니다.
 
 ### SERL 과 HIL-SERL
 
@@ -747,7 +747,7 @@ buffer 에 넣으며, 시연은 작업마다 20 ~ 30 개를 씁니다. 성공했
 행마다 100 번씩 시도했고 IKEA 가구 전체 조립만 10 번 시도해 10 번 성공했습니다.
 
 비교 대상은 같은 episode 수와 개입 횟수로 학습한 [HG-DAgger](../dagger/README.md)(정책이 서툰 순간 사람이 로봇을 넘겨받아 그 동작을 학습 data 에 더하는
-imitation learning 방법)이고, Jenga 와 물건 뒤집기만 개입 없는 behavior cloning 이었습니다. 이들의 평균 성공률은 49.7% 였습니다. 시연과 개입을 모두 빼고 처음부터 학습하면 RAM 꽂기,
+imitation learning 방법)이고, Jenga 와 물건 뒤집기만 개입 없는 behavior cloning 이었습니다. 이 비교 대상들의 평균 성공률은 49.7% 였습니다. 시연과 개입을 모두 빼고 처음부터 학습하면 RAM 꽂기,
 dashboard 조립, 물건 뒤집기 세 작업 모두 성공률이 0% 였습니다. 저자들은 처음부터 배우기 어려운 작업일수록 사람의 수정이 꼭 필요했다고 적었습니다.
 
 Hugging Face 의 로봇 학습 library LeRobot 도 HIL-SERL 을 구현해 두었는데, SO-100·SO-101 같은 저가 팔에서 1초에 10 번 행동을 정하는 SAC 의

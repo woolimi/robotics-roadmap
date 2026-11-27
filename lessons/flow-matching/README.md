@@ -662,7 +662,7 @@ $\epsilon - A$ 로 학습한 network 로 각각 Euler 4 step 을 밟으면 어�
 | $A - \epsilon$ | $0.5 - 1.5 = -1$ | $-0.25$ | $1.5 + 4 \times (-0.25) = 0.5$ |
 | $\epsilon - A$ | $1.5 - 0.5 = 1$ | $0.25$ | $1.5 + 4 \times 0.25 = 2.5$ |
 
-답은 $A - \epsilon$ 은 시연 값 0.5 에 닿고, $\epsilon - A$ 는 2.5 에 닿아 시연에서 멀어진다는 것입니다. 섞는 식이 $\tau = 0$ 을 noise 로 두고 Euler
+$A - \epsilon$ 으로 학습한 network 는 시연 값 0.5 에 닿고, $\epsilon - A$ 로 학습한 network 는 2.5 에 닿아 시연에서 멀어집니다. 섞는 식이 $\tau = 0$ 을 noise 로 두고 Euler
 step 이 속도를 더해 가는 한, 정답 속도는 데이터 − noise 여야 합니다.
 
 </details>
@@ -685,7 +685,7 @@ noise $\epsilon$ 과 데이터 $x_1$ 을 직선 $x_t = (1 - t)\,\epsilon + t\,x_
 
 <details><summary>답 보기</summary>
 
-직선들이 엇갈리는 자리에서 network 가 정답 속도의 평균을 배우기 때문에 생성 경로가 휩니다. 1 step 은 그 평균, 곧 데이터의 평균이 됩니다.
+직선들이 엇갈리는 자리에서 network 가 정답 속도의 평균을 배우기 때문에 생성 경로가 휩니다. 1 step 으로 만든 sample 은 데이터의 평균이 됩니다.
 $\pm 2$ 데이터로 계산하면 봉우리를 벗어난 sample 의 비율이 step 1·2·4·10 에서 각각 100%·47%·1%·0% 였습니다.
 
 </details>

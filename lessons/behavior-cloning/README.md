@@ -246,7 +246,7 @@ rollout 의 관측은 $d_{\pi_\theta}$ 에서 나옵니다. distribution shift �
 
 > **오해** validation loss 가 낮으면 rollout 도 잘 된다.
 >
-> **사실** validation set 은 시연에서 떼어 둔 쌍이라 expert 가 지나간 위치, 곧 policy 의 오차가 늘 0.1 m 로 작은 위치에서만 나옵니다. policy 가 스스로 밀려나 들어간 0.4 m 바깥의 위치는 하나도 없어서
+> **사실** validation set 은 시연에서 떼어 둔 쌍이라 expert 가 지나간 위치에서만 나오고, 그곳은 policy 의 오차가 늘 0.1 m 로 작은 위치입니다. policy 가 스스로 밀려나 들어간 0.4 m 바깥의 위치는 하나도 없어서
 > validation loss 로는 차의 이탈을 알 수 없고, 그래서 로봇 policy 는 실제로 rollout 해 본 성공률로 평가합니다.
 
 episode 길이를 $T$ 라 하고, 시연과 같은 상황에서 policy 가 한 step 에 틀릴 확률을 $\epsilon$(epsilon)이라 합시다. 실수가 서로 영향을 주지 않는다면
@@ -633,14 +633,14 @@ end-to-end policy 는 어떤 조건에서만 통할까요?
 
 <details><summary>답 보기</summary>
 
-$\pm 20$° 로 반반 갈린 시연이면 평균인 0° 를 출력해 아무도 하지 않은 action, 곧 상자로 곧장 가는 action 이 됩니다. RT-1 의 구간 분류와 Diffusion Policy 는
+$\pm 20$° 로 반반 갈린 시연이면 평균인 0° 를 출력합니다. 아무도 하지 않은 action 이라 상자로 곧장 가게 됩니다. RT-1 의 구간 분류와 Diffusion Policy 는
 봉우리 하나를 고릅니다. ACT 는 실행 때 $z = 0$ 으로 고정해서, 정반대로 반반 갈린 시연에서 하나를 고른다는 보장이 없습니다.
 
 </details>
 
 policy 가 직접 간 상태에서 expert 의 정답을 다시 받아 데이터에 더하면 틀리는 횟수의 상한이 $T^2\epsilon$ 이 아니라 $T$ 에 비례하게 줄어듭니다(DAgger 논문 Theorem 3.2, 한 step 의 실수가 뒤에 끼치는 손해가 일정한 값 $u$ 를 넘지 않는다는 가정 아래).
 이 방법은 [DAgger](../dagger/README.md) 에서 다룹니다. [ACT](../act/README.md) 는 action 을 여러 step 묶음으로 출력해 결정하는 횟수 자체를 줄이는 방법이고,
-[RT-1](../rt1/README.md) 은 action 을 256 개 구간의 분류로 바꾸고 지시 문장까지 입력으로 받는 policy 입니다.
+[RT-1](../rt1/README.md) 은 action 을 256 개 구간의 분류로 바꾸고 지시 문장까지 입력에 넣는 policy 입니다.
 
 ## 참고 자료
 

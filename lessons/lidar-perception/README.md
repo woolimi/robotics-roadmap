@@ -167,7 +167,7 @@ RANSAC 은 땅 전체가 평면 하나라고 가정합니다. 10 m 앞에서 10%
 
 한 번 뽑은 점 $n$ 개(평면은 $n = 3$)가 모두 inlier 일 확률을 $b = w^n$ 이라 하면, 한 번 뽑아서 실패할 확률은 $1 - b$ 이고 $k$ 번 모두 실패할
 확률은 $(1 - b)^k$ 입니다. 적어도 한 번 성공할 확률이 $p$ 이상이려면 $(1 - b)^k \le 1 - p$ 여야 하고, 양변에 log 를 취하면
-$k \ge \log(1 - p) \div \log(1 - b)$ 입니다. 원 논문은 $w = 0.5$, $n = 4$, $p = 0.9$ 일 때 $k = \log 0.1 \div \log(15/16) \approx 35.7$ 을 예로 듭니다.
+$k \ge \log(1 - p) \div \log(1 - b)$ 입니다. 원 논문에는 $w = 0.5$, $n = 4$, $p = 0.9$ 일 때 $k = \log 0.1 \div \log(15/16) \approx 35.7$ 이라는 계산 예가 있습니다.
 $w$ 를 모르면 처음에는 작게 잡고, 지금까지 찾은 가장 좋은 평면의 inlier 비율로 $w$ 를 고쳐 가며 $k$ 를 줄이는 방식도 씁니다.
 
 </details>
@@ -207,8 +207,9 @@ m² 로 두 배 넘게 커지고, 옆 차로를 막은 것처럼 보일 수 있�
 
 ## PointPillars
 
-class 까지 알려면 학습한 detector 가 필요한데, 사진에서 쓰는 CNN 은 point cloud 에 바로 쓸 수 없습니다. 사진은 모든 칸에 값이 있는 격자지만, point cloud 는 순서 없는 점의 목록이고 공간 대부분이 비어 있기 때문입니다. 공간을 3D
-voxel 로 나눠 3D convolution 을 쓰면 느려서, 그렇게 만든 VoxelNet 은 scan 하나에 225 ms(4.4 Hz)가 걸렸습니다.
+class 까지 알려면 학습한 detector 가 필요한데, 사진에서 쓰는 CNN 은 point cloud 에 바로 쓸 수 없습니다. 사진은 모든 칸에 값이 있는 격자지만, point cloud 는 순서 없는 점의 목록이고 공간 대부분이 비어 있기 때문입니다.
+
+공간을 3D voxel 로 나눠 3D convolution 을 쓰면 느려서, 그렇게 만든 VoxelNet 은 scan 하나에 225 ms(4.4 Hz)가 걸렸습니다.
 
 **PointPillars**(Lang 등, 2019)는 point cloud 를 위에서 내려다본 격자(BEV, bird's-eye view)로 나누고 높이 방향은 나누지 않습니다. 격자 한 칸 위의 기둥 전체가 **pillar** 하나입니다.
 
@@ -233,7 +234,7 @@ voxel 로 나눠 3D convolution 을 쓰면 느려서, 그렇게 만든 VoxelNet 
 convolution 뿐입니다.
 
 논문의 측정(GTX 1080 Ti)에서 한 scan 의 전체 처리는 16.2 ms(62 Hz)였고, 그중 pillar 를 숫자 64 개로 바꾸는 encoder 는 1.3 ms 로 VoxelNet encoder 의
-190 ms 보다 100 배 넘게 빨랐습니다. 다만 KITTI 는 앞 카메라 시야 안의 점(전체의 약 10%)만 쓰므로, 논문도 360° 전체를 처리하면 시간이 더 든다고
+190 ms 보다 100 배 넘게 빨랐습니다. 다만 KITTI 는 앞 카메라 시야 안의 점(전체의 약 10%)만 쓰므로, 저자들도 360° 전체를 처리하면 시간이 더 든다고
 밝혔습니다.
 
 Autoware 의 `lidar_centerpoint` 도 PointPillars 방식의 encoder 를 씁니다. 기본값은 pillar 크기 0.32 × 0.32 m, 범위 ±76.8 m 라서 격자가
@@ -258,7 +259,7 @@ $x$ 와 같고 $w$, $h$ 는 $l$ 과 같은 꼴입니다. 크기는 비율의 log
   키우지 않습니다
 - 앞뒤: 방향 class 를 고르는 분류를 따로 학습합니다. sin 으로는 가리지 못하는 앞뒤를 이 분류가 가립니다
 - class 점수: focal loss 를 씁니다. 격자 칸 대부분은 쉬운 배경이라서, 이미 잘 맞히는 칸의 loss 에 작은 값 $(1 - p)^\gamma$ 를 곱해($p$ 는 정답 class 에
-  준 확률이고 논문은 $\gamma = 2$) 어려운 칸에 학습이 모이게 합니다
+  준 확률이고 논문에서는 $\gamma = 2$ 를 씁니다) 어려운 칸에 학습이 모이게 합니다
 
 </details>
 
@@ -301,7 +302,7 @@ KITTI 3D detection benchmark 는 HDL-64E 와 카메라로 모은 scan·사진으
 차가 0.7, 사람과 자전거가 0.5 입니다. 물체는 사진 속 크기와 가려진 정도에 따라 Easy(높이 40 px 이상, 다 보임), Moderate(25 px 이상, 일부 가려짐),
 Hard(25 px 이상, 보기 어려움)로 나눠 AP 를 따로 내고, 순위는 Moderate 로 매깁니다.
 
-이 기준으로 PointPillars 논문은 KITTI test set 의 3D 차 검출 Moderate AP 를 비교했습니다. PointPillars 는 74.99, SECOND(VoxelNet 을 sparse convolution 으로
+이 기준으로 PointPillars 논문의 저자들은 KITTI test set 의 3D 차 검출 Moderate AP 를 비교했습니다. PointPillars 는 74.99, SECOND(VoxelNet 을 sparse convolution 으로
 빠르게 만든 같은 시기의 detector)는 73.66, VoxelNet 은 65.11 로 논문 표의 방법들 가운데 PointPillars 가 가장 높았습니다.
 
 nuScenes 는 보스턴과 싱가포르에서 모은 20 초짜리 장면 1,000 개로, 32-beam LiDAR 와 카메라 6 대, radar 5 대가 360° 를 봅니다. IoU 는 위치·크기·방향을 한꺼번에 묶어 재고 앞의 사람
@@ -320,7 +321,7 @@ $$
 \text{NDS} = \frac{1}{10}\left[5\,\text{mAP} + \sum_{5\text{ 가지 오차}} \big(1 - \min(1, \text{오차})\big)\right]
 $$
 
-오차는 단위가 m, rad, m/s 로 달라서 mAP 와 그대로 더할 수 없습니다. 그래서 논문은 오차를 1 에서 잘라(위치 오차가 1 m 이상이면 1 로 셉니다) 0 ~ 1 로
+오차는 단위가 m, rad, m/s 로 달라서 mAP 와 그대로 더할 수 없습니다. 그래서 nuScenes 는 오차를 1 에서 잘라(위치 오차가 1 m 이상이면 1 로 셉니다) 0 ~ 1 로
 맞추고, mAP 처럼 클수록 좋은 점수가 되도록 1 에서 뺍니다. 식에서 5 mAP 와 오차 점수 다섯 개를 10 으로 나누므로, NDS 점수의 절반은 mAP 이고 나머지
 절반은 다섯 오차의 점수입니다.
 
@@ -412,7 +413,7 @@ fusion 은 두 센서가 같은 곳을 같은 시각에 본다고 가정하는�
 | extrinsic 회전 1° | $700 \times \tan 1° \approx 12$ px | 30 m 앞 폭 0.5 m 사람($700 \times 0.5 \div 30 \approx 12$ px)이 통째로 옆 pixel 로 밀림 |
 | 시각 차이 50 ms | $20 \text{ m/s} \times 0.05 \text{ s} = 1$ m | 마주 오는 차의 점이 1 m 어긋난 자리의 pixel 점수를 받음 |
 
-extrinsic 이 1° 만 틀려도 사람의 점이 배경의 점수를 받아 오히려 detector 를 헷갈리게 합니다. 시각 차이는 앞의 PointPainting 처럼 두 시각의 차량 위치로
+extrinsic 이 1° 만 틀려도 사람의 점이 배경의 점수를 받아 오히려 detector 의 입력이 틀어집니다. 시각 차이는 앞의 PointPainting 처럼 두 시각의 차량 위치로
 점을 옮겨 줄입니다. Autoware 의 fusion node 는 naive 모드에서는 threshold(예: 0.05 초) 안에 들어온 메시지끼리 짝짓고, 기본인 advanced 모드에서는
 카메라마다 LiDAR 와의 시각 차이(offset)를 설정값으로 둡니다.
 
@@ -444,7 +445,7 @@ PointPillars 는 point cloud 를 어떻게 2D CNN 에 넣을까요?
 
 <details><summary>답 보기</summary>
 
-위에서 내려다본 0.16 m 격자로 나눠 칸 위의 기둥(pillar)마다 점마다 숫자 9 개를 64 개로 바꾸고 pillar 안에서 최댓값으로 합쳐, 그 숫자 64 개를 격자 자리에 다시 놓아 사진 같은 pseudo-image 를 만듭니다. 높이를 나누지 않아서 남은 계산은 2D convolution 뿐이고, 한 scan 이 16.2 ms(62 Hz)에 처리됩니다.
+위에서 내려다본 0.16 m 격자로 나눠 칸 위의 기둥(pillar)마다 점 하나의 숫자 9 개를 64 개로 바꾸고 pillar 안에서 최댓값으로 합쳐, 그 숫자 64 개를 격자 자리에 다시 놓아 사진 같은 pseudo-image 를 만듭니다. 높이를 나누지 않아서 남은 계산은 2D convolution 뿐이고, 한 scan 이 16.2 ms(62 Hz)에 처리됩니다.
 
 </details>
 

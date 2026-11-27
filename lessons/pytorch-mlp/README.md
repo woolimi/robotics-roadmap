@@ -70,9 +70,9 @@ H = X W^\top + b = \begin{bmatrix} 1 & 0 & 2 \\ 2 & 1 & 0 \end{bmatrix} \begin{b
 = \begin{bmatrix} -1 & 3 \\ 4 & 2 \end{bmatrix}
 $$
 
-neuron 하나의 weight 는 입력 개수만큼이라, PyTorch 의 Linear layer 는 neuron 마다 weight 를 한 행으로 쌓아 $(2, 3)$ 인 $W$ 로 저장합니다.
+neuron 하나에는 입력 개수만큼 weight 가 있어서, PyTorch 의 Linear layer 는 neuron 마다 weight 를 한 행으로 쌓아 $(2, 3)$ 인 $W$ 로 저장합니다.
 $X$ 도 $(2, 3)$ 이라 그대로는 곱할 수 없어서 $W$ 의 행과 열을 맞바꾼 transpose $W^\top$ 를 곱합니다. bias 는 neuron 마다 하나라서 $b = (0, 1)$ 의
-0 은 $H$ 의 첫 열 모든 행에, 1 은 둘째 열 모든 행에 더해집니다.
+0 은 $H$ 의 첫 열 모든 행에 더해지고, 1 은 둘째 열 모든 행에 더해집니다.
 
 $H$ 의 1 행 1 열은 $1 \times 1 + 0 \times 2 + 2 \times (-1) + 0 = -1$ 이고, $H$ 의 행
 하나가 입력 하나에 대한 출력입니다. 곱하고 더하기만 하는 이 layer 를 Linear layer 라고 부르는데, 입력이 $n_{\text{in}}$ 개이고 출력이
@@ -134,7 +134,7 @@ gradient 가 첫 step 부터 지나치게 커집니다.
 ![weight 가 ±1 이면 z 가 −28 ~ 28 로 흩어지고, ±0.05 면 −1.4 ~ 1.4 에 모인다](figures/init-scale.svg)
 
 He 등(2015)은 ReLU network 에서 weight 를 표준편차 $\sqrt{2 / n_{\text{in}}}$ 인 Gaussian 에서 뽑으면 층을 지나도 값의 크기가 유지됨을
-보였습니다. $n_{\text{in}} = 784$ 면 $\sqrt{2 / 784} \approx 0.0505$ 입니다. ReLU 는 neuron 의 절반쯤을 0 으로 만들어 값의 제곱 평균을 절반으로 줄이므로,
+보였습니다. $n_{\text{in}} = 784$ 면 $\sqrt{2 / 784} \approx 0.0505$ 입니다. ReLU 는 neuron 의 절반쯤을 0 으로 만들어 값의 제곱 평균을 절반으로 줄입니다.
 입력 $n_{\text{in}}$ 개에 weight 를 곱해 더한 합의 분산이 1 안팎이려면 weight 하나의 분산(표준편차의 제곱)이 $1 / n_{\text{in}}$ 이어야 하는데, ReLU 가 절반을 지우는 만큼을
 되돌리려고 그 2 배인 $2 / n_{\text{in}}$ 로 잡고, 표준편차는 그 제곱근입니다. 이 He
 초기화(initialization)는 입력이 1 안팎이라고 가정합니다.
@@ -310,9 +310,9 @@ adaptive moment estimation 의 줄임말입니다.
 | $\epsilon$ | 0 으로 나누지 않게 분모에 더하는 수 | $10^{-8}$ |
 
 첫 step 을 이 값으로 계산해 봅시다. gradient 가 $g$ 이면 $m = 0.9 \times 0 + 0.1\, g = 0.1\, g$ 이고 $v = 0.999 \times 0 + 0.001\, g^2 = 0.001\, g^2$
-입니다. 0 에서 출발해 아직 작은 두 값을 $m$ 은 $1 - 0.9 = 0.1$ 로, $v$ 는 $1 - 0.999 = 0.001$ 로 나눠 크기를 바로잡는데, 이 나눗셈을 bias
-correction 이라고 합니다. 바로잡은 값 $\hat m = g$, $\hat v = g^2$ 으로 $\hat m \div \sqrt{\hat v} = g \div |g| = \pm 1$ 이라서, $\epsilon$ 을 무시하면
-gradient 가 0.02 든 200 이든 첫 step 은 정확히 $\eta$ 만큼 움직입니다. 바로잡지 않으면 $0.1\, g \div \sqrt{0.001\, g^2} \approx 3.16$ 이라 $\eta$ 의
+입니다. 0 에서 출발해 아직 작은 두 값을 $m$ 은 $1 - 0.9 = 0.1$ 로 나누고 $v$ 는 $1 - 0.999 = 0.001$ 로 나눠 크기를 바로잡는데, 이 나눗셈을 bias
+correction 이라고 합니다. 바로잡은 값은 $\hat m = g$, $\hat v = g^2$ 이고 $\hat m \div \sqrt{\hat v} = g \div |g| = \pm 1$ 입니다.
+그래서 $\epsilon$ 을 무시하면 gradient 가 0.02 든 200 이든 첫 step 은 정확히 $\eta$ 만큼 움직입니다. 바로잡지 않으면 $0.1\, g \div \sqrt{0.001\, g^2} \approx 3.16$ 이라 $\eta$ 의
 3 배 넘게 움직입니다. 그 뒤로도 gradient 가 꾸준하면 $\eta$ 근처로 움직입니다.
 
 ![gradient 가 0.02, 2, 200 일 때 Adam 의 첫 step 은 모두 η 이고, bias correction 을 빼면 3.16η 다](figures/adam-steps.svg)
@@ -458,7 +458,7 @@ weight 의 gradient 는 $z$ 의 gradient 에 입력을 곱한 값이라, 큰 입
 | 집게 (평균 20 mm, 표준편차 25 mm) | 40 | $0.1 \times 40 = 4$ | $(40 - 20) \div 25 = 0.8$ | 0.08 |
 | 관절 (평균 0.2 rad, 표준편차 0.5 rad) | 0.5 | $0.1 \times 0.5 = 0.05$ | $(0.5 - 0.2) \div 0.5 = 0.6$ | 0.06 |
 
-그대로 넣으면 두 gradient 가 80 배 차이 나는데, learning rate 를 큰 쪽에 맞추면 작은 쪽 weight 는 거의 움직이지 않고 작은 쪽에 맞추면 큰 쪽
+그대로 넣으면 두 gradient 가 80 배 차이 납니다. learning rate 를 큰 쪽에 맞추면 작은 쪽 weight 는 거의 움직이지 않고, 작은 쪽에 맞추면 큰 쪽
 weight 가 loss 를 점점 키우는 발산을 일으킬 만큼 크게 움직입니다. 그래서 SGD 의 learning rate 하나를 두 weight 에 함께 맞추기 어렵습니다. 입력마다 평균을 빼고 표준편차(값이
 평균에서 흩어진 정도)로 나누는 standardization 을 하면 두 값이 모두 1 안팎이 됩니다. Adam 을 쓰면 gradient 크기 차이는 덜 문제가 되지만, $z$
 가 커지는 문제는 그대로 남습니다.
@@ -477,7 +477,7 @@ ALOHA 시뮬레이션 데이터의 관절 상태(observation.state) 통계를 �
 
 ![ALOHA 의 두 관절 범위. radian 으로는 왼팔 허리 −0.074 ~ 0.040, 오른 손목 회전 −1.36 ~ 1.22 이고, standardization 뒤에는 −5.47 ~ 3.91, −2.13 ~ 2.75 다](figures/normalization.svg)
 
-standardization 뒤에는 움직이는 범위(최댓값 − 최솟값)가 $0.114$ rad 와 $2.58$ rad 로 약 23 배 차이 나던 두 관절이 비슷한 범위로 모이지만, 거의 움직이지 않는 왼팔 허리의 값은 오히려 $-5.47$
+standardization 뒤에는 움직이는 범위(최댓값 − 최솟값)가 $0.114$ rad 와 $2.58$ rad 로 약 23 배 차이 나던 두 관절이 비슷한 범위로 모입니다. 다만 거의 움직이지 않는 왼팔 허리의 값은 오히려 $-5.47$
 까지 커집니다. 표준편차 0.0122 로 나누면 0.0122 rad(0.7°)만 움직여도 1 이 되기 때문입니다. Physical Intelligence 가 공개한 로봇 policy 학습 코드 openpi 의 README 문제 해결 표에 따르면, 학습 loss 가
 발산할 때는 통계 파일에 표준편차나 범위가 너무 작게 잡힌 값이 없는지 확인해야 합니다.
 
@@ -520,8 +520,8 @@ loss curve 에는 이렇게 나타납니다.
 떼어 둘 시연 비율의 기본값이 0 이라서, 따로 설정하지 않으면 validation loss 없이 20,000 step 마다 checkpoint 만 남깁니다.
 
 다만 로봇 policy 에서는 validation loss 가 가장 낮은 checkpoint 가 가장 잘 움직인다는 보장이 없습니다. robomimic 논문(Mandlekar 등, 2021)은
-시뮬레이션에서 checkpoint 마다 50 번씩 실행해 성공률을 쟀습니다. 데이터의 30% 를 validation 으로 뗀 Square(네모난 너트를 막대에 끼우는 작업, 사람 시연 데이터)에서 관절 상태만 입력으로 받는 BC-RNN 의 경우, 가장 좋은 checkpoint 의
-성공률은 80.7% 였지만 validation loss 가 가장 낮은 checkpoint 는 2.7% 에 그쳤습니다(seed 3 개 평균, 부록 G). validation loss 는 epoch 100 ~ 300 에 가장 낮았고,
+시뮬레이션에서 checkpoint 마다 50 번씩 실행해 성공률을 쟀습니다. 데이터의 30% 를 validation 으로 뗀 Square(네모난 너트를 막대에 끼우는 작업, 사람 시연 데이터)에서
+관절 상태만 입력으로 받는 BC-RNN 의 경우, 가장 좋은 checkpoint 의 성공률은 80.7% 였지만 validation loss 가 가장 낮은 checkpoint 는 2.7% 에 그쳤습니다(seed 3 개 평균, 부록 G). validation loss 는 epoch 100 ~ 300 에 가장 낮았고,
 성공률이 가장 높은 시점은 그보다 훨씬 뒤였습니다. 그래서 로봇 학습에서는 checkpoint 를 실제로 실행해 성공률로 고르는 일이 많고, LeRobot 도
 시뮬레이션 환경이 있으면 20,000 step 마다 policy 를 실행해 성공률을 잽니다.
 

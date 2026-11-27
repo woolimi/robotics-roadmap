@@ -62,8 +62,8 @@ SLAM 은 이 순환을 두 부분으로 나눠 풉니다. front-end 는 odometry
 위치를 고치고, 고친 위치로 지도를 늘려 갑니다. 그래도 오차가 조금씩 남기 때문에, 로봇이 예전에 지나간 곳에 다시 왔다는 것(**loop closure**)을
 알아차리면 back-end 가 그 정보로 지금까지의 경로 전체를 한꺼번에 다시 맞춥니다.
 
-SLAM 을 particle filter 로 풀 수도 있어서, GMapping 은 particle 마다 지도를 하나씩 따로 두는 particle filter 방식입니다. Google 이 만든
-SLAM package 인 Cartographer 의 논문은 이 방식이 particle 마다 전체 상태를 저장해야 해서, 3 km 를 걸으며 22,000 m² 를 지도로 그리는 것처럼
+GMapping 은 SLAM 을 particle filter 로 푸는 방식이라 particle 마다 지도를 하나씩 따로 둡니다. Google 이 만든
+SLAM package 인 Cartographer 논문의 저자들은 이 방식이 particle 마다 전체 상태를 저장해야 해서, 3 km 를 걸으며 22,000 m² 를 지도로 그리는 것처럼
 큰 공간에서는 자원이 많이 든다고 지적했습니다. 지금 ROS 2 에서 쓰는 `slam_toolbox` 와 Cartographer 는 둘 다 뒤에서 볼 pose graph 방식입니다.
 
 ## odometry 오차의 누적
@@ -146,7 +146,7 @@ $1{,}800 \times 70 = 12.6$ 만 번이므로, 칸 하나를 고치는 계산은 �
 | 12 | 통과 (9 번째) | −1.11 | 0.248 |
 
 log-odds 는 $p = 1 / (1 + e^{-l})$ 로 확률로 되돌립니다. 세 번 반사된 칸은 0.93 까지 올라가고, 사람이 떠난 뒤에는 빛이 아홉 번 통과해야
-지도 저장 도구인 Nav2 map saver 가 비어 있다고 보는 0.25 아래로 내려가는데, LiDAR 가 1초에 5 바퀴 돌면 1.8 초가 걸립니다.
+지도 저장 도구인 Nav2 map saver 가 비어 있다고 보는 0.25 아래로 내려갑니다. LiDAR 가 1초에 5 바퀴 돌면 1.8 초가 걸립니다.
 
 ![한 칸의 occupancy 확률 변화. 0.5 에서 시작한 칸이 반사 3 번에 0.93 까지 오르고, 사람이 떠난 뒤 통과 9 번(5 Hz 면 1.8 초) 만에 free 기준 0.25 아래로 내려간다](figures/logodds-update.svg)
 
@@ -157,8 +157,8 @@ log-odds 로는 $+0.20$ 과 $-0.04$ 입니다. 반사 한 번이 0.7 일 때보�
 그래서 엉뚱하게 나온 측정 한두 번으로는 벽이 생기지 않습니다. 반대로 반사 한 번을 지우려면 통과가 다섯 번 필요해서, 한 번 벽으로 칠한 칸은
 잘 지워지지 않습니다.
 
-`slam_toolbox` 는 log-odds 대신 횟수를 셉니다. 칸마다 빛이 통과하거나 반사된 횟수와 그중 반사된 횟수를 세어 두고, 앞의 횟수가
-`min_pass_through`(기본 2)보다 많은 칸은 반사된 횟수 ÷ 통과하거나 반사된 횟수가 `occupancy_threshold`(기본 0.1)를 넘으면 차 있음으로,
+`slam_toolbox` 는 log-odds 대신 횟수를 셉니다. 칸마다 빛이 통과하거나 반사된 횟수와 그중 반사된 횟수를 세어 둡니다. 앞의 횟수가
+`min_pass_through`(기본 2)보다 많은 칸만 칠하는데, 반사된 횟수 ÷ 통과하거나 반사된 횟수가 `occupancy_threshold`(기본 0.1)를 넘으면 차 있음으로,
 넘지 않으면 비어 있음으로 칠합니다.
 
 앞의 사람 예에서 세 번 반사되고 아홉 번 통과한 칸은 $3 / 12 = 0.25$ 라 아직 차 있음이고, 통과하거나 반사된 횟수가 30 이 되어 $3 / 30 = 0.1$ 로
@@ -193,7 +193,7 @@ l_t = l_{t-1} + \ln \frac{p(m \mid z_t)}{1 - p(m \mid z_t)} - l_0
 $$
 
 $l_0$ 는 측정 전의 log-odds 인데, 처음 확률을 0.5 로 두면 $l_0 = 0$ 이라 마지막 항이 사라집니다. 가운데 항 $p(m \mid z_t)$ 가 "빛이 반사되면 0.7,
-통과하면 0.4" 처럼 측정 하나만 보고 칸의 상태를 거꾸로 추정한 값이고, 이 값을 정하는 모델을 inverse sensor model 이라고 합니다. Cartographer 논문은
+통과하면 0.4" 처럼 측정 하나만 보고 칸의 상태를 거꾸로 추정한 값이고, 이 값을 정하는 모델을 inverse sensor model 이라고 합니다. Cartographer 논문의 저자들은
 같은 계산을 odds $p / (1 - p)$ 의 곱으로 적고, 결과를 정해 둔 최솟값과 최댓값
 사이로 자릅니다(clamp, 구현에서는 0.1 과 0.9).
 
@@ -229,13 +229,13 @@ Olson 은 2009 년 논문에서 이런 확률 기반 방식이 계산은 더 들
 odometry 가 더 많이 틀려도 답을 찾지만 위치 후보 수가 범위의 제곱으로 늡니다.
 
 Cartographer 는 매 scan 을 최근 scan 으로 만드는 작은 지도 조각(submap, scan 90 개가 쌓일 때까지 키움)에 맞춥니다. 이 맞추기는 ICP 처럼 출발점 근처의 local minimum 을
-찾기 때문에 좋은 출발점이 필요해서, 논문은 IMU 로 scan 사이의 회전을 미리 추정해 출발점으로 씁니다.
+찾기 때문에 좋은 출발점이 필요해서, 저자들은 IMU 로 scan 사이의 회전을 미리 추정해 출발점으로 씁니다.
 
 loop closure 를 찾을 때는 출발점이 크게 틀려 있을 수 있어서 ±7 m, ±30° 의 넓은 범위를 모두 시험합니다. 각도 간격은 가장 먼 점이 한 칸(5 cm)
-넘게 움직이지 않을 만큼으로 정해서, 30 m 를 보는 LiDAR 면 $0.05 \div 30 \approx 0.0017$ rad(약 0.1°)입니다. 이 간격으로 모두 시험하면 위치는 $x$, $y$ 각각 14 m ÷ 5 cm + 1 = 281 가지, 각도는 60° = 1.047 rad 를 0.00167 rad 로 나눈 약 630 가지라서 후보가
-$281 \times 281 \times$ 약 630 으로 5 천만 개에 가깝습니다.
+넘게 움직이지 않을 만큼으로 정해서, 30 m 를 보는 LiDAR 면 $0.05 \div 30 \approx 0.0017$ rad(약 0.1°)입니다. 이 간격으로 모두 시험하면 위치 후보는 $x$, $y$ 각각 14 m ÷ 5 cm + 1 = 281 가지이고, 각도 후보는 60° = 1.047 rad 를 0.00167 rad 로 나눈 약 630 가지라서
+전체 후보는 $281 \times 281 \times$ 약 630 으로 5 천만 개에 가깝습니다.
 
-5 천만 개를 하나씩 점수 매기면 느려서 논문은 branch-and-bound 를 씁니다. 최댓값을 미리 계산해 둔 낮은 해상도 격자에서 후보 묶음의 점수 상한을 먼저 구해, 상한이
+5 천만 개를 하나씩 점수 매기면 느려서 저자들은 branch-and-bound 를 씁니다. 최댓값을 미리 계산해 둔 낮은 해상도 격자에서 후보 묶음의 점수 상한을 먼저 구해, 상한이
 지금까지의 최고점보다 낮은 묶음은 통째로 건너뛰는 방법으로, 이 계산을 실시간으로 할 수 있게 했습니다.
 
 scan matching 으로 원리적으로 풀 수 없는 곳도 있습니다. 양쪽 벽이 곧고 나란한 긴 복도에서는 scan 을 복도 방향으로 얼마나 밀어도 벽이 똑같이
@@ -295,10 +295,10 @@ edge 하나가 떠안는 양은 전체 어긋남 × (그 edge 의 분산 ÷ 고�
 [Kalman Filter](../kalman-filter/README.md) 에서 본 Kalman gain 과 같은 원리입니다.
 
 2D 에서는 각도가 섞여 손으로 풀 수 없어서, 같은 문제(어긋남을 분산으로 나눠 제곱한 합을 가장 작게 하는 node 위치)를 추정값을 조금씩 고치는
-반복 계산으로 풉니다. 이 반복 방법으로 Gauss-Newton 과 Levenberg-Marquardt 가 있고, `slam_toolbox` 는 기본으로 Google 의 최적화 library 인
+반복 계산으로 풉니다. 이 반복 방법에는 Gauss-Newton 과 Levenberg-Marquardt 가 있고, `slam_toolbox` 는 기본으로 Google 의 최적화 library 인
 Ceres 에서 Levenberg-Marquardt 설정을 씁니다.
 
-큰 규모에서도 처리가 실시간보다 빠릅니다. Cartographer 논문은 1,913 초 동안 걸으며 모은 데이터를 실제 시간 360 초에 처리해, 데이터 길이보다 5.3 배
+큰 규모에서도 처리가 실시간보다 빠릅니다. Cartographer 논문의 저자들은 1,913 초 동안 걸으며 모은 데이터를 실제 시간 360 초에 처리했고, 데이터 길이보다 5.3 배
 빨리 끝났다고 밝혔습니다.
 
 `slam_toolbox` 는 지금 추정한 위치에서 3 m(`loop_search_maximum_distance`) 안에 있는 예전 node 만 loop closure 후보로 봅니다. 후보 가운데
@@ -337,7 +337,7 @@ $\mathbf{x}_j \ominus \mathbf{x}_i$ 는 지금 자세들로 계산한 $i$ 에서
 $\sum (x_j - x_i - z_{ij})^2 / \sigma_{ij}^2$ 이 됩니다. 고리 하나에서 이 합을 가장 작게 하면 어긋남이 각 edge 의 $\sigma^2$ 에 비례해 나뉩니다.
 
 2D 에서는 $\ominus$ 에 회전이 들어가 곡선이므로, 지금 추정 근처에서 직선으로 근사(선형화)해 풀고 다시 근사하기를 되풀이합니다(Gauss-Newton).
-edge 가 대부분 이웃 node 끼리만 이어서 근사한 식의 행렬은 거의 0 으로 차 있는데, 행렬이 sparse 하면 푸는 비용이 줄어듭니다. Cartographer 논문의 실험(Xeon E5-1650 3.2 GHz)에서는 node 가 만 개를 넘는 graph 의 최적화 한 번이
+edge 가 대부분 이웃 node 끼리만 이어져 있어서 근사한 식의 행렬은 거의 0 으로 차 있고, 이렇게 sparse 한 행렬은 푸는 비용이 적게 듭니다. Cartographer 논문의 실험(Xeon E5-1650 3.2 GHz)에서는 node 가 만 개를 넘는 graph 의 최적화 한 번이
 약 0.3 초였습니다. `slam_toolbox` 가 Ceres 에서 sparse 구조에 맞는 방식(`SPARSE_NORMAL_CHOLESKY`)을 쓰는 것도 이 때문입니다. 자세한 유도는 Grisetti
 등의 graph-based SLAM tutorial 에 있습니다.
 
@@ -421,7 +421,7 @@ asynchronous 를 씁니다.
 `map.yaml` 에는 그림 파일 이름, 칸 크기 `resolution`, 그림 왼쪽 아래 칸의 지도 좌표 `origin` 과 함께 `occupied_thresh` 와 `free_thresh` 도
 적힙니다. 위 저장 기준은 map saver 가 pgm 을 칠할 때만 쓰고, yaml 에 적히는 문턱은 나중에 map server 가 pgm 을 읽을 때 쓰는 다른 값입니다.
 
-trinary 로 저장하면 yaml 에는 `occupied_thresh` 0.65 와 `free_thresh` 0.196 이 고정으로 적힙니다. 저장 기준 0.25 가 0.196 으로 바뀌어 적히는 것입니다. map server 는
+trinary 로 저장하면 yaml 에는 `occupied_thresh` 0.65 와 `free_thresh` 0.196 이 고정으로 적힙니다. 저장 기준 0.25 는 yaml 에서 0.196 으로 바뀌어 적힙니다. map server 는
 pgm 밝기 $g$ 를 차 있을 정도 $1 - g / 255$ 로 바꿔 문턱과 비교하는데, 254 는 0.004, 205 는 $1 - 205/255 \approx 0.1961$, 0 은 1 입니다.
 0.196 은 205 의 0.1961 바로 아래 값이라서 254 만 비어 있음으로, 205 는 모름으로, 0 은 0.65 이상이라 차 있음으로 읽습니다.
 

@@ -208,8 +208,8 @@ $z$ 의 분포라는 뜻이고, 아래첨자 $\phi$ (phi, 파이)는 encoder 의
 적고 $\theta$ (theta, 세타)가 decoder 의 weight 입니다.
 
 $z$ 가 여러 차원이면 encoder 는 차원마다 $\mu_j$ 와 $\sigma_j$ 를 하나씩 출력합니다. $\sigma$ 는 0 보다 커야 해서 실제로는 분산에 log 를 씌운
-logvar $= \log \sigma^2$ 을 출력하는데, **log** 는 "$e$ 를 몇 제곱하면 그 수가 되나" 를 묻는 함수입니다. $e \approx 2.718$ 인 상수이고,
-[PyTorch MLP](../pytorch-mlp/README.md) 의 cross-entropy 에서 본 log 와 같은 자연 log 입니다. 아래 값은 계산기로 구한 값입니다.
+logvar $= \log \sigma^2$ 을 출력하는데, **log** 는 $e$ 를 몇 제곱하면 그 수가 되는지를 구하는 함수입니다. $e \approx 2.718$ 인 상수이고,
+[PyTorch MLP](../pytorch-mlp/README.md) 의 cross-entropy 에서 본 log 와 같은 자연 log 입니다. 아래 표는 그 log 값입니다.
 
 | $b$ | $\log b$ | 뜻 |
 | --- | --- | --- |
@@ -449,8 +449,8 @@ $z$ 처럼 연속된 값은 가능한 결과가 무한히 많아서, 결과마�
 
 </details>
 
-Kingma 와 Welling 은 이 loss 를 **ELBO**(evidence lower bound)로 설명합니다. evidence 는 모델이 실제 그림 $x$ 를 만들 확률의 log, 곧
-$\log p_\theta(x)$ 를 말합니다. 모델은 $z$ 를 뽑고 decoder 가 그 $z$ 에서 그림을 만드는 순서로 그림을 만드므로, $x$ 의 확률은 가능한 모든
+Kingma 와 Welling 은 이 loss 를 **ELBO**(evidence lower bound)로 설명합니다. evidence 는 모델이 실제 그림 $x$ 를 만들 확률의 log 이고
+$\log p_\theta(x)$ 로 적습니다. 모델은 $z$ 를 뽑고 decoder 가 그 $z$ 에서 그림을 만드는 순서로 그림을 만드므로, $x$ 의 확률은 가능한 모든
 $z$ 마다 "그 $z$ 가 뽑힐 확률 × 그 $z$ 에서 $x$ 가 나올 확률" 을 구해 더한 값입니다. $z$ 가 값 두 개뿐이고 각각 0.5 의 확률로 뽑히며 그
 $z$ 에서 $x$ 가 나올 확률이 0.2 와 0.6 이면 $0.5 \times 0.2 + 0.5 \times 0.6 = 0.4$ 입니다. 그러나 $z$ 가 연속된 숫자 20 개이면 더할 $z$ 가
 무한히 많고 decoder 는 MLP 라서 이 합을 정확히 구할 수 없습니다. 그래서 VAE 는 언제나 $\log p_\theta(x)$ 이하인 아래쪽 경계(lower
@@ -645,7 +645,7 @@ $z$ 를 policy 에 넣습니다. 같은 장면에서도 시연마다 달라지�
 
 ![ACT 의 CVAE. 학습 때는 encoder 가 시연 action chunk 와 관절 위치로 μ, σ 를 계산하고 z = μ + σ ⊙ ε 를 policy 에 넣는다. 로봇을 움직일 때는 encoder 없이 z = 0 을 넣고 카메라 이미지와 관절 위치로 action chunk 를 출력한다](figures/act-cvae.svg)
 
-논문은 CVAE 목표가 성공률에 꼭 필요했다는 결과와 $z = 0$ 으로 deterministic 하게 decode 한다는 사실만 적었고, 이유는 설명하지 않았습니다. 이 강의의 해석으로는, 학습 때 시연마다 다른 움직임이 $z$ 의 값 차이로 설명되어
+저자들은 CVAE 목표가 성공률에 꼭 필요했다는 결과와 $z = 0$ 으로 deterministic 하게 decode 한다는 점만 적었고, 이유는 설명하지 않았습니다. 이 강의의 해석으로는, 학습 때 시연마다 다른 움직임이 $z$ 의 값 차이로 설명되어
 policy 가 시연들의 평균을 배우지 않게 되고, KL 이 $z$ 들을 0 근처에 모아 두었으므로 $z = 0$ 을 넣으면 평균 chunk 가 아니라 평균적인
 $z$ 에 해당하는 움직임 하나가 나온다고 볼 수 있습니다.
 

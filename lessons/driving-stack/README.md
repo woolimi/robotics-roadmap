@@ -42,8 +42,6 @@ driving-stack-intro
 module 의 결과를 가져와 계산합니다. 이렇게 나눈 소프트웨어 전체를 **autonomous driving stack** 이라고 부릅니다. Shinpei Kato 등이 공개한
 Autoware 는 localization 부터 control 까지 모든 module 을 갖춘 오픈소스 stack 으로, 지금은 Autoware Foundation 이 ROS 2 위에서 개발합니다.
 
-이제 Autoware 의 기본 설정값을 예로 module 마다 무엇을 하는지 함께 살펴봅시다.
-
 ## 자율주행 stack 의 module
 
 [Autoware 의 설계 문서](https://docs.autoware.org/main/design/autoware-architecture-v1/)는 stack 을 Sensing, Map, Localization,
@@ -138,7 +136,7 @@ Autoware 의 `ndt_scan_matcher` 기본 설정은 아래와 같습니다.
 EKF 가 예측한 자세에서 출발합니다.
 
 NDT 결과는 표준편차 0.15 m(covariance 0.0225 m²)로 EKF 에 들어가는데, 이 값은 경험으로 정한 고정값입니다. EKF 는 이 covariance 를 센서의
-오차 분산, 곧 [Kalman Filter](../kalman-filter/README.md) 의 $R$ 로 씁니다. 값이 작을수록 NDT 결과를 더 믿어 예측한 자세를 많이 고치고, 클수록
+오차 분산인 [Kalman Filter](../kalman-filter/README.md) 의 $R$ 로 씁니다. 값이 작을수록 NDT 결과를 더 믿어 예측한 자세를 많이 고치고, 클수록
 예측한 자세를 더 믿습니다. 고정값이라서 matching 이 얼마나 잘 됐는지와 상관없이 같은 크기로 반영합니다.
 
 NDT 결과는 scan 을 찍은 시각보다 늦게 나옵니다. 그래서 Autoware 의 `ekf_localizer` 는 과거 50 step(50 Hz 로 1 초)의 상태를 저장해
@@ -164,7 +162,7 @@ NDT 결과는 scan 을 찍은 시각보다 늦게 나옵니다. 그래서 Autowa
 <details><summary><b>심화: NDT 의 score 와 Newton 방법</b></summary>
 
 칸 $k$ 에 들어간 지도 점 $\mathbf{y}_1, \dots, \mathbf{y}_m$ 으로 평균과 covariance 를 구합니다. $m$ 이 아니라 $m - 1$ 로 나누는 것은
-평균을 같은 점들에서 구했을 때 covariance 가 작게 나오는 쏠림을 바로잡는 통상의 표본 covariance 식이기 때문입니다.
+평균을 같은 점들에서 구하면 covariance 가 실제보다 작게 나오므로, 이를 바로잡는 통상의 표본 covariance 식을 쓰기 때문입니다.
 
 $$
 \boldsymbol{\mu}_k = \frac{1}{m}\sum_i \mathbf{y}_i, \qquad \Sigma_k = \frac{1}{m - 1}\sum_i (\mathbf{y}_i - \boldsymbol{\mu}_k)(\mathbf{y}_i - \boldsymbol{\mu}_k)^\top
@@ -241,7 +239,9 @@ Autoware 는 경로마다 점수를 매긴 뒤 합이 1 이 되도록 나눠 확
 물체가 올라 있는 lanelet 에 얼마나 잘 맞는지를 곱해 구합니다. 차로 변경 0.3 은 옆 차로로 옮겨 가는 경로에 붙는 값으로, 그림의 두 경로에는 나오지 않습니다.
 
 맞는 정도는 차로 중앙에서 옆으로 벗어난 거리를 0.5 m(`sigma_lateral_offset`)로 나눈 값과 차로 방향에서 틀어진 각도를 5 도(`sigma_yaw_angle_deg`)로
-나눈 값을 각각 제곱해 더한 뒤, 1 을 그 합으로 나눈 값입니다. 중앙에서 0.5 m 벗어나 5 도 틀어진 차는 $1 \div (1^2 + 1^2) = 0.5$ 이고, 0.25 m 벗어나
+나눈 값을 각각 제곱해 더한 뒤, 1 을 그 합으로 나눈 값입니다.
+
+중앙에서 0.5 m 벗어나 5 도 틀어진 차는 $1 \div (1^2 + 1^2) = 0.5$ 이고, 0.25 m 벗어나
 똑바로 놓인 차는 $1 \div (0.5^2 + 0) = 4$ 입니다. 정확히 중앙에 차로 방향으로 놓이면 나누는 수가 0 에 가까워져 점수가 아주 커지고(소스는 나누는 수가 $10^{-6}$ 아래로 내려가지 않게 막습니다), 합이 1 이 되도록 나누면
 그 lanelet 의 경로가 확률을 거의 다 가져갑니다. 같은 lanelet 에서 갈라지는 직진과 우회전 경로는 이 점수가 같아서 확률도 같습니다.
 
@@ -337,8 +337,10 @@ Lin 등은 2018 년 논문 2.4 절에서 자율주행 system 이 사람보다 �
 저자들은 system 이 이 가장 빠른 사람의 반응보다 빨라야 한다는 이유로 처리 지연을 100 ms 안으로, 계산 주기를 100 ms 이하(1초에 10 번 이상)로
 잡았습니다.
 
-지연은 한 단계에서만 생기지 않습니다. 브레이크를 밟아야 하는 상황의 지연을 단계별로 나눈 아래 표는 측정값이 아니라 단계마다 허용한 최대 지연,
-곧 latency budget 입니다. perception·prediction·planning 몫은 Lin 등이 제시한 처리 지연 상한 100 ms 를 이 세 module 에 통째로 가져다 쓴 가정입니다.
+지연은 한 단계에서만 생기지 않습니다. 브레이크를 밟아야 하는 상황의 지연을 단계별로 나눈 아래 표는 측정값이 아니라 단계마다 허용한 최대 지연이고, 이것이
+latency budget 입니다.
+
+perception·prediction·planning 몫은 Lin 등이 제시한 처리 지연 상한 100 ms 를 이 세 module 에 통째로 가져다 쓴 가정입니다.
 planning 이 10 Hz 라서 결과를 기다리는 시간은 따로 더하지 않고, 세 module 의 처리와 그 기다림을 합쳐 100 ms 안에 끝난다고 가정합니다. 처리 시간과
 기다림을 따로 재면 더 길어질 수 있습니다. 나머지는 주기와 Autoware 기본값에서 나옵니다.
 
@@ -426,7 +428,7 @@ interface 가 정해져 있어서 module 마다 따로 만들고 시험할 수 �
 
 **end-to-end** 방식은 센서 입력에서 경로까지를 network 하나로 잇고, 최종 경로로 계산한 loss 로 전체를 함께 학습합니다. Hu 등이 2023 년
 CVPR 에서 발표한 UniAD 는 tracking, online mapping(차로와 횡단보도를 camera 영상에서 추정), 움직임 예측, occupancy 예측(주변 공간의 칸이 앞으로
-차 있을지 예측), planning 을 한 network 안에 두고, 사람이 정한 box 목록 대신 학습한 vector 로 다음 부분에 정보를 넘깁니다. 논문은 이 vector 를
+차 있을지 예측), planning 을 한 network 안에 두고, 사람이 정한 box 목록 대신 학습한 vector 로 다음 부분에 정보를 넘깁니다. 저자들은 이 vector 를
 query 라고 부르고, 물체 하나나 자기 차 같은 대상 하나에 대한 정보를 담습니다. 예를 들어 TrackFormer 가 물체마다 만든 query 는 MotionFormer 로
 들어가 그 물체의 미래 경로를 예측하는 데 쓰입니다.
 

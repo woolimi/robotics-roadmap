@@ -108,8 +108,8 @@ $$
 $\eta$(eta)는 한 번에 고치는 크기인 learning rate 입니다. $\eta = 1$ 로 한 번 고치면 $\theta$ 는 0.25 가 되고 $\pi_\theta(B)$ 는 0.5622 로 오릅니다.
 
 여기까지는 기계의 기댓값을 알고 계산했지만, agent 가 아는 것은 "B 를 당겨 4 개를 받았다" 처럼 직접 해 본 결과뿐입니다. 이런 결과를 sample
-이라고 하는데, sample 을 여러 번 모아 평균하면 기댓값에 다가갑니다. 그래서 $\nabla_\theta J$ 를 sample 하나로 계산할 수 있게 기댓값 꼴로 바꿔야 하고,
-그 방법이 다음 절의 log-derivative trick 입니다.
+이라고 하는데, sample 을 여러 번 모아 평균하면 기댓값에 다가갑니다. 그래서 $\nabla_\theta J$ 를 sample 하나로 계산할 수 있게 기댓값 꼴로 바꿔야 하는데,
+다음 절의 log-derivative trick 으로 바꿀 수 있습니다.
 
 <details><summary><b>심화: J 의 gradient 공식</b></summary>
 
@@ -441,8 +441,8 @@ reward 의 기댓값 $J = 1.5$ 를 baseline 으로 쓰면 아래와 같습니다
 baseline 은 reward 가 모두 큰 양수일 때 특히 필요합니다. 기계마다 동전을 10 개씩 더 줘도 두 기계의 차이는 그대로 1 이지만, baseline 이
 없으면 어느 기계를 골라도 받은 reward 가 10 을 넘어 고른 action 의 확률이 크게 오릅니다. 이때 $\hat g$ 의 variance 는 33.5625 입니다.
 
-이 문제의 학습을 200 step 씩 4000 번 simulation 한 결과(한 번의 실행이라 다시 돌리면 비율이 조금 달라집니다), baseline 이 없을 때는 4000 번 가운데 35.2% 는 더 나쁜 기계 A 를 더 자주 고르게 된 채 끝났지만 지금까지 받은 reward 의
-평균을 baseline 으로 빼면 그런 경우가 없었습니다(심화).
+이 문제의 학습을 200 step 씩 4000 번 simulation 해 보았습니다(한 번의 실행이라 다시 돌리면 비율이 조금 달라집니다). baseline 이 없을 때는 4000 번 가운데 35.2% 가 더 나쁜 기계 A 를 더 자주 고르게 된 채 끝났고,
+지금까지 받은 reward 의 평균을 baseline 으로 빼면 그런 경우가 없었습니다(심화).
 
 로봇 문제의 reward 도 양수만 나오는 경우가 많습니다. CartPole 은 step 마다 +1 을 주고, legged_gym 의 ANYmal C 설정은 `only_positive_rewards = True` 입니다.
 이 설정은 step 마다 reward 항목을 합친 값이 음수이면 0 으로 바꿔서, 일찍 끝나는 쪽이 유리해지는 문제를 피합니다.
@@ -660,7 +660,7 @@ $V_\phi(s_{t+1}) = 0$ 이라 $\hat A = r - V$ 가 되어, 지금까지 받은 re
 
 ## 연속 action 의 Gaussian policy
 
-[Perceptron](../perceptron/README.md) 에서 본 ANYmal C 평지 보행 MLP 는 몸 상태와 속도 명령 숫자 48 개를 입력으로 받아 ELU 를 쓰는 128, 64, 32
+[Perceptron](../perceptron/README.md) 에서 본 ANYmal C 평지 보행 MLP 는 몸 상태와 속도 명령을 나타내는 숫자 48 개가 입력으로 들어가 ELU 를 쓰는 128, 64, 32
 unit 의 hidden layer 를 거쳐 관절 12 개의 값을 0.02 초마다 출력합니다. 이 출력은 연속된 숫자라서 action 마다 확률을 적을 수 없습니다. 대신 평균
 $\mu$(mu)와 standard deviation(표준편차) $\sigma$ 로 정해지는 종 모양 분포인 Gaussian 에서 action 을 뽑고, 이런 policy 를 **Gaussian
 policy** 라고 합니다.
@@ -792,8 +792,8 @@ Gaussian 에서 뽑지 않고 평균만 씁니다.
 </details>
 
 policy gradient 는 지금 policy 로 모은 sample 을 한 번 쓰고 버려서 environment 에서 sample 을 많이 모아야 합니다. 같은 sample 로 여러 번 고치면 policy 가 지나치게 크게
-바뀌는 일이 자주 있는데(PPO 논문 2.1 절), 이를 막는 방법은 [PPO](../ppo/README.md) 에서 다루고, environment 가 어떻게 움직이는지 따로 배워 실제로 움직이는 횟수를 줄이는 방법은
-[World Model](../world-model/README.md) 에서 다룹니다.
+바뀌는 일이 자주 있는데(PPO 논문 2.1 절), 이를 막는 방법은 [PPO](../ppo/README.md) 에서 다룹니다.
+environment 가 어떻게 움직이는지 따로 배워 실제로 움직이는 횟수를 줄이는 방법은 [World Model](../world-model/README.md) 에서 다룹니다.
 
 ## 참고 자료
 

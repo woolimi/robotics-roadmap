@@ -30,8 +30,8 @@ papers:
 impedance-control-intro
 ```
 
-position 제어로 움직이는 팔로 책상을 닦게 하면, 책상이 프로그램이 아는 높이보다 1 mm 만 높아도 손끝이 책상을 수십 N 으로 짓누르거나 팔이
-충돌로 판단해 멈추고, 1 mm 낮으면 허공을 닦습니다. 카메라로 잰 책상 높이는 mm 단위로 틀리기 마련인데, 높이를 정확히 모르는 채로 일정한 힘으로
+position 제어로 움직이는 팔로 책상을 닦게 하면, 책상이 프로그램이 아는 높이보다 1 mm 만 높아도 손끝이 책상을 수십 N 으로 짓누르거나 충돌
+감지로 팔이 멈추고, 1 mm 낮으면 허공을 닦습니다. 카메라로 잰 책상 높이는 mm 단위로 틀리기 마련인데, 높이를 정확히 모르는 채로 일정한 힘으로
 닦게 하려면 motor 에 무엇을 명령해야 할까요?
 
 이 문제를 푸는 좋은 방법은 목표와 손끝 사이에 가상의 용수철과 damper 가 달린 것처럼 팔을 움직이게 하는 것입니다. 목표를 책상보다 조금
@@ -61,7 +61,7 @@ $K$ 에 남은 오차를 곱한 힘으로 책상을 누릅니다.
 
 Franka 에 position 명령을 보내면 로봇 안쪽 controller 가 그 명령을 torque 로 바꿉니다. 이 안쪽 controller 의 stiffness 는 libfranka 의
 `setJointImpedance` 와 `setCartesianImpedance` 로 정하고, 설정 범위의 최댓값은 joint 가 14,250 N·m/rad, 손끝 위치가 3000 N/m 입니다.
-예제의 `setDefaultBehavior` 는 1 ~ 3 번 joint 를 3000 N·m/rad 로, 손끝 위치를 3000 N/m 로 둡니다. 이 설정은 내부 controller 의 값이라서, motion generator 없이 torque 만 보내는 모드에서는 내부 controller 가 돌지 않아 쓰이지 않습니다.
+예제의 `setDefaultBehavior` 는 1 ~ 3 번 joint 를 3000 N·m/rad 로, 손끝 위치를 3000 N/m 로 둡니다. 이 설정은 내부 controller 의 값입니다. motion generator 없이 torque 만 보내는 모드에서는 내부 controller 가 작동하지 않으므로 이 값을 쓰지 않습니다.
 
 | 손끝 stiffness $K$ | 값의 출처 | 1 mm 오차에서 누르는 힘 |
 | --- | --- | --- |
@@ -72,9 +72,9 @@ Franka 에 position 명령을 보내면 로봇 안쪽 controller 가 그 명령�
 
 오차가 5 mm 면 마지막 줄은 285 N 이 됩니다. 여기에 I 항까지 있으면 막혀서 남은 오차가 I 항에 계속 쌓이므로 힘이 끝없이 커집니다.
 
-힘은 motor 가 만들 수 있는 torque 한계에 이르러서야 더 커지지 않습니다. Franka FR3 의 1 ~ 4 번 joint 한계인 87 N·m 를 0.5 m 팔 끝에서
+힘은 motor 가 만들 수 있는 torque 한계에 이르러서야 커지기를 멈춥니다. Franka FR3 의 1 ~ 4 번 joint 한계인 87 N·m 를 0.5 m 팔 끝에서
 힘으로 바꾸면 $87 \div 0.5 = 174$ N 입니다. 적당히 단단한 부품끼리 닿을 때는 상대 위치가 조금만
-달라져도 큰 접촉 힘이 생기고, Raibert 와 Craig 의 1981 년 논문은 이 문제를 다뤘습니다.
+달라져도 큰 접촉 힘이 생깁니다. Raibert 와 Craig 는 1981 년 논문에서 이 문제를 다뤘습니다.
 
 <details><summary><b>심화: 직렬로 이은 두 용수철</b></summary>
 
@@ -141,7 +141,7 @@ $$
 K = J^{-\top} K_q J^{-1}
 $$
 
-위 자세에서 $J^{-1} = \begin{bmatrix} 0 & 2 \\ -2 & -2 \end{bmatrix}$ 이고 $K_q$ 가 두 joint 모두 3000 N·m/rad 이면 계산하면
+위 자세에서 $J^{-1} = \begin{bmatrix} 0 & 2 \\ -2 & -2 \end{bmatrix}$ 이고 $K_q$ 가 두 joint 모두 3000 N·m/rad 이면
 $K = 3000 \begin{bmatrix} 4 & 4 \\ 4 & 8 \end{bmatrix}$ 입니다. 대각 값은 가로 12,000 N/m 와 세로 24,000 N/m 이고, 비대각 12,000 N/m 은 손끝을 가로로 1 mm 밀면
 가로 12 N 과 함께 세로로도 12 N 의 힘이 생긴다는 뜻입니다. joint 의 gain 이 같아도 손끝 stiffness 는 방향과 자세에 따라 다릅니다.
 
@@ -157,7 +157,7 @@ $\tau_1 = (-0.5)(0) + (0.5)(20) = 10$ N·m, $\tau_2 = (-0.5)(0) + (0)(20) = 0$ �
 
 ## computed-torque control
 
-이 절은 joint 공간에서 model 로 gravity 와 관성을 지우는 방법을 다룹니다. 여기서 지우는 gravity 항 $g(q)$ 가 다음 절 impedance 식에 그대로 들어갑니다.
+computed-torque control 은 joint 공간에서 model 로 gravity 와 관성을 지우는 방법이고, 여기서 지우는 gravity 항 $g(q)$ 는 다음 절 impedance 식에 그대로 들어갑니다.
 
 $\tau = J^\top F$ 는 팔 자체의 무게와 관성이 없다고 본 식입니다. 실제 motor 는 손끝 힘을 만드는 일 외에 gravity 를 버티고, 팔의 관성과 joint 끼리 주고받는 힘을
 처리하는 일도 해야 합니다. [MuJoCo Simulation](../mujoco-sim/README.md) 에서 본 equation of motion $M(q)\ddot q + c(q, \dot q) = \tau$ 의 mass matrix $M$ 과
@@ -167,11 +167,11 @@ $$
 \tau = M(q)\left(\ddot q_d + k_d\,\dot e + k_p\,e\right) + c(q, \dot q)
 $$
 
-$e = q_d - q$ 는 목표 각도 $q_d$ 에서 현재 각도 $q$ 를 뺀 오차이고, $\dot e = \dot q_d - \dot q$ 는 오차가 변하는 빠르기입니다. 이 절의 오차는 PID Control 과 같이
+$e = q_d - q$ 는 목표 각도 $q_d$ 에서 현재 각도 $q$ 를 뺀 오차이고, $\dot e = \dot q_d - \dot q$ 는 오차의 변화율입니다. 이 절의 오차는 PID Control 과 같이
 목표에서 현재를 뺀 값입니다. 괄호 안은 목표 가속도에 오차를 줄일 가속도를 더한 값이고, 여기에 $M$ 을 곱하면 그 가속도를 만드는 torque 가 됩니다.
 
-$k_p$ 와 $k_d$ 는 torque 가 아니라 가속도에 곱하는 gain 이라서, torque 에 곱하는 PD 의 $K_p$, $K_d$ 와 구분해 소문자로 씁니다. 여기에 gravity 와 속도 때문에 생기는
-torque $c$ 를 더해 그 몫을 미리 상쇄합니다. 그러면 joint 마다 $\ddot e + k_d \dot e + k_p e = 0$ 이 되어, 모든 joint 가 질량 1 인 독립된 PD 처럼 움직입니다.
+$k_p$ 와 $k_d$ 는 torque 가 아니라 가속도에 곱하는 gain 이라서, torque 에 곱하는 PD 의 $K_p$, $K_d$ 와 구분해 소문자로 씁니다. 식 끝에 gravity 와 속도 때문에 생기는
+torque $c$ 를 더해 그 몫을 미리 상쇄하므로, joint 마다 $\ddot e + k_d \dot e + k_p e = 0$ 이 되어, 모든 joint 가 질량 1 인 독립된 PD 처럼 움직입니다.
 이 방법을 **computed-torque control**(inverse dynamics control)이라고 합니다.
 
 MuJoCo Simulation 에서는 팔을 편 자세에서 어깨에만 1 N·m 를 주자 팔꿈치가 −8 rad/s² 로 꺾였습니다. computed torque 로 어깨만 4 rad/s² 로 돌리고
@@ -206,7 +206,7 @@ $\tau = M \times (0, 4)$ 라서 $\tau_1 = 1.25 \times 0 + 0.5 \times 4 = 2$ N·m
 
 computed torque 는 joint 를 목표 각도에 정확히 붙이는 방법이라서, 목표가 책상 안쪽에 있으면 앞 절의 단단한 position 제어와 같은 문제가 생깁니다.
 Hogan 은 1985 년 논문에서, 물체를 다루려면 팔이 물체에 닿아 서로 힘을 주고받아야 하므로 위치나 힘 하나만 제어해서는 부족하다고 주장했습니다. 팔이
-밀렸을 때 얼마나 움직이고 얼마나 되미는지, 곧 팔의 dynamic behavior 까지 제어해야 한다는 것입니다.
+밀렸을 때 얼마나 움직이고 얼마나 되미는지, 그러니까 팔의 dynamic behavior 까지 제어해야 한다는 주장입니다.
 
 제어하는 것은 움직임과 힘 사이의 관계입니다. 손끝이 밀린 만큼 얼마나 세게 되밀지를 정하는 관계를 **impedance** 라고 하고, 거꾸로 받은 힘으로 얼마나 움직일지를
 정하는 관계를 **admittance** 라고 합니다.
@@ -232,7 +232,7 @@ $K = 500$ N/m 로 두고 목표를 책상 윗면보다 1 cm 아래에 두면, �
 position 제어에서는 12 N 의 차이를 만듭니다.
 
 대가는 허공에서의 정확도입니다. 마찰 같은 외력이 걸리면 손끝은 목표에서 외력 ÷ $K$ 만큼 어긋나고, 예를 들어 $K = 500$ N/m 에서 1 N 의 마찰은
-$1 \div 500 = 0.002$ m, 곧 2 mm 의 오차가 됩니다.
+$1 \div 500 = 0.002$ m 라서 2 mm 의 오차가 됩니다.
 
 구멍에 핀을 꽂는 peg-in-hole 작업도 같은 이유로 impedance 를 씁니다. 예로 카메라로 잰 구멍 위치가 옆으로 0.5 mm 틀렸다고 해 봅시다. 옆 방향 stiffness 가
 12,000 N/m 이면 핀이 구멍 가장자리에 걸린 채 $12000 \times 0.0005 = 6$ N 으로 옆을 밀어서 끼이거나 긁힙니다. Franka 예제의 150 N/m 이면 옆으로 미는
@@ -305,7 +305,7 @@ impedance control 은 motor 에 torque 를 직접 명령할 수 있어야 쓸 �
 5 ~ 7 번 joint 가 12 N·m 이며, torque 가 1 초에 바뀔 수 있는 양은 1000 N·m/s 로 제한됩니다.
 
 libfranka 의 `cartesian_impedance_control` 예제는 이 강의의 식을 거의 그대로 씁니다. 목표는 controller 를 시작할 때의 손끝 자세이고, 사람이 손끝을 밀어 보도록 만든 예제라서
-stiffness 가 3000 N/m 가 아니라 150 N/m 로 낮게 설정되어 있습니다.
+stiffness 를 3000 N/m 가 아니라 150 N/m 로 낮게 둡니다.
 
 - stiffness 는 위치 방향이 150 N/m 이고 회전 방향이 10 N·m/rad 입니다. damping 은 $2\sqrt{K}$ 라서 150 N/m 에서는 $2\sqrt{150} \approx 24.5$ N·s/m 입니다
 - 1 ms 마다 손끝의 위치·자세 오차 $e$ 와 손끝 속도 $J\dot q$ 로 $F = K\,e - D\,J\dot q$ 를 계산합니다(목표 속도는 0). $F$ 는 힘 3 개와 회전 방향 torque 3 개를 합친 6 개 숫자입니다
@@ -354,7 +354,7 @@ admittance control 은 단단한 물체에 닿으면 불안정해지기 쉽습�
 | 200 | 1 | 0 | 한 주기에 벽 표면 도달 |
 | 400 | 0.5 | $0.5x$ | 매끄러운 감소 |
 
-누른 깊이 $-3x$ 는 벽 표면에서 바깥쪽으로 $3x$ 떨어진 자리입니다. 한 주기 만에 눌린 깊이 $x$ 가 벽 밖 $3x$ 로 넘어가는 것입니다. 이 계산은 접촉이 끊기지
+누른 깊이 $-3x$ 는 벽 표면에서 바깥쪽으로 $3x$ 떨어진 자리입니다. 한 주기 만에 눌린 깊이 $x$ 가 벽 밖 $3x$ 로 넘어갑니다. 이 계산은 접촉이 끊기지
 않고 벽의 용수철이 손끝을 계속 되돌린다고 본 모델입니다. 실제 벽은 손끝이 떨어지면 힘이 0 이지만, 사람이 계속 벽 쪽으로 밀고 있으면 손끝이 다시 벽에
 부딪히고 같은 일이 되풀이되어 3 배씩 커집니다.
 
@@ -461,13 +461,15 @@ observer(잰 값에서 잰 수 없는 값을 추정하는 계산식)를 쓰면 �
 
 ![policy 와 impedance controller 의 두 주기. SERL 에서 policy 는 10 Hz 로 목표 자세를 정하고 impedance controller 가 1 kHz 로 따라가서, 목표 하나 사이에 torque 를 100 번 계산한다. variable impedance 는 policy 가 stiffness 와 damping 도 함께 정한다](figures/ic-layers.svg)
 
-Franka 로 강화학습(시행착오로 policy 를 학습하는 방법)을 하는 SERL(Luo 등, 2024)은 policy 가 10 Hz 로 손끝 목표를 정하고 impedance controller 가 1 kHz 로 따라가는 구조를 씁니다. policy 가 목표를
+Franka 로 강화학습(시행착오로 policy 를 학습하는 방법)을 하는 SERL(Luo 등, 2024)은 policy 가 10 Hz 로 손끝 목표를 정하고 impedance controller 가 1 kHz 로 따라가는 구조를 씁니다.
+
+policy 가 목표를
 하나 정하는 동안 controller 는 torque 를 100 번 계산합니다. policy 가 책상 안쪽 깊숙이 목표를 정하면 용수철이 큰 힘을 만드므로, SERL 은 목표와 손끝의
-거리를 $\Delta$ 이하로 제한합니다. 예로 $K = 500$ N/m, $\Delta = 1$ cm 면 용수철의 힘은 5 N 을 넘지 않습니다. 논문은 PCB(전자 회로 기판)에 부품을 꽂는 작업에서 너무 단단한
+거리를 $\Delta$ 이하로 제한합니다. 예로 $K = 500$ N/m, $\Delta = 1$ cm 면 용수철의 힘은 5 N 을 넘지 않습니다. 저자들은 PCB(전자 회로 기판)에 부품을 꽂는 작업에서 너무 단단한
 controller 는 가는 핀을 휘게 하고 너무 무른 controller 는 부품을 제자리까지 빨리 옮기지 못한다고 적었습니다.
 
 VICES(Martín-Martín 등, 2019)는 policy 가 손끝 목표와 함께 stiffness 와 damping 까지 정하게 했습니다. policy 는 20 Hz 로 계산하고 controller 는 500 Hz 로
-계산합니다. 경로 따라가기·문 열기·표면 닦기 세 작업으로 비교했더니, 손끝이 계속 닿아 있어야 하는 표면 닦기에서 이 방식으로 학습한 policy 가 다른 방식보다 높은
+계산합니다. 저자들이 경로 따라가기·문 열기·표면 닦기 세 작업으로 비교했더니, 손끝이 계속 닿아 있어야 하는 표면 닦기에서 이 방식으로 학습한 policy 가 다른 방식보다 높은
 reward(작업을 잘할수록 높게 매기는 점수)를 얻었습니다. franka_ros2 예제의 `~/set_cartesian_stiffness` 처럼 실행 중에 stiffness 를 바꾸는 service 가 있으면
 상위 프로그램이 이 값을 controller 에 보낼 수 있습니다.
 

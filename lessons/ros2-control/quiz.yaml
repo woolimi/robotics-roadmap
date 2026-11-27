@@ -243,8 +243,8 @@
       answer: 0
       explanation: |
         MoveIt 2 는 보내기 전에 trajectory 의 첫 점이 지금 관절 각도와 allowed_start_tolerance 안인지 확인한다. 계획하는 동안 팔이 움직였거나
-        상태 topic 이 늦으면 걸리는데, 그대로 보내면 팔이 첫 점으로 갑자기 움직이기 때문이다. path tolerance 위반은 실행 중 controller 가 알리는
-        error code −4 이고, 실행 시간 초과는 실행 뒤의 감시이며, gripper stall 은 gripper action 의 결과다.
+        상태 topic 이 늦으면 걸리는데, 그대로 보내면 JTC 가 현재 상태에서 첫 점까지 짧은 시간에 이어야 하기 때문이다. path tolerance 위반은 실행 중 controller 가 알리는
+        error code −4 이고, 실행 시간 초과는 실행 뒤의 감시이며, gripper 가 물체에 막혀 멈추는 stall 은 gripper action 의 결과다.
 
 - topic: realtime
   title: real-time loop

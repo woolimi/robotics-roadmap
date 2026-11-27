@@ -66,7 +66,7 @@ classical-pick 의 첫째 cube 를 쥔 top-down grasp 를 이 표현으로 옮�
 | $b$ | $(\cos 10°, \sin 10°, 0)$ | 수평면에서 cube 의 yaw 10° 방향으로 닫음 |
 | $w$ | 7 cm 로 벌렸다가 5 cm 에서 멈춤 | cube 폭 5 cm |
 
-카메라가 위에서 내려다보고 물체가 책상 위에 있으면 $a$ 를 늘 수직 아래로 고정할 수 있어서 숫자가 줄어듭니다. Dex-Net 2.0 은 depth image 위의 pixel $(u, v)$, image 평면에서의 각도 $\varphi$, 카메라에서 gripper 까지의 depth $z$ 숫자 4 개로 grasp 를 적었습니다. 이런 grasp 를 planar grasp 라고 하는데, 숫자가 적어 학습이 쉬운 대신 선반 안의 책이나 통 벽에 기댄 물체처럼 옆에서 쥐어야 하는 물체는 표현하지 못해서 GraspNet-1Billion 논문은 6-DoF grasp 를 다룹니다.
+카메라가 위에서 내려다보고 물체가 책상 위에 있으면 $a$ 를 늘 수직 아래로 고정할 수 있어서 숫자가 줄어듭니다. Dex-Net 2.0 은 depth image 위의 pixel $(u, v)$, image 평면에서의 각도 $\varphi$, 카메라에서 gripper 까지의 depth $z$ 숫자 4 개로 grasp 를 적었습니다. 이런 grasp 를 planar grasp 라고 하는데, 숫자가 적어 학습이 쉬운 대신 선반 안의 책이나 통 벽에 기댄 물체처럼 옆에서 쥐어야 하는 물체는 표현하지 못합니다. 그래서 GraspNet-1Billion 논문은 6-DoF grasp 를 다룹니다.
 
 **확인 문제.** planar grasp 는 숫자 4 개만 정합니다. 6-DoF grasp 와 폭을 합친 숫자 7 개 가운데 정하지 않는 숫자 3 개는 무엇일까요?
 
@@ -172,7 +172,7 @@ antipodal grasp 는 두 손가락의 힘이 서로를 받친다는 뜻일 뿐이
 
 primitive wrench 를 점으로 찍고 그 점들을 모두 감싸는 가장 작은 볼록한 도형을 convex hull 이라고 합니다. 비율의 합을 제한하지 않으면 세게 누를수록 wrench 도 커져서 모양을 비교할 수 없으므로, 비율의 합을 1 로 고정해 손가락 힘의 총량을 1 로 둡니다. 그러면 손가락이 낼 수 있는 wrench 는 이 convex hull 안의 점들입니다. 한 줄 위의 힘으로 예를 들면, +1 과 −1 을 낼 수 있을 때 hull 은 −1 ~ +1 선분이라 원점을 품고 양쪽 방향의 힘을 모두 상쇄하지만, +1 과 +2 만 낼 수 있으면 hull 은 +1 ~ +2 선분이라 원점이 밖에 있어 한쪽 방향의 힘만 상쇄합니다.
 
-wrench 공간에서도 같아서, convex hull 이 원점을 안쪽에 품으면 어느 방향의 외부 wrench 가 물체를 밀어도 손가락이 반대 방향의 wrench 를 내어 상쇄할 수 있습니다. 이 조건이 force closure 이고, Ferrari 와 Canny 의 논문은 이 조건을 grasp 품질의 바탕으로 썼습니다.
+wrench 공간에서도 마찬가지라서, convex hull 이 원점을 안쪽에 품으면 어느 방향의 외부 wrench 가 물체를 밀어도 손가락이 반대 방향의 wrench 를 내어 상쇄할 수 있습니다. 이 조건이 force closure 이고, Ferrari 와 Canny 의 논문은 이 조건을 grasp 품질의 바탕으로 썼습니다.
 
 평면에서는 마찰 있는 두 손가락으로 antipodal 하게 쥐면 force closure 지만, 3차원에서는 그렇지 않습니다. point contact 두 개의 힘은 모두 두 접촉점을 지나는 축 위에 있어서 그 축을 도는 외부 torque 를 버티지 못하기 때문입니다. 그래서 실제 gripper 는 고무 패드의 soft finger contact 로 그 torque 를 버티게 하거나 손가락을 셋 이상 씁니다.
 
@@ -207,7 +207,7 @@ $\mu$ 가 0.5 에서 0.3 으로 내려가면 필요한 힘이 1.7 배가 됩니�
 
 반지름 $R$ 인 둥근 패드 전체에 압력이 고르게 퍼진다고 가정하면, 패드 하나가 낼 수 있는 torsional friction 의 최댓값은 $\frac{2}{3}\mu F R$ 입니다. 패드 반지름은 계산을 위해 예로 둔 5 mm 입니다. 위 표의 $F = 14.8$ N, $\mu = 0.5$ 를 넣으면 패드 하나가 $\frac{2}{3} \times 0.5 \times 14.8 \times 0.005 = 0.0247$ N·m 를 버티고, 두 개를 합쳐도 0.049 N·m 입니다.
 
-필요한 0.245 N·m 의 5 분의 1 입니다. 그래서 물체가 패드 사이에서 회전합니다.
+이는 필요한 0.245 N·m 의 5 분의 1 이라서 물체가 패드 사이에서 회전합니다.
 
 이 torque 를 grip force 만으로 버티려면 $F = 0.245 \div (2 \times \frac{2}{3} \times 0.5 \times 0.005) = 73.6$ N 이 필요합니다.
 
@@ -215,7 +215,7 @@ $\mu$ 가 0.5 에서 0.3 으로 내려가면 필요한 힘이 1.7 배가 됩니�
 
 <details><summary><b>심화: 둥근 패드의 torsional friction</b></summary>
 
-반지름 $R$ 인 둥근 패드에 힘 $F$ 가 고르게 퍼지면 단위 넓이당 압력은 $p = F \div (\pi R^2)$ 입니다. 패드를 중심에서 $r$ 떨어진 가는 고리들로 나누면, 고리 하나가 낼 수 있는 마찰 힘은 $\mu p$ 에 고리의 넓이를 곱한 값이고, 그 힘이 중심에 주는 torque 는 여기에 팔 길이 $r$ 을 곱한 값입니다. 중심에서 가장자리까지 모든 고리의 torque 를 더하면 아래 결과가 나옵니다. 고리를 한없이 가늘게 쪼개 더하는 계산을 적분이라고 하며, 결과는 아래와 같습니다.
+반지름 $R$ 인 둥근 패드에 힘 $F$ 가 고르게 퍼지면 단위 넓이당 압력은 $p = F \div (\pi R^2)$ 입니다. 패드를 중심에서 $r$ 떨어진 가는 고리들로 나누면, 고리 하나가 낼 수 있는 마찰 힘은 $\mu p$ 에 고리의 넓이를 곱한 값이고, 그 힘이 중심에 주는 torque 는 여기에 팔 길이 $r$ 을 곱한 값입니다. 중심에서 가장자리까지 모든 고리의 torque 를 더합니다. 고리를 한없이 가늘게 쪼개 더하는 계산을 적분이라고 하며, 결과는 아래와 같습니다.
 
 $$
 \tau_{\max} = \frac{2}{3}\mu F R
@@ -287,7 +287,7 @@ Dex-Net 2.0 은 mesh 1,500 개를 무작위 자세로 책상 위에 놓고, 각 
 
 이 데이터로 학습한 network 가 GQ-CNN(Grasp Quality Convolutional Neural Network)입니다. 입력은 후보 grasp 의 중심 pixel 을 가운데에 두고 grasp 축이 가로가 되도록 돌린 depth image 조각과 gripper depth $z$ 이고, 출력은 그 grasp 의 성공 확률입니다.
 
-조각을 grasp 방향에 맞춰 돌려 넣으므로 network 는 회전마다 따로 배울 필요가 없고, 구조는 [CNN](../cnn/README.md) 에서 본 convolution 층 넷과 fully connected 층 셋에 parameter 약 1,800 만 개입니다.
+조각을 grasp 방향에 맞춰 돌려 넣으므로 network 는 회전마다 따로 배울 필요가 없습니다. 구조는 [CNN](../cnn/README.md) 에서 본 convolution 층 4 개와 fully connected 층 3 개이고, parameter 는 약 1,800 만 개입니다.
 
 계획할 때는 후보를 모두 GQ-CNN 에 넣어 점수를 매기고, 팔이 닿고 책상과 부딪히지 않는 후보 가운데 가장 높은 것을 실행합니다. network 가 하는 일은 성공 확률 예측 하나이고, 어느 후보를 실행할지 고르는 일과 도달·충돌 검사는 network 밖의 계획 코드가 맡습니다. 그래서 검사 조건이 바뀌어도 그 코드만 바꾸면 되고 network 는 그대로 쓸 수 있습니다.
 
@@ -330,7 +330,7 @@ AnyGrasp 는 값싼 depth 카메라의 noise 를 simulation 이 그대로 흉내
 
 움직이는 물체도 다룹니다. 앞에서 본 무게중심 점수에 여러 frame 의 grasp 를 이어 붙이는 기능을 더해, 헤엄치는 로봇 물고기를 잡는 실험도 했습니다.
 
-속도도 빠릅니다. grasp 예측은 100 ms 안에 끝나고 충돌 검사를 포함한 결정도 200 ms 가 안 걸립니다. 그래서 UR5 한 대로 1 시간에 900 번 넘게 집었습니다.
+grasp 예측은 100 ms 안에 끝나고 충돌 검사를 포함한 결정도 200 ms 가 안 걸려서, UR5 한 대로 1 시간에 900 번 넘게 집었습니다.
 
 논문마다 물체·카메라·gripper 가 달라서 위의 성공률을 서로 바로 비교할 수 없습니다. AnyGrasp 논문은 처음 보는 물체 300 여 개를 통에서 집어 옮기는 같은 실험에서 AnyGrasp 93.3%, Dex-Net 4.0 72.2%, 같은 모양의 집게를 손에 든 사람 93.9% 를 얻었습니다.
 

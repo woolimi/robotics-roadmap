@@ -39,13 +39,13 @@ classical-pick-intro
 MoveIt 2 는 같은 구조를 MoveIt Task Constructor(MTC)의 stage 로 제공합니다.
 
 2015 년 첫 Amazon Picking Challenge(창고 선반에서 물건을 꺼내는 로봇 대회)가 끝난 뒤 설문에 답한 25 팀 가운데 20 팀이
-팔의 경로를 따로 계산하는 motion planning(장애물을 피하는 경로 계산)을 썼고, 팀들은 가장 어려운 단계로 인식을 꼽았습니다.
+팔의 경로를 따로 계산하는 motion planning(장애물을 피하는 경로 계산)을 썼습니다. 팀들은 가장 어려운 단계로 인식을 꼽았습니다.
 
 이제 책상 위의 빨간 cube 를 집어 옮기는 예로 여섯 단계를 하나씩 함께 따라가 봅시다.
 
 ## pick-and-place 와 모듈 파이프라인
 
-물체를 집어(pick) 다른 곳에 놓는(place) 일을 pick-and-place 라고 합니다. 로봇이 받는 정보는 카메라 사진 한 장과 지금의 관절 각도뿐인데, 이 두
+물체를 집어(pick) 다른 곳에 놓는(place) 일을 pick-and-place 라고 합니다. 로봇에 들어오는 정보는 카메라 사진 한 장과 지금의 관절 각도뿐인데, 이 두
 가지에서 곧바로 관절 명령을 계산하기는 어려워서 일을 작은 단계로 나눕니다. 단계마다 받는 값(입력)과 나오는 값(출력)을 정해 두고, 앞 단계의
 출력을 다음 단계의 입력으로 넘깁니다.
 
@@ -103,8 +103,8 @@ mask 에서 1 인 칸들의 $u$ 좌표 평균과 $v$ 좌표 평균으로 정한 
 neural network 는 사진 같은 숫자를 넣으면 숫자가 나오는 함수이고, 사진과 정답의 짝을 많이 보여 주며 함수 안의 값을 맞춰 가는 일을 학습이라고
 합니다. 자세한 내용은 [Perceptron](../perceptron/README.md) 과 [PyTorch Training Loop](../pytorch-mlp/README.md) 에서 다룹니다.
 
-이름을 받는 인식기는 이름에 맞는 물체마다 그 물체를 둘러싼 직사각형인 **bounding box** 와 0 ~ 1 사이의 점수를 찾아 줍니다. 아무 이름이나
-받을 수 있어서 open-vocabulary 인식기라고 부르고, YOLO-World(2024)가 그 예입니다.
+이름을 입력으로 넣는 인식기는 이름에 맞는 물체마다 그 물체를 둘러싼 직사각형인 **bounding box** 와 0 ~ 1 사이의 점수를 찾아 줍니다. 어떤 이름이든
+입력할 수 있어서 open-vocabulary 인식기라고 부르고, YOLO-World(2024)가 그 예입니다.
 
 ![이름으로 찾는 인식기. 사진과 이름 "red cube" 를 넣으면 bounding box (200, 220)–(240, 260) 과 점수 0.91 이 나오고, 두 꼭짓점의 평균인 가운데는 (220, 240) 이다](figures/detector-box.svg)
 
@@ -420,11 +420,11 @@ $\theta_3 = -90° - (-45°) = -45°$ 입니다.
 
 ## waypoint 사이의 경로
 
-joint angle 을 한순간에 바꾸면 motor 에 갑자기 큰 힘이 걸려 팔이 덜컥 움직입니다. 그래서 다섯 번째 module 은 두 waypoint 사이를 시간에 따라
+joint angle 을 한순간에 바꾸면 motor 에 갑자기 큰 힘이 걸려 팔이 급하게 움직입니다. 그래서 다섯 번째 module 은 두 waypoint 사이를 시간에 따라
 조금씩 옮겨 가는 목표의 목록인 **trajectory** 를 만듭니다.
 
 이 강의는 pre-grasp 에서 grasp 까지 $T = 2$ 초 동안 minimum-jerk 곡선으로 잇습니다. [PID Control](../pid-control/README.md) 에서 본 것처럼
-minimum-jerk 곡선은 출발과 도착에서 속도와 가속도가 0 이고, 가속도가 변하는 빠르기(jerk)를 가장 작게 만듭니다(식은 아래 심화). 관절 한계 안에서
+minimum-jerk 곡선은 출발과 도착에서 속도와 가속도가 0 이고, 가속도가 변하는 정도(jerk)를 가장 작게 만듭니다(식은 아래 심화). 관절 한계 안에서
 시간을 붙이는 여러 방법은 [Trajectory Generation](../trajectory-generation/README.md) 에서 다룹니다.
 
 joint angle 이 부드럽게 바뀌어도 손끝은 곧게 움직이지 않습니다. 손끝 위치는 joint angle 의 cos·sin 으로 계산하므로, 관절마다 일정한 진행률로
@@ -678,7 +678,7 @@ cube 를 지름 4 cm, 높이 10 cm 인 원기둥 컵으로 바꾸면 이 가운�
 end-to-end 는 반대 방법입니다. 사람이 로봇을 조종해 일을 해 보이는 것을 시연이라 하고, 시연에서 (카메라 사진, 그때의 관절 각도) 짝을 많이
 모읍니다. 이 짝으로 neural network 하나를 학습시켜, 사진을 넣으면 관절 명령이 바로 나오게 합니다.
 
-상황을 받아 행동을 정하는 이 규칙을 policy 라고 하고, 입력 끝에서 출력 끝까지 중간 module 없이 한 번에 배워서 end-to-end 라고 부릅니다.
+상황에 맞는 행동을 정하는 규칙을 policy 라고 하고, 입력 끝에서 출력 끝까지 중간 module 없이 한 번에 배워서 end-to-end 라고 부릅니다.
 Levine 등(2016)은 카메라 영상에서 motor torque 까지 바로 정하는 neural network 를 학습해, 병에 뚜껑을 돌려 닫는 것처럼 시각과 제어가
 맞물린 작업을 실제 로봇에서 해냈습니다.
 

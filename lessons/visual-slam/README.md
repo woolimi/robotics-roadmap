@@ -57,7 +57,7 @@ Visual SLAM 은 [LiDAR SLAM](../lidar-slam/README.md) 이 LiDAR scan 으로 하�
 
 ORB-SLAM 은 이 일을 thread(한 프로그램 안에서 동시에 실행되는 작업 단위) 세 개로 나눕니다. tracking 은 사진마다 feature 를 map point
 와 짝지어 카메라 pose 를 구하고, local mapping 은 keyframe 마다 새 map point 를 만들어 주변 keyframe 과 함께 다듬습니다.
-loop closing 은 전에 왔던 곳을 찾아 쌓인 오차를 고칩니다. 세 일의 계산 시간이 서로 다르기 때문에 나눕니다. ORB-SLAM 논문이 NewCollege
+loop closing 은 전에 왔던 곳을 찾아 쌓인 오차를 고칩니다. 세 일의 계산 시간이 서로 다르기 때문에 나눕니다. ORB-SLAM 저자들이 NewCollege
 dataset(512 × 382 사진, 20 fps)에서 잰 값은 아래와 같습니다.
 
 | 계산 | 실행 시점 | 걸린 시간 |
@@ -94,7 +94,7 @@ pixel 짝마다 앞 pixel 이 더 밝으면 1, 아니면 0 을 적는데, ORB-SL
 - 크기: 사진을 여러 크기로 줄인 pyramid 의 각 장에서 corner 를 찾습니다. ORB-SLAM 은 1.2 배씩 줄인 8 장을 쓰는데, 가장 큰 장과 가장 작은
   장의 크기 차이가 $1.2^7 \approx 3.6$ 배라서 가까이서 본 점을 3 배 넘게 멀어진 뒤에도 찾을 수 있습니다
 
-ORB 논문 초록은 ORB 가 SIFT 보다 100 배쯤(two orders of magnitude) 빠르면서 많은 상황에서 성능이 비슷하다고 보고했습니다. ORB-SLAM
+ORB 논문 초록에 따르면 ORB 는 SIFT 보다 100 배쯤(two orders of magnitude) 빠르면서 많은 상황에서 성능이 비슷합니다. ORB-SLAM
 은 512 × 384 ~ 752 × 480 사진에서 한 장에 corner 를 1000 개 뽑는데, 사진을 앞에서 본 칸(cell)으로 나눠 칸마다 5 개 이상 찾게 해서 feature 가
 사진 한쪽에 몰리지 않습니다.
 
@@ -313,10 +313,10 @@ accelerometer 는 이동 가속도만 재지 않고 중력 9.81 m/s² 도 항상
 에 시간 $t$ 를 곱한 $\frac12 a t^2$ 입니다.
 
 같은 1 초 동안 monocular SLAM 이 구한 이동 거리가 2.0 단위라면 지도의 1 단위는 $0.5 \div 2.0 = 0.25$ m 입니다. 실제 VIO 는 이 비교를 IMU
-측정 수백 개와 pose 여러 개로 한꺼번에 하는데, ORB-SLAM3 논문은 2 초 만에 scale 오차 5 %, 15 초 뒤 1 % 를 보고했습니다.
+측정 수백 개와 pose 여러 개로 한꺼번에 하는데, ORB-SLAM3 저자들은 2 초 만에 scale 오차 5 %, 15 초 뒤 1 % 를 보고했습니다.
 
 반대로 가속이 없으면 scale 을 정할 수 없습니다. 일정한 속도로만 움직이면 중력을 뺀 값이 0 이라 accelerometer 가 잴 것이 없고, 지도를 2 배로 키우고
-속도도 2 배로 잡아도 카메라와 IMU 측정이 모두 그대로 맞습니다. VINS-Mono 논문도 같은 이유로 멈춘 상태에서는 시작할 수 없다고 설명합니다.
+속도도 2 배로 잡아도 카메라와 IMU 측정이 모두 그대로 맞습니다. VINS-Mono 저자들도 같은 이유로 멈춘 상태에서는 시작할 수 없다고 설명합니다.
 VIO 는 카메라를 움직여 가속을 주며 시작합니다.
 
 ![VIO 의 측정 주기와 preintegration](figures/vslam-vio.svg)
@@ -348,7 +348,7 @@ VIO 계산에는 아래 요소가 들어갑니다.
 - 관측 가능한 자유도: accelerometer 는 늘 중력을 재므로 중력 방향에서 roll 과 pitch 를 구할 수 있어 drift 없이 정해지고, x, y, z 위치와 중력축
   둘레의 회전(yaw) 4 개만 천천히 어긋납니다. 그래서 VINS-Mono 는 loop 를 닫을 때 이 4 개만 고치는 4-DoF pose graph 를 씁니다. 구조는 LiDAR
   SLAM 의 pose graph 와 같습니다
-- 설정값: camera 와 IMU 사이의 상대 pose(extrinsics)와 시간 동기가 틀리면 오류 메시지 없이 추정이 조용히 틀립니다. IMU noise 크기는 Isaac ROS
+- 설정값: camera 와 IMU 사이의 상대 pose(extrinsics)와 시간 동기가 틀리면 오류 메시지 없이 틀린 추정이 나옵니다. IMU noise 크기는 Isaac ROS
   Visual SLAM 의 `gyro_noise_density`, `accel_noise_density` 같은 parameter 로 넣는데, Kalman filter 의 $Q$·$R$ 처럼 데이터시트 값에서 출발합니다
 
 > **오해** IMU 를 붙이면 위치 drift 가 사라집니다.
@@ -394,7 +394,7 @@ feature 를 짝지어 한 pose 로 설명되는지(짝 대부분이 그 pose 에
 KLT optical flow 는 feature 주변의 작은 밝기 무늬를 조금씩 밀어 보며 다음 사진에서 어디로 옮겨 갔는지 찾는 방법이라, descriptor 를 비교할
 필요가 없어 계산이 가볍습니다. VINS-Mono 의 값은 ORB-SLAM3 저자들이 그 코드를 기본 설정으로 실행해서 얻었습니다.
 
-논문은 그 차이(약 $0.110 \div 0.043 \approx 2.6$ 배)가 ORB-SLAM3 가 오래전에 본 keyframe 의 map point 도 BA 에 다시 쓰기 때문이라고
+저자들은 그 차이(약 $0.110 \div 0.043 \approx 2.6$ 배)가 ORB-SLAM3 가 오래전에 본 keyframe 의 map point 도 BA 에 다시 쓰기 때문이라고
 설명합니다. sliding window 안의 최근 keyframe 만 최적화하면, loop 로 알아보기 전에는 같은 곳을 다시 지나도 그 전 관측을 쓸 수 없습니다.
 
 ROS 2 로봇에서는 NVIDIA 의 Isaac ROS Visual SLAM package 가 stereo camera 로 이 계산을 GPU 로 하고, `tracking_mode` 를 1 로 두면 IMU 를
@@ -431,7 +431,7 @@ FAST 가 보는 16 pixel 원은 반지름 3 pixel 이라 지름이 7 pixel 정�
 
 ![EuRoC V203 에서 ORB-SLAM3 의 센서 구성별 RMS ATE. monocular 실패, stereo 0.521 m, monocular + IMU 0.027 m, stereo + IMU 0.024 m](figures/vslam-v203.svg)
 
-IMU 를 합치면 이런 순간을 넘길 수 있습니다. ORB-SLAM3 논문이 가장 어렵다고 꼽은 EuRoC V203 에서(Table II) monocular 는 끝까지
+IMU 를 합치면 이런 순간을 넘길 수 있습니다. ORB-SLAM3 저자들이 가장 어렵다고 꼽은 EuRoC V203 에서(Table II) monocular 는 끝까지
 추적하지 못했고 stereo 는 오차가 0.521 m 였지만, IMU 를 합친 두 구성은 2 ~ 3 cm 로 추정했습니다. TUM-VI dataset 에서 어두운 원통형
 미끄럼틀을 내려가는 구간처럼 feature 가 거의 없는 곳도 visual-inertial 모드는 끝까지 처리했습니다.
 로봇에 카메라를 붙일 때는 흰 벽이나 바닥만 보지 않게 방향을 정하고, 빠르게 도는 로봇이면 노출 시간을 짧게 잡고 IMU 를 함께 씁니다.
@@ -477,8 +477,8 @@ tracking 은 사진마다 map point 를 투영해 reprojection error 가 작은 
 
 </details>
 
-Visual SLAM 은 로봇이 지도 위 어디 있는지 알려 주지만 어느 길로 갈지는 정하지 않고, 듬성듬성한 map point 는 그대로 장애물 지도가
-되지도 않습니다. [Path Planning](../path-planning/README.md) 에서는 지도를 장애물
+Visual SLAM 으로는 로봇이 지도 위 어디 있는지 알 수 있지만 어느 길로 갈지는 정할 수 없고, 듬성듬성한 map point 는 그대로 장애물 지도로
+쓸 수도 없습니다. [Path Planning](../path-planning/README.md) 에서는 지도를 장애물
 비용 지도(costmap)로 바꾸고 그 위에서 경로를 찾는 방법을 다룹니다.
 
 ## 참고 자료

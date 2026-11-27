@@ -307,7 +307,7 @@ policy 의 오차는 시연에서 떼어 둔 쌍으로 잴 수도 있고(validat
 
 ![policy 별 한 step 평균 오차. 시연 위치에서 재면 셋 다 0.10 m 지만, 자기가 간 위치에서 재면 0.26, 0.18, 0.10 m 로 줄어든다](figures/own-error.svg)
 
-실제 운전의 성능은 자기가 간 위치에서 잰 오차(파랑)에 드러나고, DAgger 의 iteration 은 이 값을 시연 위치에서 잰 오차(주황)
+실제 운전의 성능은 자기가 간 위치에서 잰 오차(파랑)로 알 수 있고, DAgger 의 iteration 은 이 값을 시연 위치에서 잰 오차(주황)
 높이까지 낮춥니다.
 
 > **오해** validation loss 가 그대로이니 DAgger 가 아무것도 고치지 못했다.
@@ -330,7 +330,7 @@ DAgger 논문은 3D 자동차 경주 게임 Super Tux Kart 로 이 효과를 보
 | SMILe (policy 를 확률로 섞는 이전 방법) | 20 iteration 뒤에도 한 바퀴에 평균 두 번쯤 |
 | DAgger | 5 iteration 뒤 거의 없음, 15 iteration 뒤 없음 |
 
-논문은 expert 의 주행만 모으면 비슷한 바퀴가 반복될 뿐 실수에서 돌아오는 법을 배우지 못한다고 설명했습니다.
+저자들은 expert 의 주행만 모으면 비슷한 바퀴가 반복될 뿐 실수에서 돌아오는 법을 배우지 못한다고 설명했습니다.
 
 마지막에 쓸 policy 는 iteration 마다 얻은 $\hat\pi_2, \hat\pi_3, \ldots$ 를 평가해 고릅니다. 이론은 그 가운데 좋은 policy 가 적어도 하나
 있다고 보장할 뿐 마지막 policy 가 가장 좋다고 보장하지 않아서, 논문의 알고리즘도 마지막 줄에서 validation 으로 가장 좋은 것을 최종 policy 로 고릅니다.
@@ -452,8 +452,8 @@ $J(\pi^*)$ 입니다. 한 episode 에서 틀리는 횟수의 기댓값은 $T\eps
 세어, 10 step episode 의 step 4 에서 처음 틀리면 step 4 부터 10 까지 7 번 틀립니다.
 
 DAgger 논문은 실수 한 번의 피해를 $u$ 로 잽니다. 어느 step 에서 policy 가 틀린 action 을 하나 고르고 그 뒤로는 expert 가 운전하면, 비용이
-expert 만 운전했을 때보다 늘어납니다. $u$ 는 이렇게 늘어나는 비용의 최댓값입니다. 곧 실수 하나 때문에 더 틀리게 되는 step
-수의 최댓값입니다.
+expert 만 운전했을 때보다 늘어납니다. $u$ 는 이렇게 늘어나는 비용의 최댓값이라서, 실수 하나 때문에 더 틀리게 되는 step
+수의 최댓값이기도 합니다.
 
 $u$ 는 policy 의 능력이 아니라 문제의 성질입니다. 벗어난 차를 몇 step 안에 되돌릴 수 있는 차선 주행은 expert 가 이어 맡으면 금방 회복해서 $u$ 가
 작고, 한 번 떨어지면 되돌릴 수 없는 문제는 $u$ 가 큽니다.
@@ -635,7 +635,7 @@ LeRobot 은 이 장비에 HG-DAgger 와 같은 방식을 붙여 `lerobot-rollout
 `pause_resume`, `correction` 으로 세 상태를 오갑니다.
 
 1. AUTONOMOUS: policy 가 follower 팔을 움직입니다
-2. PAUSED: 사람이 곧 실패할 것 같다고 보고 `pause_resume` 을 누르면 follower 팔이 그 자세로 멈추고, 모터가 달린 leader 팔(SO-101 의 leader)이 follower 팔의 자세까지 스스로 움직입니다. 넘겨받는 순간 두 팔의 자세가 다르면 follower 팔이 leader 팔 쪽으로 갑자기 크게 움직이고 그 점프가 correction 데이터에 그대로 기록되어 policy 가 거친 궤적을 배우기 때문에, 이 설정이 켜져 있고 모터가 달린 leader 일 때 이렇게 자세를 맞춥니다
+2. PAUSED: 사람이 곧 실패할 것 같다고 보고 `pause_resume` 을 누르면 follower 팔이 그 자세로 멈추고, 모터가 달린 leader 팔(SO-101 의 leader)이 follower 팔의 자세까지 스스로 움직입니다. 넘겨받는 순간 두 팔의 자세가 다르면 follower 팔이 leader 팔 쪽으로 갑자기 크게 움직이고, 그 점프가 correction 데이터에 그대로 기록되어 policy 가 거친 궤적을 배웁니다. 이를 막으려고 이 설정이 켜져 있고 모터가 달린 leader 일 때 자세를 맞춥니다
 3. CORRECTING: PAUSED 에서 `correction` 을 누르면 사람이 leader 팔로 로봇 팔을 좋은 상태로 되돌린(recovery) 뒤 그 자리에서 올바른 동작을 이어 보여 줍니다(correction)
 
 CORRECTING 구간의 frame(한 step 의 관측과 action 기록)에는 `intervention = True` 가 붙습니다. CORRECTING 에서 `correction` 을 다시 누르면 PAUSED 로 돌아가고,

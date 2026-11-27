@@ -410,7 +410,7 @@ flow matching 의 loss 는 정답 action 덩어리 $A_t$ 가 있어야 계산되
 
 $H$ 는 두 장면 사이의 간격으로 정해 둔 step 수이며, 논문은 이 간격에도 덩어리 길이와 같은 기호 $H$ 를 씁니다.
 
-decoder 가 지금 장면을 이미 받았으므로, 학습하면 $z_t$ 에는 두 장면 사이의 움직임이 담깁니다. 다만 $z_t$ 에 제한이 없으면 encoder
+decoder 에는 지금 장면이 이미 들어가므로, 학습하면 $z_t$ 에는 두 장면 사이의 움직임이 담깁니다. 다만 $z_t$ 에 제한이 없으면 encoder
 가 미래 장면 전체를 $z_t$ 에 담아 넘길 수도 있어서, [VAE](../vae/README.md) 를 바꾼 VQ-VAE(vector quantized VAE)로 $z_t$ 가 가질 수 있는 값을
 제한합니다. VQ-VAE 는 미리 정한 개수의 vector 를 담은 표인 codebook 을 두고, encoder 가 만든 숫자 묶음을 codebook 에서 가장 가까운 vector 로 바꿔
 decoder 에 넘깁니다.
@@ -418,7 +418,7 @@ decoder 에 넘깁니다.
 ![latent action 을 만드는 VQ-VAE. encoder 가 낸 예로 든 e = (0.8, 0.3) 이 가장 가까운 codebook vector c₁ = (1, 0) 으로 바뀌어 decoder 로 간다](figures/latent-action.svg)
 
 위 그림의 예에서 encoder 가 $e = (0.8,\ 0.3)$ 을 만들면, codebook 의 세 vector 가운데 거리가 0.13 으로 가장 가까운 $c_1 = (1,\ 0)$ 이 decoder 에
-전달됩니다. decoder 는 이렇게 정해진 vector 만 받으므로, encoder 는 장면 전체가 아니라 복원에 필요한 움직임 요약만 $e$ 에 담게 됩니다. codebook 은 학습 때
+전달됩니다. decoder 에는 이렇게 정해진 vector 만 들어가므로, encoder 는 장면 전체가 아니라 복원에 필요한 움직임 요약만 $e$ 에 담게 됩니다. codebook 은 학습 때
 $z_t$ 를 제한하는 역할을 합니다.
 
 학습이 끝나면 encoder 만 떼어 쓰는데, 영상의 두 장면을 넣고 codebook 으로 바꾸기 전의 연속 값 $e$ 를 그 구간의 latent action 으로 삼습니다. 저자들은
@@ -446,8 +446,8 @@ action 은 영상의 움직임을 요약한 숫자일 뿐 어느 로봇의 관�
 
 ### inverse dynamics model
 
-둘째 방법은 실물 로봇 데이터로 학습한 **inverse dynamics model**(IDM)입니다. 지금 상태와 action 을 받아 다음 상태를 맞히는 모델을 dynamics
-model 이라고 하는데, IDM 은 반대로 지금 장면과 나중 장면을 받아 그사이의 action 을 맞힙니다. 논문 부록에 따르면 저자들은 System 1 과 같은
+둘째 방법은 실물 로봇 데이터로 학습한 **inverse dynamics model**(IDM)입니다. 지금 상태와 action 을 보고 다음 상태를 맞히는 모델을 dynamics
+model 이라고 하는데, IDM 은 반대로 지금 장면과 나중 장면을 보고 그사이의 action 을 맞힙니다. 논문 부록에 따르면 저자들은 System 1 과 같은
 diffusion transformer 에 SigLIP-2 image encoder 를 붙인 IDM 을 flow matching 으로 학습했습니다. 실물 데이터에는 장면과 action 이 함께 있어
 IDM 에 정답을 줄 수 있습니다. 학습한 IDM 을 action 이 없는 영상에 적용하면 두 장면 사이에 들어갈 그럴듯한 action 이 나오는데, 이것을 pseudo-action
 이라고 합니다.
@@ -475,7 +475,7 @@ GR00T N1 도 사람 영상에는 latent action 만 붙이고, IDM 은 로봇이 
 ### neural trajectory 와 DreamGen
 
 data pyramid 의 가운데 층을 이루는 데이터 하나는 영상 생성 모델로 만든 로봇 영상이고, 논문은 이것을 **neural trajectory**(neural network 가 만든
-기록)라고 불렀습니다. 저자들은 사진 한 장과 지시문을 받아 그다음 영상을 만드는 image-to-video 모델을 GR-1 조종 데이터 88 시간으로 fine-tuning
+기록)라고 불렀습니다. 저자들은 사진 한 장과 지시문으로 그다음 영상을 만드는 image-to-video 모델을 GR-1 조종 데이터 88 시간으로 fine-tuning
 한 뒤, 기록의 첫 장면과 새 지시문을 넣어 실제로 찍지 않은 경우의 영상을 만들었습니다. 논문 부록에 따르면 영상 모델로는 WAN2.1-I2V-14B 를 LoRA 로
 fine-tuning 해서 썼습니다. LoRA 는 원래 weight $W$ 를 그대로 두고 작은 행렬의 곱 $BA$ 만 더해 학습하는 방법입니다([VLA Tokens](../vla-tokens/README.md#새-로봇-fine-tuning-과-lora)).
 

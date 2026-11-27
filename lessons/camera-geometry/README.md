@@ -357,7 +357,9 @@ $k_1$ 이 음수라 중심 쪽으로 당겨졌습니다.
 ## checkerboard calibration 과 reprojection error
 
 intrinsics 와 distortion 계수는 제품마다 조금씩 달라서, 생김새를 정확히 아는 물체를 찍어 거꾸로 구합니다. 이 일을 camera calibration 이라고
-하고, 흑백 정사각형이 번갈아 칠해진 checkerboard 를 많이 씁니다. 정사각형 한 변의 길이를 알면 안쪽 corner 마다 판에 붙인 frame(board frame)에서의 좌표를 알 수 있고, 판이 평평하니 모든 corner 의 $Z$ 는 0 입니다.
+하고, 흑백 정사각형이 번갈아 칠해진 checkerboard 를 많이 씁니다.
+
+정사각형 한 변의 길이를 알면 안쪽 corner 마다 판에 붙인 frame(board frame)에서의 좌표를 알 수 있고, 판이 평평하니 모든 corner 의 $Z$ 는 0 입니다.
 
 ![checkerboard 와 board frame. 안쪽 corner 가 가로 9 개, 세로 6 개 있고, 원점은 왼쪽 위 corner 이고 모든 corner 의 Z 는 0 이다. 판을 여러 각도로 기울여 찍는다](figures/checkerboard.svg)
 
@@ -378,7 +380,7 @@ $\sqrt{(1 + 49) \div 2} = 5$ pixel 이라 그냥 평균한 4 보다 큽니다. �
 | 계수 5 개 | 536.1 | $(342.4, 235.5)$ | 0.409 pixel |
 
 distortion 을 빼면 RMS 가 1.5 pixel 을 넘고 $f_x$ 도 약 4% 커집니다. 휘어진 사진을 distortion 없는 모델로 억지로 맞추다 보니 다른 숫자까지
-틀어진 것입니다. ROS 2 에서는 `camera_calibration` package 의 `cameracalibrator` node 를 판의 안쪽 corner 수(`--size 8x6`)와 정사각형 한 변의 길이(`--square 0.108`,
+틀어집니다. ROS 2 에서는 `camera_calibration` package 의 `cameracalibrator` node 를 판의 안쪽 corner 수(`--size 8x6`)와 정사각형 한 변의 길이(`--square 0.108`,
 m)로 실행하고 판을 여러 자세로 보여 줍니다. 이 node 는 OpenCV 의 calibration 을 써서 기본으로 radial 계수 2 개를 구합니다.
 
 <details><summary><b>심화: 미지수와 숫자 세기</b></summary>
@@ -403,7 +405,7 @@ m)로 실행하고 판을 여러 자세로 보여 줍니다. 이 node 는 OpenCV
 
 ## homography
 
-RMS 를 줄이는 계산에는 시작할 추측이 필요합니다. 이를 만드는 단계가 homography 입니다. checkerboard 의 corner 는 모두 $Z = 0$ 입니다. $R$ 의 세 열을 $r_1$, $r_2$, $r_3$ 라 하면
+RMS 를 줄이는 계산에는 시작할 추측이 필요하고, 그 추측을 만드는 첫 단계가 homography 입니다. checkerboard 의 corner 는 모두 $Z = 0$ 입니다. $R$ 의 세 열을 $r_1$, $r_2$, $r_3$ 라 하면
 전체 투영식에서 $Z$ 에 곱해지는 것은 $r_3$ 이라, $Z = 0$ 이면 $r_3$ 이 결과에 영향을 주지 않습니다. 그 열을 지우면 3×3 행렬 하나로 판 위의 점 $(X, Y)$ 와 pixel 이 이어집니다.
 
 $$

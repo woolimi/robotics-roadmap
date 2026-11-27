@@ -63,7 +63,7 @@ reinforcement learning 에서는 지금 상황에서 앞으로 받을 점수를 
 행동을 고르는 프로그램을 **agent** 라 하고, agent 가 행동하는 세계를 **environment** 라 합니다. 위 그림처럼 agent 가 지금 상황인 **state** 를 보고 할 일 하나인 **action** 을 고르면, environment 에서 다음 state 와 reward 가 나옵니다.
 이 주고받기 한 번이 **step** 이고, 시작부터 충전기에 닿거나 계단에서 떨어져 끝날 때까지의 step 묶음이 **episode** 입니다.
 
-FetchReach 에서는 손끝 위치·속도와 목표점 위치가 state 이고, 손끝의 x·y·z 이동량을 정하는 숫자 셋과 Reach 에서는 아무 효과가 없는 gripper 용 숫자 하나, 모두 넷이 action 입니다. 팔에
+FetchReach 에서는 손끝 위치·속도와 목표점 위치가 state 이고, 손끝의 x·y·z 이동량을 정하는 숫자 세 개와 Reach 에서는 아무 효과가 없는 gripper 용 숫자 한 개, 모두 네 개의 숫자가 action 입니다. 팔에
 명령을 한 번 보내는 간격을 control 주기라 하고, 1초에 몇 번 보내는지는 Hz(헤르츠)로 셉니다. FetchReach 는 1초에 25 번 보내는 25 Hz 이고, 이 주기 한 번이 step 한 번입니다.
 
 ## multi-armed bandit
@@ -208,7 +208,7 @@ $t^{-4}$ 이하라서 $t$ 가 커지면 거의 일어나지 않습니다. 가장
 이루는지 확인하는 것이고, 이루면 reward 1, 아니면 0 입니다. force closure 는 손가락 접촉만으로 물체가 어느 방향으로도 빠지지 않게 붙잡힌
 상태입니다.
 
-저자들은 database 의 비슷한 물체에서 얻은 prior 와 grasp 사이의 correlation 을 쓰는 bandit 알고리즘이, prior 없는 Thompson sampling 보다 약 2 배 빨리 좋은 grasp 로 수렴한다고 적었습니다(후보마다 똑같은 횟수로 확인하는 방법과의 비교는 그림으로만 보였습니다). 이 논문이 쓴 Thompson sampling 은 bonus 를 더하는 UCB 와 달리 arm 마다 값을 하나씩 무작위로 뽑아 가장 큰 arm 을 고릅니다.
+저자들은 database 의 비슷한 물체에서 얻은 prior 와 grasp 사이의 correlation 을 쓰는 bandit 알고리즘이, prior 없는 Thompson sampling 보다 약 2 배 빨리 좋은 grasp 로 수렴한다고 적었습니다(후보마다 똑같은 횟수로 확인하는 방법과의 비교는 그림으로만 보였습니다). 이 논문에서 쓴 Thompson sampling 은 bonus 를 더하는 UCB 와 달리 arm 마다 값을 하나씩 무작위로 뽑아 가장 큰 arm 을 고릅니다.
 뽑는 범위는 지금까지의 결과로 정해서, 예를 들어 두 번만 당긴 arm 은 0.2 ~ 0.9 처럼 넓은 범위에서, 천 번 당긴 arm 은 0.50 근처의 좁은 범위에서 뽑습니다.
 그래서 덜 당긴 arm 이 높은 값을 뽑아 선택될 기회가 자연히 생깁니다.
 
@@ -314,10 +314,10 @@ RL 은 reward 를 키우는 쪽으로만 배우므로, reward 를 어떻게 정�
 
 기본값인 sparse reward 는 성공의 뜻이 분명하지만, 0.2 m 떨어진 자리와 0.1 m 떨어진 자리가 똑같이 −1 이라서 처음 몇 번 성공하기
 전까지는 어느 쪽으로 움직여야 할지 단서가 없습니다. dense reward(FetchReachDense)는 손끝과 목표 사이 거리에 마이너스를 붙인 값이라 가까워질수록
-커지므로, 매 step 어느 쪽으로 움직여야 할지 알려 줍니다. 이렇게 목표에 다가가는 과정에 중간 점수를 더해 학습을 돕는 일을 reward shaping
+커지므로, 매 step 어느 쪽으로 움직여야 할지 단서가 됩니다. 이렇게 목표에 다가가는 과정에 중간 점수를 더해 학습을 돕는 일을 reward shaping
 이라 합니다.
 
-shaping 을 잘못 설계하면 로봇이 엉뚱한 행동을 배웁니다. Ng, Harada, Russell 의 1999 년 논문이 든 사례에서는 simulation 속 자전거가 목표 쪽으로
+shaping 을 잘못 설계하면 로봇이 엉뚱한 행동을 배웁니다. Ng, Harada, Russell 의 1999 년 논문에 실린 사례에서는 simulation 속 자전거가 목표 쪽으로
 다가갈 때마다 양의 reward 를 받고 멀어질 때는 penalty 를 받지 않았습니다. 그러자 agent 는 출발점 근처에서 작은 원을 계속 도는 법을 배웠는데, 원을
 돌면 다가가는 구간마다 reward 를 받기 때문입니다.
 
@@ -366,7 +366,7 @@ Ng 등이 제안한 potential-based shaping 은 state 마다 $\Phi(s)$ 를 정�
 $\Phi(s) = -0.1 \times (\text{충전기까지의 칸 거리})$ 로 두면 $\Phi(1) = -0.2$, $\Phi(2) = -0.1$ 이고, 칸 2 에서 칸 1 로 가는 $F$ 는 $0.1 - 0.2\gamma$, 칸 1 에서 칸 2 로 돌아오는 $F$ 는
 $0.2 - 0.1\gamma$ 입니다. 두 step 을 할인해서 더하면 $0.1 - 0.2\gamma + \gamma(0.2 - 0.1\gamma) = 0.1\,(1 - \gamma^2)$ 로, $\gamma$ 가 1 에 가까울수록 0 에 가깝지만
 $\gamma < 1$ 이면 양수라서 한 바퀴마다 조금 이득입니다. 그래도 영원히 되풀이해 더한 합은 $0.1$ 에 그쳐서 충전기로 가는 1.1 보다 작으므로,
-$\gamma = 0.9$ 와 $0.99$ 모두에서 원래 문제와 같은 policy 가 나옵니다. 논문은 또 transition 과 reward 를 전혀 모르는 상태에서 최적 policy 를 언제나 지켜 주는
+$\gamma = 0.9$ 와 $0.99$ 모두에서 원래 문제와 같은 policy 가 나옵니다. 저자들은 또 transition 과 reward 를 전혀 모르는 상태에서 최적 policy 를 언제나 지켜 주는
 shaping 은 이 꼴뿐이라는 것도 보였습니다.
 
 </details>
@@ -384,7 +384,7 @@ shaping 은 이 꼴뿐이라는 것도 보였습니다.
 | discount factor | $\gamma$ | 0.9 | 0.99 |
 
 state 마다 어떤 action 을 할지 정한 규칙이 앞에서 본 policy 이고 $\pi$(pi)로 씁니다. gridworld 에서는 칸마다 화살표를 그려 둔 표가
-policy 이고($\pi(7) = \text{위}$), 보행 로봇에서는 숫자 48 개를 받아 관절 목표 12 개를 출력하는 neural network 가 policy 입니다. action 을 확률로
+policy 이고($\pi(7) = \text{위}$), 보행 로봇에서는 숫자 48 개를 입력으로 관절 목표 12 개를 출력하는 neural network 가 policy 입니다. action 을 확률로
 고르는 policy 는 $\pi(a \mid s)$ 로 쓰며 ε-greedy 도 그 하나입니다. MDP 를 푼다는 것은 return 의
 기댓값이 가장 큰 policy 를 찾는다는 뜻입니다. 그렇다면 bandit 은 무엇일까요? state 가 하나이고 레버를 한 번 당기면 episode 가 끝나는 가장 작은 MDP 입니다.
 

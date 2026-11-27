@@ -79,7 +79,7 @@ LeRobot 은 이 맞춤을 calibration 절차로 한 번에 합니다. SO-101 문
 누른 뒤 관절마다 끝에서 끝까지 움직입니다. 그러면 모터마다 기준점(`homing_offset`), 방향(`drive_mode`), 움직인 범위의 양 끝(`range_min`, `range_max`)이
 파일에 저장됩니다. 이 과정은 leader 와 follower 에 각각 합니다.
 
-ALOHA 는 ACT 논문에서 쓴 양팔 로봇 시스템이고, 시연을 leader-follower 방식으로 모았습니다. 저자들은 VR 조종기로 손끝 목표를 주지 않고 관절 각도를 그대로 옮긴 이유를 두 가지 밝혔습니다.
+ALOHA 는 ACT 논문에서 쓴 양팔 로봇 시스템이고, 시연을 leader-follower 방식으로 모았습니다. 저자들은 VR 조종기 대신 관절 각도를 그대로 옮기는 방식을 고른 이유를 두 가지 밝혔습니다.
 
 1. 정밀한 작업은 특이 자세(singularity) 근처에서 할 때가 많습니다. 특이 자세는 팔이 쭉 펴진 자세처럼 손끝을 어떤 방향으로는 움직일 수 없게 되는 자세이고, [IK 강의](../inverse-kinematics/README.md#singularity)에서 본 것처럼 그 근처에서는 IK 가 관절 각도를 안정적으로 구하지 못합니다. 저자들은 관절 6 개짜리 팔에서 기성 IK 가 그 근처에서 자주 실패했다고 적었습니다.
 2. leader 팔은 무게 덕분에 사람의 너무 빠른 움직임과 작은 떨림이 줄어듭니다.
@@ -168,7 +168,7 @@ svla_so101_pickplace 의 frame 하나에는 아래 값이 들어 있습니다.
 | `frame_index`, `episode_index`, `index` | 1 씩 | episode 안의 번호, episode 번호, dataset 전체의 번호 |
 | `task_index` | 1 | "pink lego brick into the transparent box" 같은 작업 문장의 번호 |
 
-policy 가 입력으로 받는 사진과 state 를 관측(observation)이라 하고, action 은 policy 가 맞혀야 할 정답입니다.
+policy 에 들어가는 입력인 사진과 state 를 관측(observation)이라 하고, action 은 policy 가 맞혀야 할 정답입니다.
 
 state 와 action 은 둘 다 관절 값 6 개라 헷갈리기 쉽습니다. state 는 지금 팔이 실제로 있는 자세이고 action 은 이제 가라고 보낸 목표입니다.
 
@@ -312,7 +312,7 @@ $2\pi r \div 360$ 만큼 움직이므로, $r = 300$ mm 에서는 1° 에 약 5.2
 radian 으로 적고 어떤 곳은 degree 로 적습니다. 1 radian 은 $360 \div (2 \times 3.14) \approx 57.3$° 라서 두 곳에 적힌 "1.0" 은 57.3° 와 1° 로
 전혀 다른 자세입니다.
 
-Open X-Embodiment 연구진은 34 개 연구실의 robot dataset 60 개를 RLDS(episode 를 담는 공통 dataset 형식)라는 한 형식으로 바꿔, 로봇 22 종의 trajectory(episode 하나, 곧 시연이나 실행 한 번의 기록)
+Open X-Embodiment 연구진은 34 개 연구실의 robot dataset 60 개를 RLDS(episode 를 담는 공통 dataset 형식)라는 한 형식으로 바꿔, 로봇 22 종의 trajectory(시연이나 실행 한 번의 기록으로, episode 하나에 해당)
 100 만 개 이상을 한 곳에 모았습니다.
 
 같은 SO-101 이라도 LeRobot 의 설정에 따라 단위가 다릅니다. 지금 LeRobot 의 SO-101 설정은 관절 값을 degree 로 적는 것이 기본이지만, 관절마다
@@ -440,7 +440,7 @@ policy 가 배우는 평균은 $(14 \times 1 + 90 \times 0) \div 104 \approx 0.1
 frame 이었습니다. ACT 저자들도 시연 중의 멈춤은 지금 관측 하나만 보고 다음 action 하나를 정하는 policy 가 따라 하기 어렵고, action 여러 개를 묶어 출력하는
 action chunking 이 이 문제를 덜어 준다고 설명했습니다.
 
-그래서 시연은 망설이지 않고 매 시연을 같은 방식으로 하며, 시작 전과 끝난 뒤의 정지 구간을 짧게 남깁니다. 이미 모은 시연은 멈춘 구간을 잘라 낼 수 있는데, 위
+그래서 시연할 때는 매번 같은 방식으로 망설임 없이 움직이고, 시작 전과 끝난 뒤의 정지 구간은 짧게 남깁니다. 이미 모은 시연은 멈춘 구간을 잘라 낼 수 있는데, 위
 예에서 정지 구간을 30 frame 에서 3 frame 으로 줄이면 평균이 $14 \div (14 + 3 \times 3) \approx 0.61$ cm 로 올라갑니다.
 
 **확인 문제.** 같은 장면에서 시연 8 개는 frame 2 개 동안 1 cm 씩 내렸고, 시연 2 개는 frame 12 개 동안 멈췄습니다. policy 가 배우는 평균은 얼마일까요?

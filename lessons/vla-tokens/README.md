@@ -46,7 +46,7 @@ LLM 앞에 사진을 token 으로 바꾸는 image encoder 를 붙이고 인터�
 
 ![Transformer 에서 VLA 까지 쌓이는 관계. 맨 아래 Transformer 구조로 다음 token 을 맞히도록 글을 학습한 것이 LLM 이고, LLM 앞에 image encoder 를 붙여 사진·글 쌍으로 학습한 것이 VLM 이며, VLM 이 로봇 시연으로 action 까지 출력하게 학습한 것이 VLA 다. 오른쪽에 층마다의 예로 GPT-2, Llama 2, PaliGemma, Prismatic-7B, RT-2, OpenVLA 를 적었다](figures/model-stack.svg)
 
-RT-2 논문은 action 만 출력하는 새 층을 VLM 에 붙이지 않고, VLM 이 글을 쓰던 출력 그대로 action 을 쓰도록 학습한 모델을 VLA 라고 불렀습니다. 사진을 읽는 부분부터 action 을 출력하는 부분까지 한 network 라서, 시연의 action 과 얼마나 다른지 잰 loss 로 image encoder 까지 함께 고칠 수 있습니다.
+RT-2 의 저자들은 action 만 출력하는 새 층을 VLM 에 붙이지 않고, VLM 이 글을 쓰던 출력 그대로 action 을 쓰도록 학습한 모델을 VLA 라고 불렀습니다. 사진을 읽는 부분부터 action 을 출력하는 부분까지 한 network 라서, 시연의 action 과 얼마나 다른지 잰 loss 로 image encoder 까지 함께 고칠 수 있습니다.
 물체 이름을 받아 사진에서 그 물체를 찾는 인식기와 작은 policy 를 따로 두면, 지시문은 인식기까지만 가고 policy 는 물체 위치만 받습니다. VLA 에서는
 지시문 token 이 action 을 계산하는 network 안까지 들어갑니다. 인식기와 작은 policy 를 나눈 구성은 [Real Robot](../real-robot/README.md) 에서
 실물 팔로 다룹니다.
@@ -82,7 +82,7 @@ language model 은 vocabulary(쓸 수 있는 token 의 목록)에서 token 하�
 
 RT-2 논문의 학습 예시는 "Q: what action should the robot take to [지시]? A:" 꼴의 질문에 "1 128 124 136 121 158 111 255" 같은 숫자 8 개의 답을 붙인 것입니다(이 숫자열은 논문의 chain-of-thought 예시에 나온 action 입니다). tokenizer 가 숫자를 글자 조각으로 나누는 방식은 [BPE Tokenizer](../tokenizer/README.md) 에서 봤는데, PaLI-X 의 vocabulary 에는 1000 까지의 정수가 token 하나씩 따로 있어서 칸 번호 138 이 그대로 token 하나가 됩니다.
 
-PaLM-E 의 vocabulary 에는 이런 정수 token 이 없어서, RT-2 논문은 가장 덜 쓰이는 token 256 개를 골라 그 token 번호의 원래 뜻을 버리고 칸 번호의 뜻을 새로 주었습니다. OpenVLA 도 같은 방법을 따랐는데, OpenVLA 논문에 따르면 Llama tokenizer 가 새 token 용으로 남겨 둔 special token 자리는 100 개뿐이라 256 개에 모자랐기 때문입니다. 자주 쓰는 "the", "cup" 의 뜻을 버리면 지시문을 읽는 능력이 망가지지만, 거의 나오지 않는 token 은 뜻을 잃어도 손해가 적습니다. 이 강의에서는 칸에 짝지은 token 을 "138 번 칸의 token" 처럼 칸 번호로 부릅니다.
+PaLM-E 의 vocabulary 에는 이런 정수 token 이 없어서, RT-2 의 저자들은 가장 덜 쓰이는 token 256 개를 골라 그 token 번호의 원래 뜻을 버리고 칸 번호의 뜻을 새로 주었습니다. OpenVLA 도 같은 방법을 따랐는데, OpenVLA 논문에 따르면 Llama tokenizer 가 새 token 용으로 남겨 둔 special token 자리는 100 개뿐이라 256 개에 모자랐기 때문입니다. 자주 쓰는 "the", "cup" 의 뜻을 버리면 지시문을 읽는 능력이 망가지지만, 거의 나오지 않는 token 은 뜻을 잃어도 손해가 적습니다. 이 강의에서는 칸에 짝지은 token 을 "138 번 칸의 token" 처럼 칸 번호로 부릅니다.
 
 아래 예는 계산을 보이려고 정한 값입니다. [Behavior Cloning](../behavior-cloning/README.md) 의 로봇 팔처럼 관절 6 개와 집게, 모두 7 개의 값을 action 으로 출력한다고 하고, 관절 1 의 범위를 −128° ~ +128° 로 잡습니다. 256 칸으로 나누면 칸 폭은 $256 \div 256 = 1$° 이고, 10.3° 는 왼쪽 끝에서 $10.3 + 128 = 138.3$ 칸 떨어져 있어 138 번 칸이 됩니다. 모델이 138 번 칸의 token 을 출력하면 그 칸의 가운데 값 $-128 + 138.5 \times 1 = 10.5$° 로 되돌립니다. 실제 OpenVLA 의 7 개는 관절 각도가 아니라 손끝 위치 변화 3 개, 회전 변화 3 개, 집게 1 개이지만, 값을 칸 번호로 바꾸고 되돌리는 계산은 같습니다.
 
@@ -219,7 +219,7 @@ $$
 사진과 글이 잘 맞는 상위 10% 만 남긴 WebLI 약 10 억 개입니다. 로봇 데이터의 비중은 RT-2-PaLI-X 에서 학습 예시의 약 50% 였고 RT-2-PaLM-E
 에서는 약 66% 였습니다.
 
-RT-2 논문은 같은 로봇 데이터로 PaLI-X 의 크기와 학습 방법만 바꿔 처음 보는 물체·배경·장소의 평균 성공률을 쟀습니다(표 8).
+RT-2 의 저자들은 같은 로봇 데이터로 PaLI-X 의 크기와 학습 방법만 바꿔 처음 보는 물체·배경·장소의 평균 성공률을 쟀습니다(표 8).
 
 | 크기 | 학습 방법 | 처음 보는 상황 평균 |
 | --- | --- | --- |
@@ -235,7 +235,7 @@ RT-2 논문은 같은 로봇 데이터로 PaLI-X 의 크기와 학습 방법만 
 크기에서는 co-fine-tuning 이 로봇 데이터만 쓴 fine-tuning 보다 좋았고, 같은 학습 방법에서는 55B 가 5B 보다 좋았습니다. 저자들은 인터넷 데이터를
 fine-tuning 동안에도 함께 학습하면 VLM 이 배운 개념을 잊지 않기 때문이라고 해석했습니다. 55B co-fine-tuning 의 평균은 논문이 표 6 에는 62% 로, 표 8 에는 63% 로 적었습니다.
 
-OpenVLA 는 로봇 데이터만으로 fine-tuning 했습니다. OpenVLA 논문은 BridgeData V2 평가(WidowX 라는 작은 로봇 팔의 과제 모음)에서 RT-2-X 와 비교했는데, RT-2-X 가 OpenVLA 보다 앞선 범주는 처음 보는 물체 이름과 인터넷 개념을 다루는 범주(논문의 semantic generalization) 하나뿐이었습니다. 저자들은 RT-2-X 가 더 큰 인터넷 데이터로 학습했고 co-fine-tuning 으로 그
+OpenVLA 는 로봇 데이터만으로 fine-tuning 했습니다. OpenVLA 의 저자들은 BridgeData V2 평가(WidowX 라는 작은 로봇 팔의 과제 모음)에서 RT-2-X 와 비교했는데, RT-2-X 가 OpenVLA 보다 앞선 범주는 처음 보는 물체 이름과 인터넷 개념을 다루는 범주(논문의 semantic generalization) 하나뿐이었습니다. 저자들은 RT-2-X 가 더 큰 인터넷 데이터로 학습했고 co-fine-tuning 으로 그
 지식을 지켰기 때문으로 보았고, 인터넷 데이터를 함께 학습하면 VLA 가 얼마나 나아지는지는 앞으로 살펴볼 질문으로 꼽았습니다.
 
 **확인 문제.** 위 표에서 co-fine-tuning 끼리 비교하면 5B 에서 55B 로 키웠을 때 몇 %p 올랐을까요? 55B 에서 fine-tuning 을 co-fine-tuning 으로
@@ -251,7 +251,7 @@ OpenVLA 는 로봇 데이터만으로 fine-tuning 했습니다. OpenVLA 논문�
 
 ## 인터넷 지식으로 일반화되는 지시
 
-학습 데이터에 그대로 없던 경우도 해내는 능력을 일반화(generalization)라고 합니다. RT-2 논문은 로봇 시연에 없던 지식이 필요한 지시로 이를 쟀습니다.
+학습 데이터에 그대로 없던 경우도 해내는 능력을 일반화(generalization)라고 합니다. RT-2 의 저자들은 로봇 시연에 없던 지식이 필요한 지시로 이를 쟀습니다.
 "move apple to 3" 처럼 숫자·기호를 알아봐야 하는 지시, "move the apple to cup with same color" 나 스페인어 "mueve la manzana al vaso verde" 처럼
 추론이나 다른 언어가 필요한 지시, "move the coke can to the person with glasses" 처럼 사람을 알아봐야 하는 지시입니다.
 이 시험은 앞 절의 평균(표 6)과 다릅니다. 앞 절은 시연에 있던 종류의 지시를 처음 보는 물체·배경·장소에서 시켰고, 이 절은 시연에 없던 지식이 필요한 지시를 시킵니다(표 7). 그래서 RT-2-PaLI-X 55B 의 평균은 앞 절에서 62%, 이 절에서 60% 이고, RT-1 은 32% 와 17% 입니다.
@@ -284,7 +284,9 @@ PaLI-X 와 달라서 계산에 더 강하기 때문으로 보았습니다.
 인터넷 지식이 있어도 시연 데이터가 치우치면 지시를 아예 읽지 않는 모델이 되기도 합니다. 같은 장면의 시연 대부분이 한 작업이면, 지시를
 무시하고 그 작업만 해도 loss 가 크게 줄기 때문입니다.
 
-2025 년의 LIBERO-Plus 연구는 simulation 에서 로봇 팔 과제를 모아 둔 benchmark 인 LIBERO 의 시연으로 fine-tuning 한 공개 VLA 들을 시험했습니다. OpenVLA 의 개선판인 OpenVLA-OFT 는 지시문을 아예 비워도 물체 과제 묶음의 성공률이 거의 그대로였고, 긴 과제 묶음에서만 크게 떨어졌습니다. 이어서 물체 배치(layout) 과제 묶음의 같은 장면 안에서 지시의 목표 물체를 바꿨습니다("pick up the alphabet soup" 를 "pick up the tomato sauce" 로). 그러자 모델은 원래 물체를 집으러 갔고, 바꾼 지시를 기준으로 한 성공률은 거의 0 으로 떨어졌습니다. 저자들은 이 모델들이 지시보다 장면과 action 의 짝을 외워 쓴다고 해석했습니다.
+2025 년의 LIBERO-Plus 연구는 simulation 에서 로봇 팔 과제를 모아 둔 benchmark 인 LIBERO 의 시연으로 fine-tuning 한 공개 VLA 들을 시험했습니다. OpenVLA 의 개선판인 OpenVLA-OFT 는 지시문을 아예 비워도 물체 과제 묶음의 성공률이 거의 그대로였고, 긴 과제 묶음에서만 크게 떨어졌습니다.
+
+이어서 저자들은 물체 배치(layout) 과제 묶음의 같은 장면 안에서 지시의 목표 물체를 바꿨습니다("pick up the alphabet soup" 를 "pick up the tomato sauce" 로). 그러자 모델은 원래 물체를 집으러 갔고, 바꾼 지시를 기준으로 한 성공률은 거의 0 으로 떨어졌습니다. 저자들은 이 모델들이 지시보다 장면과 action 의 짝을 외워 쓴다고 해석했습니다.
 
 <details><summary><b>심화: 지시를 무시해도 loss 가 줄어드는 계산</b></summary>
 
@@ -364,12 +366,16 @@ RT-1-X(3,500 만 parameter)와 Octo(9,300 만 parameter)는 방해 물체가 있
 ## 새 로봇 fine-tuning 과 LoRA
 
 여러 로봇의 데이터로 학습했어도 처음 보는 로봇에 그대로 올리면 로봇이 제대로 움직이지 않는 경우가 많습니다. action 숫자 7 개의 뜻과 범위, 카메라 위치, 1 초에
-명령을 보내는 횟수가 로봇마다 다르기 때문입니다. 칸의 범위가 특히 문제입니다. token 은 −1 ~ +1 안의 위치일 뿐이고 실제 값은 되돌릴 때 고른 dataset 의 범위로 정해지므로, 범위가 다른 로봇에서는 같은 token 이 다른 값이 됩니다. 범위 −128° ~ +128° 로 배운 138 번 칸(10.5°)을 범위 −64° ~ +64°
+명령을 보내는 횟수가 로봇마다 다르기 때문입니다. 특히 칸의 범위가 문제가 됩니다.
+
+token 은 −1 ~ +1 안의 위치일 뿐이고 실제 값은 되돌릴 때 고른 dataset 의 범위로 정해지므로, 범위가 다른 로봇에서는 같은 token 이 다른 값이 됩니다. 범위 −128° ~ +128° 로 배운 138 번 칸(10.5°)을 범위 −64° ~ +64°
 인 로봇에서 되돌리면, 칸 폭이 $128 \div 256 = 0.5$° 라서 $-64 + 138.5 \times 0.5 = 5.25$° 가 됩니다. 모델은 같은 token 을 출력했는데 로봇은 다른
-각도로 움직입니다. 그래서 OpenVLA 의 공식 예제에서는 action 을 되돌릴 때 `unnorm_key="bridge_orig"` 처럼 어느 dataset 의 범위를 쓸지 고릅니다.
+각도로 움직입니다.
+
+그래서 OpenVLA 의 공식 예제에서는 action 을 되돌릴 때 `unnorm_key="bridge_orig"` 처럼 어느 dataset 의 범위를 쓸지 고릅니다.
 학습에 없던 로봇이라면 고를 범위가 없으므로 그 로봇의 시연으로 fine-tuning 해야 합니다.
 
-OpenVLA 논문은 Franka 팔(관절 7 개의 연구용 로봇 팔)을 두 가지로 꾸며 이를 시험했습니다. Franka-Tabletop 은 책상에 고정해 1 초에 5 번 명령하는 구성이고, Franka-DROID 는 DROID 라는 dataset 이 쓴 Franka 팔 구성으로 1 초에 15 번 명령합니다. 작업마다 시연 10 ~ 150 개로 모든 parameter 를 fine-tuning 했고, A100 8 장으로 작업마다 5 ~ 15 시간이 걸렸습니다.
+OpenVLA 의 저자들은 Franka 팔(관절 7 개의 연구용 로봇 팔)을 두 가지로 꾸며 이를 시험했습니다. Franka-Tabletop 은 책상에 고정해 1 초에 5 번 명령하는 구성이고, Franka-DROID 는 DROID 라는 dataset 이 쓴 Franka 팔 구성으로 1 초에 15 번 명령합니다. 작업마다 시연 10 ~ 150 개로 모든 parameter 를 fine-tuning 했고, A100 8 장으로 작업마다 5 ~ 15 시간이 걸렸습니다.
 
 비교 대상은 같은 데이터로 처음부터 학습한 [Diffusion Policy](../diffusion-policy/README.md) 입니다. Diffusion Policy 는 noise 에서 출발해 조금씩 걷어 내며 action 을 만드는 policy 입니다. "Put Carrot in Bowl" 처럼 지시가 하나뿐인 좁은 작업에서는 Diffusion Policy 가 OpenVLA 와 비슷하거나 앞섰고, 여러 물체 가운데 지시가 가리키는 것을 골라야 하는 작업에서는 OpenVLA 가 더 좋았습니다. 모든 작업에서 50% 이상을 낸 방법은 OpenVLA 뿐이었습니다.
 
@@ -456,7 +462,9 @@ OpenVLA 를 만든 Moo Jin Kim 등은 2025 년에 OpenVLA-OFT 로 이 속도와 
 
 논문 Table II 는 A100 GPU 한 장에서 224×224 사진 한 장과 지시문 하나로 쟀습니다. 1 초에 만드는 action 수가 4.2 개에서 108.8 개로 26 배 늘었는데, 앞의 RTX 4090 에서 약 6 번과는 GPU 와 측정 방식이 다릅니다. 한 묶음 계산에 약 0.07 초가 걸리고 그 묶음에 action 8 개가 들어 있어서 나온 수입니다.
 
-여기에 칸 token 대신 작은 network(MLP)가 연속된 숫자를 바로 출력하게 하고 L1 regression 으로 학습했습니다. L1 regression 은 정답과의 차이의 절댓값을 줄이는 학습입니다. 손목 카메라 사진과 로봇 상태까지 입력에 더한 OpenVLA-OFT 는 1 초에 71.4 개를 만들고, LIBERO 네 과제 묶음의 평균 성공률을 OpenVLA 의 76.5% 에서 97.1% 로 올렸습니다. action 을 연속된 숫자로 한꺼번에 만드는 다른 방법은
+여기에 칸 token 대신 작은 network(MLP)가 연속된 숫자를 바로 출력하게 하고 L1 regression 으로 학습했습니다. L1 regression 은 정답과의 차이의 절댓값을 줄이는 학습입니다. 손목 카메라 사진과 로봇 상태까지 입력에 더한 OpenVLA-OFT 는 1 초에 71.4 개를 만들고, LIBERO 네 과제 묶음의 평균 성공률을 OpenVLA 의 76.5% 에서 97.1% 로 올렸습니다.
+
+action 을 연속된 숫자로 한꺼번에 만드는 다른 방법은
 [π0](../pi0/README.md) 에서 다룹니다.
 
 **확인 문제.** 계산 한 번에 0.01 초가 걸리는 VLA 가 action 하나에 token 7 개를 하나씩 만든다면 1 초에 action 을 몇 번 만들 수 있을까요? RT-2 처럼

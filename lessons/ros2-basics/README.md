@@ -147,7 +147,9 @@ topic 은 한쪽으로 흘려보내기만 하고 결과를 돌려주지 않으�
 
 **action** 은 오래 걸리는 일에 쓰는 방식으로, client 가 goal 을 보내면 server 가 일하는 동안 feedback 을 주기적으로 보내고 끝나면
 result 를 돌려줍니다. client 는 도중에 cancel 을 보내 일을 멈출 수도 있습니다. Nav2 의 `NavigateToPose` action 은 goal 로 목표 위치를 받고,
-feedback 으로 지금 위치, 남은 거리, 남은 예상 시간, 길이 막혔을 때 회복 동작(recovery)을 한 횟수를 보냅니다. 로봇이 0.5 m/s 로 30 m 를 가면
+feedback 으로 지금 위치, 남은 거리, 남은 예상 시간, 길이 막혔을 때 회복 동작(recovery)을 한 횟수를 보냅니다.
+
+로봇이 0.5 m/s 로 30 m 를 가면
 $30 \div 0.5 = 60$ 초가 걸립니다. 이 일을 service 로 요청했다면 client 는 60 초 동안 진행 상황을 모른 채 기다려야 하고, 사람이 길을 막아도
 멈추라고 할 수 없습니다. 로봇 팔의 MoveIt 도 `move_group` node 의 `move_action` 이라는 action 으로 목표 자세를 받습니다.
 
@@ -223,7 +225,9 @@ QoS 는 publisher 와 subscriber 가 따로 정하고, 두 설정이 맞을 때�
 | reliable | reliable | 연결됩니다 |
 
 로봇에서 흔히 생기는 문제는 둘째 줄의 경우입니다. 카메라 driver 는 사진을 sensor data profile(best effort)로 publish 하는데, 새로 만든 node 가 기본
-profile(reliable)로 subscribe 하면 연결이 맺어지지 않습니다. 프로그램은 오류 없이 실행되고 topic 이름도 맞지만, message 가 도착할 때 실행할 함수(callback)가 한 번도 호출되지
+profile(reliable)로 subscribe 하면 연결이 맺어지지 않습니다.
+
+프로그램은 오류 없이 실행되고 topic 이름도 맞지만, message 가 도착할 때 실행할 함수(callback)가 한 번도 호출되지
 않고 log 에 경고 한 줄만 남습니다(publisher 쪽 경고에는 "requesting incompatible QoS", subscriber 쪽 경고에는 "offering incompatible QoS" 와 함께 "No messages will be sent to it." 가 들어 있습니다).
 
 `ros2 topic info -v` 로 topic 에 붙은 publisher 와 subscriber 의 QoS 를 하나씩 확인하고, subscriber 를 best effort 로 바꾸면 됩니다.
@@ -243,7 +247,9 @@ subscriber 가 message 를 처리하는 속도가 도착하는 속도보다 느�
 ![30 Hz 카메라와 10 Hz policy 의 queue. depth 10 이면 queue 에 최근 사진 10 장이 쌓여 policy 가 꺼내는 사진은 약 0.3 초 전 것이고, depth 1 이면 가장 최근 사진 1 장만 남아 33 ms 안의 것이다](figures/ros2-qos-depth.svg)
 
 카메라가 30 Hz 로 사진을 보내는데 policy 가 사진 한 장에 100 ms 를 써서 10 Hz 로만 처리한다고 해 봅시다. 100 ms 마다 사진이 3 장 들어오고 1 장만
-나가므로 queue 는 곧 가득 찹니다. depth 가 10 이면 queue 에는 최근 사진 10 장이 남고, policy 는 그중 가장 오래된 사진을 꺼냅니다. 그 사진은 가장
+나가므로 queue 는 곧 가득 찹니다.
+
+depth 가 10 이면 queue 에는 최근 사진 10 장이 남고, policy 는 그중 가장 오래된 사진을 꺼냅니다. 그 사진은 가장
 최근 사진보다 9 장 앞이라 $9 \times 33 \approx 300$ ms 전에 찍은 것입니다. 0.5 m/s 로 달리는 로봇은 그동안 $0.5 \times 0.3 = 0.15$ m 를 더 갔으므로
 15 cm 전 위치에서 본 장면으로 행동을 정합니다.
 
@@ -278,7 +284,7 @@ callback 을 하나씩 차례로 실행하므로 한 callback 이 실행되는 �
 - **10 ms**: 예정 시각에 바로 실행되고, 35 ms 까지 thread 를 씁니다.
 - **20 ms**: 예정 시각이 됐지만 thread 가 바빠서 기다리다가, thread 가 비는 35 ms 에 실행됩니다. 35 ms 는 예정 시각이 아니라 20 ms 에 했어야
   할 실행(20 ms 예정분)을 15 ms 늦게 한 시각입니다.
-- **30 ms**: 기다리는 사이 이 예정 시각도 지났습니다. timer 는 밀린 예정분을 몰아서 실행하지 않고 건너뛰므로 30 ms 예정분은 실행되지 않습니다.
+- **30 ms**: 기다리는 사이 이 예정 시각도 지났습니다. timer 는 밀린 예정분을 몰아서 실행하는 대신 건너뛰므로 30 ms 예정분은 실행되지 않습니다.
 - **40 ms**: 35 ms 에 시작한 callback 이 60 ms 까지 실행 중이라 40 ms 예정분은 60 ms 에 실행되고, 그사이 지난 50 ms 는 건너뜁니다.
 
 같은 일이 되풀이되어 callback 은 앞의 callback 이 끝나자마자 다시 실행됩니다. 실제 간격은 10 ms 가 아니라 callback 이 걸리는 25 ms 라서,
@@ -398,7 +404,9 @@ tree 의 변 하나는 회전 하나와 이동 하나로 이루어지고, 자식
 | `odom` → `base_link` | 왼쪽으로 90° | $(3.0, 1.0)$ | $(1.2, 0)$ 을 돌리면 $(0, 1.2)$, 옮기면 $(3.0, 2.2)$ |
 | `map` → `odom` | 없음 | $(0.4, 0)$ | $(3.4, 2.2)$ |
 
-로봇이 왼쪽으로 90° 돌아 있으면 로봇의 앞(x)이 `odom` 의 y 방향을 가리키므로, 로봇 앞으로 1.2 m 는 `odom` 에서 y 쪽으로 1.2 m 입니다. 표의 변 이름은 부모 → 자식이지만 컵의 좌표는 자식에서 부모 쪽으로 한 변씩 올라가며 바뀝니다. tf2 는 이렇게 tree 를 따라 각 변의 회전과 이동을 차례로 적용해
+로봇이 왼쪽으로 90° 돌아 있으면 로봇의 앞(x)이 `odom` 의 y 방향을 가리키므로, 로봇 앞으로 1.2 m 는 `odom` 에서 y 쪽으로 1.2 m 입니다.
+
+표의 변 이름은 부모 → 자식이지만 컵의 좌표는 자식에서 부모 쪽으로 한 변씩 올라가며 바뀝니다. tf2 는 이렇게 tree 를 따라 각 변의 회전과 이동을 차례로 적용해
 어떤 두 frame 사이의 변환이든 구해 줍니다.
 
 tf2 가 변환을 시간과 함께 기록하는 것은 로봇이 움직이는 동안 변환이 계속 바뀌기 때문입니다. 사진의 `stamp` 가 0.1 초 전이고 로봇이

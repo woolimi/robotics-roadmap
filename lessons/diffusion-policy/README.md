@@ -57,8 +57,8 @@ policy 에서 사진과 로봇 상태를 요약한 숫자 묶음(feature)에서 
 $(-20 + 128) \div 1 = 108$ 번 칸이고 $+20$° 는 $(20 + 128) \div 1 = 148$ 번 칸입니다. 108 번 칸은 $-20$° ~ $-19$° 이고 가운데 값이 $-19.5$° 이며,
 148 번 칸은 $+20$° ~ $+21$° 이고 가운데 값이 $+20.5$° 입니다.
 
-PushT 에서 action 은 손끝의 목표 위치 $(x, y)$ 라서 숫자가 둘입니다. 시연 A 는 손끝을 왼쪽 위로, 시연 B 는 오른쪽 아래로 옮겼다면 시연에는
-$(x, y)$ 짝이 이 두 가지뿐입니다. RT-1 head 는 x 의 칸과 y 의 칸을 따로 골라서 시연에 없는 왼쪽 아래나 오른쪽 위의 조합이 나올 수 있고,
+PushT 에서 action 은 손끝의 목표 위치 $(x, y)$ 라서 숫자가 둘입니다. 시연 A 에서는 손끝을 왼쪽 위로 옮기고 시연 B 에서는 오른쪽 아래로 옮겼다면
+시연에는 $(x, y)$ 짝이 이 두 가지뿐입니다. RT-1 head 는 x 의 칸과 y 의 칸을 따로 골라서 시연에 없는 왼쪽 아래나 오른쪽 위의 조합이 나올 수 있고,
 diffusion head 는 x 와 y 를 하나의 덩어리로 함께 만들어서 시연에 있던 짝만 나옵니다.
 
 **diffusion head** 는 [DDPM](../ddpm/README.md) 의 sampling 으로 action 을 만드는 head 입니다. 무작위 숫자(noise)에서 출발해 network 를 $K$ 번 써서
@@ -385,8 +385,9 @@ feature map 하나마다 값이 큰 칸의 위치 $(x, y)$ 를 아래 순서로 
 
 ![spatial softmax. 3×3 feature map 의 오른쪽 위 칸만 2 일 때 softmax 확률은 그 칸이 0.480 이고 나머지가 0.065 다. 확률로 좌표의 기댓값을 구하면 값이 가장 큰 칸 (1, −1) 쪽으로 끌려간 (0.415, −0.415) 가 나온다](figures/spatial-softmax.svg)
 
-이렇게 뽑은 위치를 keypoint 라고 하는데, 사진에서 keypoint 좌표를 뽑는 이 구조(spatial softmax 와 기댓값 층)는 Levine 등(2016)의 로봇 연구에서 나왔고, Diffusion Policy 는 robomimic(Mandlekar 등, 2021)의 방식을 가져왔습니다. LeRobot 구현은
-1×1 convolution 으로 feature map 을 32 개로 줄여 keypoint 32 개를 뽑으므로 사진 한 장이 숫자 $32 \times 2 = 64$ 개가 됩니다.
+이렇게 뽑은 위치를 keypoint 라고 합니다. 사진에서 keypoint 좌표를 뽑는 이 구조(spatial softmax 와 기댓값 층)는 Levine 등(2016)의 로봇 연구에서 나왔고, Diffusion Policy 는 robomimic(Mandlekar 등, 2021)의 방식을 가져왔습니다.
+
+LeRobot 구현은 1×1 convolution 으로 feature map 을 32 개로 줄여 keypoint 32 개를 뽑으므로 사진 한 장이 숫자 $32 \times 2 = 64$ 개가 됩니다.
 
 <details><summary><b>심화: spatial softmax 손계산</b></summary>
 
@@ -572,7 +573,7 @@ $\frac{1.91}{2} \times 40 - 20 = 18.2$° 입니다.
 
 ## PushT 실험
 
-PushT 는 평면 위의 T 자 블록을 둥근 손끝으로 밀어 목표 자리에 겹치게 놓는 과제입니다. Diffusion Policy 논문은 이 과제를 IBC(Implicit
+PushT 는 평면 위의 T 자 블록을 둥근 손끝으로 밀어 목표 자리에 겹치게 놓는 과제입니다. Diffusion Policy 의 저자들은 이 과제를 IBC(Implicit
 Behavioral Cloning) 논문에서 가져와 썼습니다. 손끝이 블록에 닿는 곳은 한 점뿐이라, 블록을 원하는 방향으로 돌리고 옮기려면 미는 자리를 계속 바꿔야 합니다.
 
 | 항목 | simulation PushT 설정 |

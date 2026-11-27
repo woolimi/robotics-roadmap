@@ -36,7 +36,7 @@ model 이 있고, 이 language model 은 인터넷의 글을 읽으며 바로 �
 
 2019 년 OpenAI 가 발표한 GPT-2 는 Transformer 의 decoder 만 쌓은 모델로, 웹 문서 약 800 만 개(40 GB)에서 다음 token 맞히기만 배웠습니다.
 글을 쓸 때는 맞힌 token 을 입력 끝에 붙여 다시 맞히기를 되풀이하는데, OpenVLA 도 같은 방식으로 로봇 행동 하나를 token 7 개로 하나씩
-생성합니다. 이제 "빨간 컵 집어" 라는 지시문을 예로, 확률표를 만드는 일부터 글과 행동을 쓰는 일까지 함께 따라가 봅시다.
+생성합니다. "빨간 컵 집어" 라는 지시문으로 확률표를 만드는 일부터 글과 행동을 쓰는 일까지 차례로 보겠습니다.
 
 ## 다음 token 의 확률표
 
@@ -398,8 +398,8 @@ $a = 1$ 로 둡니다.
 시작하면 $w$ 가 $1 \to -2 \to 4 \to -8$ 로 커지며 발산합니다. 처음에는 0.075 로 작게 움직이다가 loss 가 완만한 곳에 들어선 뒤 0.3 으로 올리면 빠르면서도
 안전합니다.
 
-막 학습을 시작한 모델은 parameter 가 무작위라 loss 가 parameter 에 아주 민감하게 변하는 경우가 많습니다. warmup 이 필요한 둘째 이유는 parameter 를 고치는 방법인
-**Adam** 입니다. Adam 은 gradient 를 gradient 의 평균 크기로 나눠서, gradient 가 크든 작든 한 step 에 움직이는 거리가 대략 $\eta$ 이하가 되게 하는
+막 학습을 시작한 모델은 parameter 가 무작위라 loss 가 parameter 에 아주 민감하게 변하는 경우가 많습니다. parameter 를 고치는 방법인
+**Adam** 도 warmup 이 필요한 둘째 이유가 됩니다. Adam 은 gradient 를 gradient 의 평균 크기로 나눠서, gradient 가 크든 작든 한 step 에 움직이는 거리가 대략 $\eta$ 이하가 되게 하는
 방법이고, 계산은 [PyTorch MLP](../pytorch-mlp/README.md) 에서 봅니다.
 
 Adam 은 지난 gradient 들을 조금씩 섞은 평균(moving average)으로 gradient 의 방향과 크기를 가늠하는데, 학습을 막 시작했을 때는 섞을 gradient 가 몇 개뿐이라
@@ -644,7 +644,7 @@ Kaplan 등이 쓴 데이터는 OpenWebText 와 달라서, 이 계산에는 loss 
 
 위 그림은 가로축을 log 눈금(같은 간격이 같은 배수)으로 그려서, 거듭제곱 꼴의 관계가 곧은 선에 가깝게 보입니다.
 
-RT-2 와 OpenVLA 는 바탕 모델이 GPT-2 와 같은 language model 이라서, 모델의 크기와 미리 학습한 데이터가 로봇의 성공률도 바꾸는지 볼 수 있습니다. 아래 숫자는 거듭제곱 관계를 잰 것이 아니라, 같은 크기에서 미리 학습한 데이터의 유무를, 그리고 같은 데이터에서 크기를 바꿔 본 것입니다. RT-2 논문에서 처음 보는 물체·배경·환경으로 잰 평균 성공률은 5B
+RT-2 와 OpenVLA 는 바탕 모델이 GPT-2 와 같은 language model 이라서, 모델의 크기와 미리 학습한 데이터가 로봇의 성공률도 바꾸는지 볼 수 있습니다. 아래 숫자는 같은 크기에서 미리 학습한 데이터가 있을 때와 없을 때를 비교하고, 같은 데이터에서 모델 크기를 바꿔 비교한 결과입니다. RT-2 논문에서 처음 보는 물체·배경·환경으로 잰 평균 성공률은 5B
 구조를 처음부터 로봇 데이터로만 학습하면 9% 였습니다. 인터넷 데이터로 미리 학습한 5B 모델을 인터넷 데이터와 로봇 데이터를 섞어 이어서 학습(co-fine-tuning)하면 44% 였고, 같은 방법으로 55B 모델을
 학습하면 63% 였습니다(로봇 데이터로만 이어서 학습하면 5B 는 42%, 55B 는 52%).
 
@@ -674,7 +674,7 @@ $N$ 을 $k$ 배로 키우면 $L$ 은 $k^{-\alpha_N}$ 배가 됩니다. $k = 2$ �
 ## language model 위의 VLA
 
 이미지와 지시문을 보고 로봇 행동을 만드는 모델을 VLA(Vision-Language-Action model)라고 합니다. RT-2(2023)와 OpenVLA(2024)는 GPT-2 와 같은 다음
-token 생성을 그대로 씁니다. language model 은 vocabulary 의 token 을 고를 수만 있어서 1.7 cm 같은 연속된 값(소수)을 직접 말하지 못합니다.
+token 생성을 그대로 씁니다. language model 은 vocabulary 의 token 을 고를 수만 있어서 1.7 cm 같은 연속된 값(소수)을 직접 출력하지 못합니다.
 
 그래서 행동을 이루는 값 하나하나(OpenVLA 는 손끝의 $x$·$y$·$z$ 이동 3 개, 회전 3 개, 집게 1 개로 모두 7 개)의 범위를 구간(bin) 256 개로 나누고,
 bin 하나를 language model 의 token 하나에 짝짓습니다. 카메라 영상은 image encoder 가 vector 묶음으로 바꿔 지시문 token 앞에 넣습니다.

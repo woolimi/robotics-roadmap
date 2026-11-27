@@ -30,7 +30,9 @@ resnet-intro
 실험에서 34 층 CNN 은 18 층 CNN 보다 처음 보는 사진은 물론 학습에 쓴 사진에서도 더 많이 틀렸습니다. 층을 늘렸는데 왜 학습 사진조차
 덜 맞히게 될까요?
 
-이 실험을 한 Kaiming He 등은 층 두세 개마다 입력을 출력에 그대로 더하는 연결을 넣어 이 문제를 풀었고, 이렇게 만든 network 가 ResNet 입니다. 카메라 사진을 보고 행동(action)을 정하는 로봇 policy 인 ACT 와 Diffusion Policy 도 LeRobot 구현에서는 사진을 읽는 부분(image encoder)에 ResNet-18 을 씁니다.
+이 실험을 한 Kaiming He 등은 층 두세 개마다 입력을 출력에 그대로 더하는 연결을 넣어 이 문제를 풀었고, 이렇게 만든 network 가 ResNet 입니다.
+
+카메라 사진을 보고 행동(action)을 정하는 로봇 policy 인 ACT 와 Diffusion Policy 도 LeRobot 구현에서는 사진을 읽는 부분(image encoder)에 ResNet-18 을 씁니다.
 
 ## degradation
 
@@ -46,7 +48,9 @@ ImageNet 은 사진을 강아지 품종, 컵, 자동차 같은 1000 개 종류(c
 | plain | 18 | 27.94% |
 | plain | 34 | 28.54% |
 
-34 층이 더 많이 틀렸고, 학습 사진에서 틀린 비율(training error)도 학습하는 내내 18 층보다 높았습니다. 32×32 사진 10 class 데이터인 CIFAR-10 에서도 56 층 plain network 의 training error 가 20 층보다 높았습니다. He 등은 이렇게 층을 더 쌓았는데 학습 데이터에서조차 더 많이 틀리는 현상을 **degradation** 이라고 불렀습니다.
+34 층이 더 많이 틀렸고, 학습 사진에서 틀린 비율(training error)도 학습하는 내내 18 층보다 높았습니다. 32×32 사진 10 class 데이터인 CIFAR-10 에서도 56 층 plain network 의 training error 가 20 층보다 높았습니다.
+
+He 등은 이렇게 층을 더 쌓았는데 학습 데이터에서조차 더 많이 틀리는 현상을 **degradation** 이라고 불렀습니다.
 
 > **오해** 층이 많아 parameter(weight 처럼 학습으로 정하는 숫자)가 많아지니 학습 데이터를 외우는 overfitting 이 생긴 것입니다.
 >
@@ -90,12 +94,11 @@ He 등은 ReLU 가 끼어 있는 층 여러 개의 weight 를 한꺼번에 ident
 
 ![층마다 0.5, 0.9, 1, 1.1 을 곱할 때 gradient 크기가 층 수에 따라 바뀌는 모습. 0.5 는 몇 층 만에 0 에 가까워진다. 20 층에서 0.9 는 0.12 가 되고 1.1 은 6.73 이 되며, 1 만 끝까지 1 로 남는다](figures/power-curves.svg)
 
-1 보다 작은 수를 거듭 곱해 입력 쪽 gradient 가 0 에 가까워지는 현상을 **vanishing gradient** 라고 하고, 1 보다 큰 수를 곱해 gradient 가 불어나는 현상을 **exploding gradient** 라고 합니다. 0.5 를 20 번 곱하면 약 100만 분의 1 이라서 입력 쪽 층은 거의 고쳐지지 않습니다.
+1 보다 작은 수를 거듭 곱해 입력 쪽 gradient 가 0 에 가까워지는 현상을 **vanishing gradient** 라고 하고, 1 보다 큰 수를 곱해 gradient 가 불어나는 현상을 **exploding gradient** 라고 합니다. 0.5 를 20 번 곱하면 약 100만 분의 1 이라서 입력 쪽 층의 weight 는 거의 바뀌지 않습니다.
 
 weight 의 처음 값 크기를 입력 개수 $n_{\text{in}}$ 에 맞춰 $\sqrt{2 / n_{\text{in}}}$ 정도로 잡는 He 초기화와 뒤에서 볼 batch normalization 은 층마다 곱해지는 수를 1 근처에 둡니다. ResNet 논문의 plain network 는 둘을 모두 썼고, 논문에 따르면 이 network 의 backward gradient 크기는 정상이었습니다. 그런데도 학습을 3 배 더 오래 해도 degradation 이 남았습니다.
 
-gradient 크기를 지켜도 풀리지 않았으니 저자들은 degradation 이 vanishing gradient 때문일 가능성은 낮다고 보았고, 원인은 밝히지 못한 채 깊은 plain network 의 최적화가 어렵다고만 적었습니다. residual connection 은 identity 를 출발점으로 두어 이를 풀고, 그 구조 덕분에 gradient 가 지나는 길도 하나 생깁니다. 이 길은 아래에서 숫자로 확인합니다.
-
+gradient 크기를 지켜도 풀리지 않았으니 저자들은 degradation 이 vanishing gradient 때문일 가능성은 낮다고 보았고, 원인은 밝히지 못한 채 깊은 plain network 의 최적화가 어렵다고만 적었습니다. residual connection 은 identity 를 출발점으로 두어 이를 풀고, 그 구조 덕분에 gradient 가 지나는 길도 하나 생깁니다.
 <details><summary><b>심화: 0.5 를 곱하는 층 세 개와 update 크기</b></summary>
 
 입력에 0.5 를 곱하는 층 세 개 $h_1 = 0.5x$, $h_2 = 0.5h_1$, $h_3 = 0.5h_2$ 에 $x = 8$ 을 넣고 $x$ 를 0.01 늘리면,
@@ -135,7 +138,9 @@ $$
 y = \mathcal F(x) + x
 $$
 
-$x$ 는 block 의 입력이고 $y$ 는 출력이며, $\mathcal F$(필기체 F)는 block 안의 층들이 계산하는 함수입니다. $x = 2$ 이고 층들의 계산 결과 $\mathcal F(x)$ 가 0.3 이었다면 출력은 $0.3 + 2 = 2.3$ 이고, 같은 층을 plain network 처럼 쓰면 출력은 0.3 뿐입니다. 입력이 층들을 건너뛰어 덧셈까지 곧장 가는 길을 **shortcut connection**(skip connection)이라고 하고, 이렇게 입력을 출력에 더하는 연결을 **residual connection** 이라고 합니다. 이 연결을 둔 block 이 residual block 이고, residual block 을 쌓은 network 가 ResNet(Residual Network)입니다.
+$x$ 는 block 의 입력이고 $y$ 는 출력이며, $\mathcal F$(필기체 F)는 block 안의 층들이 계산하는 함수입니다. $x = 2$ 이고 층들의 계산 결과 $\mathcal F(x)$ 가 0.3 이었다면 출력은 $0.3 + 2 = 2.3$ 이고, 같은 층을 plain network 처럼 쓰면 출력은 0.3 뿐입니다.
+
+입력이 층들을 건너뛰어 덧셈까지 곧장 가는 길을 **shortcut connection**(skip connection)이라고 하고, 이렇게 입력을 출력에 더하는 연결을 **residual connection** 이라고 합니다. 이 연결을 둔 block 이 residual block 이고, residual block 을 쌓은 network 가 ResNet(Residual Network)입니다.
 
 residual 은 "차이" 라는 뜻입니다. block 이 내야 할 출력을 $H$ 라고 하면 $\mathcal F(x) = H - x$ 라서 층들은 출력 전체가 아니라 입력과
 출력의 차이만 배웁니다.
@@ -257,7 +262,9 @@ ResNet 의 conv 층 뒤에는 2015년 Sergey Ioffe 와 Christian Szegedy 가 발
 
 ### 정규화 계산
 
-예를 들어 어떤 channel 이 사진 4 장에서 낸 feature map 의 한 칸 값이 1, 2, 3, 6 이었다고 해 봅시다(channel 하나는 칸마다 값이 있는 feature map 한 장을 내지만, 계산을 줄이려고 사진마다 한 칸의 값만 예로 듭니다). 학습 도중 앞 층의 weight 가 10 배로 커지면 같은 사진에서 10, 20, 30, 60 이 나옵니다. 다음 층은 그때까지 받던 입력 크기에 맞춰 weight 를 고쳐 왔는데, 갑자기 10 배 큰 입력이 들어옵니다. Ioffe 와 Szegedy 는 이렇게 층에 들어오는 값의 분포가 학습 도중 계속 바뀌는 현상을 internal covariate shift 라고 불렀습니다. BatchNorm 은 모든 값에서 평균 $\mu$ 를 빼고 표준편차(분산 $\sigma^2$ 의 제곱근)로 나눠 평균 0, 분산 1 로 맞춥니다.
+예를 들어 어떤 channel 이 사진 4 장에서 낸 feature map 의 한 칸 값이 1, 2, 3, 6 이었다고 해 봅시다(channel 하나는 칸마다 값이 있는 feature map 한 장을 내지만, 계산을 줄이려고 사진마다 한 칸의 값만 예로 듭니다). 학습 도중 앞 층의 weight 가 10 배로 커지면 같은 사진에서 10, 20, 30, 60 이 나옵니다. 다음 층은 그때까지 받던 입력 크기에 맞춰 weight 를 고쳐 왔는데, 갑자기 10 배 큰 입력이 들어옵니다.
+
+Ioffe 와 Szegedy 는 이렇게 층에 들어오는 값의 분포가 학습 도중 계속 바뀌는 현상을 internal covariate shift 라고 불렀습니다. BatchNorm 은 모든 값에서 평균 $\mu$ 를 빼고 표준편차(분산 $\sigma^2$ 의 제곱근)로 나눠 평균 0, 분산 1 로 맞춥니다.
 
 $$
 \hat x = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}}

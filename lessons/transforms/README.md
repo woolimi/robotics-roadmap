@@ -37,7 +37,7 @@ transforms-intro
 카메라가 손목에 붙은 위치와 방향, 손목이 몸통에 대해 놓인 위치와 방향을 각각 4×4 행렬 하나로 적어 두면, 카메라 좌표를 몸통 좌표로 바꾸는
 계산은 이 행렬들을 차례로 곱하는 일이 됩니다. 모양은 그대로 두고 돌리고 옮기기만 하는 이런 변환을 rigid transform 이라고 합니다.
 
-ROS 2 의 tf2 는 이 변환들을 보관하고 곱해 주는 library 입니다. 좌표계(frame)를 점으로, 두 frame 사이의 변환을 선으로 이은 나무(frame tree)로 저장해 두었다가,
+ROS 2 의 tf2 는 이 변환들을 보관하고 곱해 주는 library 입니다. 좌표계(frame)를 점으로 놓고 두 frame 사이의 변환을 선으로 이은 나무(frame tree)로 저장해 두었다가,
 두 frame 사이의 변환을 물으면 나무를 따라 변환들을 곱해 줍니다.
 
 ## frame 과 pose
@@ -284,7 +284,7 @@ translation 칸은 $R_{ab}^\top (3, 1) = (0 \times 3 + 1 \times 1,\ -1 \times 3 
 
 <details><summary><b>심화: 역변환 식의 유도</b></summary>
 
-$p_a = R_{ab}\,p_b + p_{ab}$ 를 $p_b$ 에 대해 한 단계씩 풉니다.
+$p_a = R_{ab}\,p_b + p_{ab}$ 를 $p_b$ 를 구하는 방향으로 한 단계씩 풉니다.
 
 | 단계 | 식 |
 | --- | --- |
@@ -448,7 +448,7 @@ $R_z(90°)\,R_x(90°)$ 는 열이 $(0, 1, 0)$, $(0, 0, 1)$, $(1, 0, 0)$ 이라 �
 ![(1, 1, 1) 방향 축을 중심으로 120° 돌면 x 축이 y 축 자리로 가고 y 축이 z 축 자리로 가며, z 축은 x 축 자리로 간다](figures/axis-angle-120.svg)
 
 축은 방향만 중요하므로 길이 1 인 unit vector $\hat\omega$ 로 적습니다. $(1, 1, 1)$ 은 길이가 $\sqrt 3 \approx 1.732$ 라서
-$\hat\omega \approx (0.577, 0.577, 0.577)$ 이 됩니다. 축에 각도(radian)를 곱한 세 칸짜리 vector $\hat\omega\theta$ 를 rotation vector 라고 하는데,
+$\hat\omega \approx (0.577, 0.577, 0.577)$ 이 됩니다. 축에 각도(radian)를 곱한 vector $\hat\omega\theta$ 를 rotation vector 라고 하는데,
 방향이 축이고 길이가 각도입니다. 120° 는 $2\pi / 3 \approx 2.094$ rad 이라 이 rotation 의 rotation vector 는 $(1.209, 1.209, 1.209)$ 입니다.
 
 ## quaternion
@@ -463,13 +463,13 @@ axis-angle 은 숫자 3 개로 gimbal lock 없이 적지만, 두 rotation 을 �
 
 숫자 네 개로 이 세 가지를 함께 피하는 표현이 quaternion 이고, tf2 와 MuJoCo 는 자세를 quaternion 으로 저장합니다.
 
-**quaternion** 은 axis-angle 의 축 $\hat\omega$ 와 각도 $\theta$ 를 그대로 쓰되, 각도의 절반 $\theta/2$ 로 cos 과 sin 을 구해 네 칸을 채웁니다.
+**quaternion** 은 axis-angle 의 축 $\hat\omega$ 와 각도 $\theta$ 를 그대로 쓰되, 각도의 절반 $\theta/2$ 로 cos 과 sin 을 구해 네 숫자를 정합니다.
 
 $$
 q = (w,\ x,\ y,\ z) = \left(\cos\tfrac{\theta}{2},\ \ \hat\omega \sin\tfrac{\theta}{2}\right)
 $$
 
-첫 칸 $w$ 를 scalar 부분이라고 하고 나머지 세 칸을 vector 부분이라고 하는데, 여기서 $x, y, z$ 는 점의 좌표가 아니라 칸의 이름입니다.
+첫 숫자 $w$ 를 scalar 부분이라고 하고 나머지 세 숫자를 vector 부분이라고 하는데, 여기서 $x, y, z$ 는 점의 좌표가 아니라 숫자의 이름입니다.
 각도를 절반만 적는 까닭은 quaternion 으로 점을 돌릴 때 $q$ 를 점의 앞과 뒤에 한 번씩 곱해서, 절반짜리 회전이 두 번 더해지기 때문입니다
 (계산은 이 절 끝의 심화 블록).
 
@@ -479,17 +479,17 @@ $$
 | $z$ 축 90° | $(0, 0, 1)$ | 45° | $(0.707, 0, 0, 0.707)$ |
 | $(1, 1, 1)$ 축 120° | $(0.577, 0.577, 0.577)$ | 60° | $(0.5, 0.5, 0.5, 0.5)$ |
 
-$\cos 45° = \sin 45° \approx 0.707$ 이고, 마지막 줄은 $0.577 \times \sin 60° = 0.577 \times 0.866 \approx 0.5$ 입니다. 네 칸을 제곱해 더하면
+$\cos 45° = \sin 45° \approx 0.707$ 이고, 마지막 줄은 $0.577 \times \sin 60° = 0.577 \times 0.866 \approx 0.5$ 입니다. 네 숫자를 제곱해 더하면
 $\cos^2\frac{\theta}{2} + \sin^2\frac{\theta}{2} = 1$ 이라 rotation 을 나타내는 quaternion 은 늘 길이가 1 이고, 이를 unit quaternion 이라고
-합니다. unit quaternion 은 rotation matrix 보다 숫자가 적고 gimbal lock 이 없으며, 반올림 오차가 쌓여도 네 칸을 길이로 나누면 다시 rotation 이 됩니다. 두 rotation
+합니다. unit quaternion 은 rotation matrix 보다 숫자가 적고 gimbal lock 이 없으며, 반올림 오차가 쌓여도 네 숫자를 길이로 나누면 다시 rotation 이 됩니다. 두 rotation
 의 합성은 rotation matrix 를 거치지 않고 quaternion 끼리의 곱 $q_1 \otimes q_2$ 로 바로 하고(계산은 이 절 끝의 심화 블록), 이 곱은 행렬 곱 $R_1 R_2$ 와 같은 rotation 입니다.
 
-quaternion 에는 각도의 절반이 들어가서, 같은 자세인 90° 와 $90° + 360°$ 가 $\frac{\theta}{2}$ 로는 45° 와 225° 로 갈려 모든 칸의 부호가
+quaternion 에는 각도의 절반이 들어가서, 같은 자세인 90° 와 $90° + 360°$ 가 $\frac{\theta}{2}$ 로는 45° 와 225° 로 갈려 모든 숫자의 부호가
 뒤집힙니다. 그래서 $q$ 와 $-q$ 는 같은 rotation 이고, rotation 하나에 quaternion 이 두 개씩 있습니다.
 
 ![z 축 회전의 quaternion (w, 0, 0, z) 를 w–z 평면에 찍은 그림. 회전 각도 θ 의 절반만큼 원 위를 돌아서, 360° 를 더 돌면 반대편 점 −q 에 도착한다](figures/quaternion-half.svg)
 
-로봇 소프트웨어마다 네 칸을 늘어놓는 순서가 다릅니다.
+로봇 소프트웨어마다 네 숫자를 늘어놓는 순서가 다릅니다.
 
 | 소프트웨어 | 칸 순서 | $z$ 축 90° |
 | --- | --- | --- |
@@ -501,7 +501,7 @@ quaternion 에는 각도의 절반이 들어가서, 같은 자세인 90° 와 $9
 > **오해** quaternion 은 네 숫자만 맞으면 됩니다.
 >
 > **사실** ROS 의 $(0, 0, 0.707, 0.707)$ 을 $w, x, y, z$ 순서로 읽으면 $w = 0$ 이라 $\frac{\theta}{2} = 90°$ 이므로, 축이 $(0, 0.707, 0.707)$ 인 180° 회전이라는 전혀
-> 다른 자세가 됩니다. 순서뿐 아니라 길이도 맞아야 해서, tf2 는 네 칸의 제곱합이 1 에서 0.01 이상 벗어난 quaternion 이 들어오면 `TF_DENORMALIZED_QUATERNION` 오류를 내고 그 변환을 버립니다. 0.707 을
+> 다른 자세가 됩니다. 순서뿐 아니라 길이도 맞아야 해서, tf2 는 네 숫자의 제곱합이 1 에서 0.01 이상 벗어난 quaternion 이 들어오면 `TF_DENORMALIZED_QUATERNION` 오류를 내고 그 변환을 버립니다. 0.707 을
 > 0.7 로 줄여 적으면 $0.7^2 + 0.7^2 = 0.98$ 이라 버려집니다.
 
 <details><summary><b>심화: quaternion 곱과 점 돌리기</b></summary>
@@ -568,7 +568,7 @@ $q_0 = (1, 0, 0, 0)$ 에서 $q_1 = (0.707, 0, 0, 0.707)$($z$ 축 90°)까지 sle
 ![slerp 는 두 quaternion 을 잇는 원호를 일정한 속도로 따라간다. q₁ 쪽은 짧은 호(원호 45°)이고, −q₁ 쪽은 긴 호(원호 135°)라서 z 축으로 −270° 를 도는 먼 길이 된다](figures/slerp.svg)
 
 같은 자세를 $-q_1$ 로 적었다면 두 quaternion 을 잇는 원호가 짧은 쪽이 아니라 긴 쪽이 되어, slerp 는 270° 를 반대로 돌아 같은 자세에 도착합니다. 그래서
-slerp 전에 두 quaternion 의 네 칸끼리 곱해 더한 값 $q_0 \cdot q_1$ 이 음수이면 $q_1$ 의 부호를 바꿔 짧은 호를 고릅니다.
+slerp 전에 두 quaternion 의 네 숫자끼리 곱해 더한 값 $q_0 \cdot q_1$ 이 음수이면 $q_1$ 의 부호를 바꿔 짧은 호를 고릅니다.
 
 tf2 는 변환을 받은 시각과 함께 저장해 두는데, 저장된 두 시각 사이의 변환을 물으면 translation 은 직선으로 보간하고 rotation 은 slerp 로
 보간해 그 시각의 변환을 만듭니다.
@@ -743,7 +743,7 @@ $(-3, -1)$ 을 그대로 넣으면 $(0, -3)$ 이라는 틀린 답이 나옵니�
 <details><summary>답 보기</summary>
 
 rotation matrix 는 숫자 9 개를 쓰고, roll-pitch-yaw 와 axis-angle 은 숫자 3 개, quaternion 은 숫자 4 개를 씁니다. roll-pitch-yaw 는 pitch 90° 에서 gimbal lock 이 생겨
-$(30°, 90°, 0°)$ 와 $(0°, 90°, -30°)$ 가 같은 자세가 됩니다. quaternion 은 gimbal lock 이 없고 곱 하나로 합성하지만, $q$ 와 $-q$ 가 같은 rotation 이고 칸 순서가
+$(30°, 90°, 0°)$ 와 $(0°, 90°, -30°)$ 가 같은 자세가 됩니다. quaternion 은 gimbal lock 이 없고 곱 하나로 합성하지만, $q$ 와 $-q$ 가 같은 rotation 이고 숫자 순서가
 ROS 에서는 $x, y, z, w$, MuJoCo·Eigen 에서는 $w, x, y, z$ 입니다.
 
 </details>

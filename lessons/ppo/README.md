@@ -473,7 +473,8 @@ env 마다 24 step 이라 episode 하나가 iteration 약 42 번에 걸칩니다
 로봇이 넘어져 끝난 episode 는 $V = 0$ 이 맞지만, 20 초가 다 되어 끊긴 episode(time-out)는 로봇이 계속 걸을 수 있었으므로 0 으로 두면 critic 이 틀린 값을 배웁니다.
 저자들은 time-out 을 따로 감지해 critic 의 예측으로 bootstrap 했습니다. rsl_rl 은 time-out 이 난 step 의 reward 에 $\gamma\, V(s_t)$ 를 더해 이를 구현합니다.
 
-이 step 은 끝난 것으로 처리돼서 $\delta$ 의 다음 state 항 $\gamma V(s_{t+1})$ 이 0 이 되므로, reward 에 더한 $\gamma V$ 로 그 자리를 대신합니다. 끊긴 뒤의 state 는 평가하지 않아서 $V(s_{t+1})$ 대신 지금 state 의 $V(s_t)$ 를 쓰는데, 한 step 사이에 value 가 크게 바뀌지 않는다고 보고 근사한 것입니다.
+이 step 은 끝난 것으로 처리돼서 $\delta$ 의 다음 state 항 $\gamma V(s_{t+1})$ 이 0 이 되므로, reward 에 더한 $\gamma V$ 로 그 자리를 대신합니다.
+끊긴 뒤의 state 는 평가하지 않아서 $V(s_{t+1})$ 대신 지금 state 의 $V(s_t)$ 를 씁니다. 한 step 사이에 value 가 크게 바뀌지 않는다고 보고 근사한 것입니다.
 
 저자들은 또 env 마다 연속 step 이 25 개(0.5 초)보다 적으면 GAE 가 여러 step 의 reward 를 쓰지 못해 학습이 잘 되지 않았다고 적었는데,
 기본값 24 step(0.48 초)이 그 경계에 있습니다.
@@ -520,10 +521,10 @@ $c_v$ 와 $c_e$ 는 value loss 와 entropy 를 얼마나 반영할지 정하는 
 | Isaac Lab ANYmal-D 보행 | 1.0 | 0.005 |
 
 rsl_rl 은 value loss 에도 clip 을 겁니다. critic 의 예측이 rollout 때의 예측에서 ±0.2 넘게 벗어나지 못하게 자른 값의 오차와 자르지 않은 오차 가운데
-큰 쪽을 쓰는데, 이를 value clipping 이라고 합니다. gradient 전체의 크기도 1.0 이하로 자르는데(gradient clipping), update 한 번이 너무 커지지 않게 하는 장치입니다.
+큰 쪽을 쓰는데, 이를 value clipping 이라고 합니다. gradient 전체의 크기를 1.0 이하로 자르는 gradient clipping 도 쓰며, update 한 번이 너무 커지지 않게 하는 장치입니다.
 
 reward scaling 은 reward 를 학습 중에 구한 표준편차 같은 값으로 나눠 크기를 맞추는 구현 세부입니다. Engstrom 등(2020)은 value clipping, reward scaling, gradient clipping 같은 구현 세부를
-하나씩 빼 보는 실험으로, TRPO 보다 나은 PPO 의 성능이 clip 보다 이런 구현 세부에서 더 많이 온다는 것을 보였습니다.
+하나씩 빼 보는 실험으로, TRPO 보다 나은 PPO 의 성능이 clip 보다 이런 구현 세부에서 더 많이 나온다는 것을 보였습니다.
 
 **확인 문제.** $L^{\text{CLIP}} = 0.1$, $L^{\text{VF}} = 2$, $\mathcal H = 0.5$, $c_v = 0.5$, $c_e = 0.01$ 이면 $\mathcal L$ 은?
 

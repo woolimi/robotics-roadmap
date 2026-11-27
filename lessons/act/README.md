@@ -23,7 +23,7 @@ act-intro
 ```
 
 사람이 양팔 로봇을 조종해 모은 시연 수십 개로 policy 를 학습하면, 로봇은 처음에는 시연처럼 움직이다가 episode 끝으로 갈수록 어긋나고,
-어떤 자세에서는 멈춘 채 더 움직이지 않기도 합니다. ACT 논문은 명령을 한 번 보낼 때마다(이 한 번을 step 이라고 합니다) 관측을 보고 action 하나를
+어떤 자세에서는 멈춘 채 더 움직이지 않기도 합니다. ACT 논문의 저자들은 명령을 한 번 보낼 때마다(이 한 번을 step 이라고 합니다) 관측을 보고 action 하나를
 예측하는 기존 방법들이 이렇게 실패했다고 보고했습니다. 시연 데이터는 그대로 두고 policy 가 예측하는 출력의 모양만 바꿔서 이 실패를 줄일 수 있을까요?
 
 ACT(Action Chunking with Transformers)는 관측 한 번에 action 하나 대신 앞으로 2 초 동안의 action 100 개를 한꺼번에 예측합니다. 2023 년
@@ -51,7 +51,7 @@ action 으로 적으면 목표와 지금 각도가 같아져 쥐는 힘이 0 이
 
 ![집게가 큐브를 쥐는 예(각도는 설명을 위해 정한 값). follower 집게는 큐브에 막혀 20° 에서 멈추고 leader 는 15° 까지 닫혀 있다. action 이 leader 의 15° 면 두 각도의 차이 5° 에 비례한 힘으로 큐브를 쥐고, action 이 follower 의 20° 면 차이가 0 이라 쥐는 힘도 0 이다](figures/leader-follower.svg)
 
-50 Hz 는 팔이 움직이는 빠르기가 아니라 1초에 명령을 몇 번 새로 보내는지를 센 값입니다. 저자들은 이 주기가 필요한지 보려고 ALOHA 를 처음 쓰는
+50 Hz 는 1초에 명령을 몇 번 새로 보내는지를 센 값이라서 팔이 움직이는 속도와는 별개입니다. 저자들은 이 주기가 필요한지 보려고 ALOHA 를 처음 쓰는
 사람 6 명에게 케이블 타이를 구멍에 끼우는 일과 겹친 플라스틱 컵 두 개를 떼는 일을 시켰습니다. 설정마다 3 번씩 시도하게 했는데, 하나는 평소대로 조종하는 설정이고 다른 하나는 leader 를
 0.2 초마다 한 번만 읽게(5 Hz) 한 설정입니다.
 
@@ -88,7 +88,7 @@ chunk 하나는 100 줄 × 14 칸의 표가 되고, 이 모양을 $(100, 14)$ �
 > **사실** 위 그림의 아랫줄에서도 로봇은 20 ms 마다 새 목표 각도로 움직이고, 줄어드는 것은 관측을 보고 결정하는 횟수뿐입니다.
 
 chunking 이라는 이름은 뇌과학에서 왔습니다. 자잘한 동작 여러 개를 하나로 묶어 기억하고 한 단위로 실행하는 것을 뇌과학에서 chunking 이라고
-부르는데, 논문은 사탕 포장지의 모서리를 잡는 동작이나 배터리를 홈에 끼우는 동작 하나가 chunk 하나에 해당한다고 설명합니다.
+부르는데, 저자들은 사탕 포장지의 모서리를 잡는 동작이나 배터리를 홈에 끼우는 동작 하나가 chunk 하나에 해당한다고 설명합니다.
 
 action chunking 은 시연 중간의 멈춤도 잘 다룹니다. 사람이 어떤 자세에서 잠깐 멈췄다면, 멈춘 순간의 관측은 멈추기 직전과 거의 같은데 action 은
 "가만히 있기" 와 "움직이기" 로 다릅니다. step 마다 action 하나를 예측하는 policy 는 관측만으로 언제 움직일지 알 수 없어서, 멈춘 자세를 배운 뒤
@@ -104,8 +104,8 @@ Behavior Cloning 에서 본 compounding error 는 작은 오차가 로봇을 시
 뒤의 결정을 모두 틀리게 해서 틀린 결정이 $H^2\epsilon$ 번까지 늘어난다고 했습니다. $H^2\epsilon$ 은 실제로 틀린 횟수가 아니라 이 가장 나쁜 경우를
 센 상한이라서, 결정이 $H$ 번뿐이어도 $H$ 보다 클 수 있습니다.
 
-chunk 를 끝까지 실행하는 방식에서 action chunking 은 결정 횟수를 episode 의 step 수 $T$ 를 $k$ 로 나눈 $H = T \div k$ 로 줄입니다. 논문은 이를
-effective horizon, 곧 policy 가 관측을 보고 결정해야 하는 횟수가 $k$ 분의 1 로 준다고 표현합니다. 예로 $\epsilon$ 을 $k$ 와 상관없이 0.01 로 두고
+chunk 를 끝까지 실행하는 방식에서 action chunking 은 결정 횟수를 episode 의 step 수 $T$ 를 $k$ 로 나눈 $H = T \div k$ 로 줄입니다. 저자들은 이를
+effective horizon 이 $k$ 분의 1 로 준다고 표현하는데, policy 가 관측을 보고 결정해야 하는 횟수가 그만큼 준다는 뜻입니다. 예로 $\epsilon$ 을 $k$ 와 상관없이 0.01 로 두고
 transfer-cube 의 $T = 400$ 을 넣으면 아래 표가 됩니다.
 
 | $k$ | 결정 횟수 $H = 400 \div k$ | 틀린 결정 수의 상한 $H^2\epsilon$ (가장 나쁜 경우) |
@@ -224,9 +224,9 @@ $(1 \times 30 + 0.5 \times 32 + 0.25 \times 35) \div (1 + 0.5 + 0.25) = 54.75 \d
 
 ![k = 3 일 때 시각 t − 2, t − 1, t 에 출력한 chunk 가 모두 시각 t 를 덮는다. 예로 든 세 예측 30°, 32°, 35° 를 weight 1, 0.5, 0.25 로 가중 평균하면 31.29° 다](figures/temporal-ensembling.svg)
 
-논문은 $m$ 의 값을 적지 않았고, 저자가 공개한 코드(`imitate_episodes.py`)에서는 $m = 0.01$ 을 씁니다. 같은 세 예측에 넣으면 weight 가 1, 0.990,
+저자들은 논문에 $m$ 의 값을 적지 않았고, 공개한 코드(`imitate_episodes.py`)에서는 $m = 0.01$ 을 씁니다. 같은 세 예측에 넣으면 weight 가 1, 0.990,
 0.980 으로 거의 같아서 결과가 32.32° 로 보통 평균 32.33° 에 가깝습니다. 예측이 100 개일 때도 가장 최근 것의 weight 는 $\exp(-0.01 \times 99) \approx
-0.37$ 입니다. 논문은 $m$ 이 작을수록 새 관측을 빨리 반영한다고 적었는데, 가장 최근의 관측을 보고 예측한 weight 가 덜 줄어들기 때문입니다.
+0.37$ 입니다. 저자들은 $m$ 이 작을수록 새 관측을 빨리 반영한다고 적었는데, 가장 최근의 관측을 보고 예측한 weight 가 덜 줄어들기 때문입니다.
 
 ![같은 세 예측의 weight 막대. m = 0.69 는 1, 0.5, 0.25 로 크게 차이 나서 결과가 31.29° 이고, m = 0.01 은 1, 0.99, 0.98 로 거의 같아서 결과가 32.32° 다](figures/ensemble-weights.svg)
 
@@ -234,7 +234,7 @@ $(1 \times 30 + 0.5 \times 32 + 0.25 \times 35) \div (1 + 0.5 + 0.25) = 54.75 \d
 >
 > **사실** ACT 의 식에서는 $w_0 = 1$ 인 가장 오래된 예측이 가장 큰 weight 를 받아서, 새 관측을 보고 예측한 값은 실행 각도를 조금씩만 바꿉니다.
 
-temporal ensembling 은 같은 시각을 두고 서로 다른 chunk 가 예측한 값만 섞습니다. 바로 옆 시각의 action 을 평균하는 일반적인 smoothing(평활화)은
+temporal ensembling 은 같은 시각을 두고 서로 다른 chunk 가 예측한 값만 섞습니다. 바로 옆 시각의 action 을 평균하는 일반적인 smoothing 은
 시각 $t$ 의 값에 $t - 1$, $t + 1$ 의 값을 섞어서 그 시각에 가야 할 각도에서 벗어나는 편향이 생기지만, temporal ensembling 에는 이런 편향이 없습니다.
 
 temporal ensembling 은 학습을 바꾸지 않고 추론 때 계산만 더합니다. 논문의 실험에서 ACT 의 성공률은 temporal ensembling 으로 3.3%
@@ -314,7 +314,7 @@ action chunking 절의 멈춤 길이가 시연마다 다른 것처럼, 사람이
 | 2 step 멈춤 | 12 | 12 | 6 | 0 |
 
 세 시연 모두 큐브를 잘 잡았으니 셋 다 옳은 chunk 인데, 관측은 세 번 모두 거의 같아서 사진과 관절 각도만으로는 사람이 이번에 멈출지 알 수
-없습니다. 같은 관측에서 시연마다 달라지는 이런 움직임의 방식을 ACT 논문은 **style** 이라고 부릅니다. 관측 하나에 옳은 chunk 가 셋이니,
+없습니다. 같은 관측에서 시연마다 달라지는 이런 움직임의 방식을 ACT 논문의 저자들은 **style** 이라고 부릅니다. 관측 하나에 옳은 chunk 가 셋이니,
 이것도 Behavior Cloning 에서 본 multimodal 시연입니다.
 
 ![큐브 위 12 cm 에서 내려가는 세 시연의 높이(설명을 위해 정한 예)와 그 평균(빨간 점선). 평균 10, 6, 2, 0 은 어느 시연과도 다른 느린 하강이다](figures/style-chunks.svg)
@@ -386,7 +386,7 @@ action chunk 를 복원합니다.
 
 - CVAE encoder: 학습 때만 씁니다. 시연의 정답 chunk 와 관절 각도를 보고 그 chunk 의 style 을 숫자 32 개짜리 $z$ 에 담습니다. 저자들은
   학습을 빠르게 하려고 encoder 에 사진을 넣지 않았습니다
-- CVAE decoder: policy 자체입니다. 관측(사진과 관절 각도)과 $z$ 를 함께 넣으면 chunk 를 예측합니다. 논문은 이 $z$ 를 style 변수(style
+- CVAE decoder: policy 자체입니다. 관측(사진과 관절 각도)과 $z$ 를 함께 넣으면 chunk 를 예측합니다. 저자들은 이 $z$ 를 style 변수(style
   variable)라고 부릅니다
 
 $z$ 를 숫자 하나로 줄인 예로, 학습을 마친 encoder 가 세 시연에 아래처럼 $z$ 를 출력했다고 해 봅시다.
@@ -407,7 +407,7 @@ encoder 는 정답 chunk 를 보고 $z$ 를 정하니, $z$ 에 chunk 전체를 �
 KL 은 encoder 가 출력한 $z$ 의 분포가 prior 에서 얼마나 먼지를 잽니다. ACT 의 loss 는 L1 + $\beta \times$ KL 이고 $\beta = 10$ 입니다.
 
 encoder 가 출력한 평균 $\mu$ 가 0 에서 멀수록 KL 이 커지므로, $z$ 에 chunk 의 세세한 숫자까지 담으려고 $\mu$ 를 멀리 벌리면 loss 가 크게
-늘어납니다. 그래서 encoder 는 관측으로는 알 수 없는 style 만 $z$ 에 담고 $z$ 들을 0 근처에 모아 둡니다. 논문도 $\beta$ 가 클수록 $z$ 로
+늘어납니다. 그래서 encoder 는 관측으로는 알 수 없는 style 만 $z$ 에 담고 $z$ 들을 0 근처에 모아 둡니다. 저자들도 $\beta$ 가 클수록 $z$ 로
 전해지는 정보가 적어진다고 설명합니다.
 
 저자들은 CVAE 를 빼고 L1 로만 학습한 ACT 와도 비교했습니다. 사람 시연으로 학습하면 simulator 과제 2 개를 합친 성공률이 35.3% 에서 2% 로
@@ -552,7 +552,7 @@ $1202 \times 1202 = 1{,}444{,}804$ 칸으로 약 16 배가 됩니다.
 ## Transformer decoder 와 action head
 
 로봇 policy 에서 입력의 요약을 관절값으로 바꾸는 뒷부분을 action head 라고 하는데, ACT 에서는 Transformer decoder 와 마지막 linear
-layer 가 action head 입니다. decoder 의 입력은 query vector 100 개(논문은 고정 sinusoidal position embedding 이라 적었고, 공개 코드는 학습되는 embedding 을 씁니다)이고, $i$ 번째 query 가 $i$ 번째 step 의 action 을
+layer 가 action head 입니다. decoder 의 입력은 query vector 100 개(저자들은 논문에 고정 sinusoidal position embedding 이라 적었고, 공개 코드는 학습되는 embedding 을 씁니다)이고, $i$ 번째 query 가 $i$ 번째 step 의 action 을
 맡습니다. 입력 사진이 무엇이든 언제나 같은 100 개를 넣으므로 이 query 를 **고정 query** 라고 부릅니다. query 는 **cross-attention** 으로
 encoder 출력을 읽는데, cross-attention 은 query 를 decoder 쪽에서 만들고 key 와 value 를 encoder 출력에서 만드는 attention 입니다. decoder
 를 나온 숫자 512 개짜리 vector 100 개에 같은 linear layer(512 → 14)를 각각 적용하면 $(100, 14)$ chunk 가 됩니다.

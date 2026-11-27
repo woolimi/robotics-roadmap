@@ -31,7 +31,7 @@ vit-intro
 ```
 
 로봇 카메라가 찍은 224×224 컬러 사진 한 장은 pixel 마다 빨강·초록·파랑의 세기를 하나씩 적어서 숫자가 $3 \times 224 \times 224 = 150{,}528$ 개입니다.
-그런데 VLA(Vision-Language-Action model)는 사진과 "빨간 컵 집어" 같은 지시문을 받아 로봇 행동을 정하는 모델이고, 이 사진을 글 token 을 읽도록 만든
+그런데 VLA(Vision-Language-Action model)는 사진과 "빨간 컵 집어" 같은 지시문을 입력으로 로봇 행동을 정하는 모델이고, 이 사진을 글 token 을 읽도록 만든
 Transformer 에 넣습니다. 단어도 글자도 아닌 숫자 격자를 Transformer 에 넣으려면 어떤 단위로 잘라야 할까요?
 
 2020 년 Google 이 발표한 ViT(Vision Transformer)는 224×224 사진을 16×16 pixel 조각 196 개로 잘라 조각 하나를 token 하나로 읽습니다.
@@ -251,7 +251,7 @@ attention 의 점수는 vector 끼리 곱해 더한 값이라 token 이 몇 번�
 ![patch 1 과 patch 4 를 맞바꾼 사진 B 는 사진 A 와 다른 그림이지만, 위치 정보가 없으면 token 의 모음이 같아서 [CLS] 출력이 둘 다 [1.6, 0] 으로 같다](figures/patch-shuffle.svg)
 
 그래서 ViT 는 자리마다 vector 하나씩을 정해 두고 그 자리의 token 에 더하는데, 이 vector 를 **position embedding** 이라고 합니다. 같은 흰 사각형
-token $[4, 0]$ 이라도 자리 4 에 있을 때와 자리 1 에 있을 때는 더해지는 vector 가 다릅니다. 그래서 서로 다른 vector 가 되고, [CLS] 출력도 달라집니다.
+token $[4, 0]$ 이라도 자리 4 에 있을 때와 자리 1 에 있을 때는 더해지는 vector 가 달라서 서로 다른 vector 가 되고, [CLS] 출력도 달라집니다.
 [Transformer](../transformer/README.md) 에서 본 positional encoding 은 sin·cos 식으로 위치 vector 를 계산했지만, ViT 는 자리마다
 한 행씩 둔 표를 무작위 값에서 출발해 학습으로 정합니다. ViT-B/16 은 자리가 [CLS] 1 개와 patch 196 개를 합쳐 197 개라서 position embedding
 표에 숫자가 $197 \times 768 = 151{,}296$ 개 들어 있습니다.
@@ -553,7 +553,7 @@ parameter 가 많은 ViT-L/16 이 데이터가 늘 때 더 많이 좋아집니�
 
 ## 로봇 policy 의 ViT encoder
 
-VLA 는 사진과 지시문을 받아 로봇 행동을 정하는 모델이고, 대개 사진과 글을 함께 읽는 VLM(Vision-Language Model) 위에 만듭니다. VLM 의 image encoder 로는 인터넷의 사진과 설명 글의 짝을 맞히며 학습한 SigLIP 을 많이 씁니다.
+VLA 는 사진과 지시문을 입력으로 로봇 행동을 정하는 모델이고, 대개 사진과 글을 함께 읽는 VLM(Vision-Language Model) 위에 만듭니다. VLM 의 image encoder 로는 인터넷의 사진과 설명 글의 짝을 맞히며 학습한 SigLIP 을 많이 씁니다.
 SigLIP 의 구조는 이 강의의 ViT 그대로이고, 학습 방법은 [CLIP](../clip/README.md) 에서 다룹니다.
 
 분류에서는 [CLS] 자리의 출력 하나만 classification head 에 넣었지만 VLA 는 patch 출력 전부를 넘깁니다. 컵을 집으려면 컵이 사진의 어디에 있는지가 중요한데,
@@ -574,8 +574,8 @@ SigLIP 의 구조는 이 강의의 ViT 그대로이고, 학습 방법은 [CLIP](
 So400m 은 층 수와 폭을 다듬은 parameter 약 4억 개의 ViT 이고, /14 는 patch 크기입니다(세 모델의 encoder 이름과 patch 크기는 공개 구현의 설정에서 확인한 값입니다). OpenVLA 와 π0 는 patch 출력 256 개를 그대로 넘기고,
 GR00T N1 은 pixel shuffle 로 64 개까지 줄입니다.
 
-pixel shuffle 은 이웃한 token 4 개(2×2)를 하나로 이어 붙이는 계산입니다. token 수는 4 분의 1 이 되고 token 하나의 숫자 수는 4 배가 되어 숫자는
-버려지지 않습니다. GR00T N1 공개 구현의 설정(patch 14, 사진 224, downsample ratio 0.5)에서 사진 한 장의 token 은 16×16 = 256 개에서 8×8 = 64 개가 되며, 언어 모델이 읽을 token 이 줄어 계산이 줄어듭니다.
+pixel shuffle 은 이웃한 token 4 개(2×2)를 하나로 이어 붙이는 계산입니다. token 수는 4 분의 1 이 되고 token 하나의 숫자 수는 4 배가 되므로 숫자를
+버리지 않습니다. GR00T N1 공개 구현의 설정(patch 14, 사진 224, downsample ratio 0.5)에서 사진 한 장의 token 은 16×16 = 256 개에서 8×8 = 64 개가 되며, 언어 모델이 읽을 token 이 줄어 계산이 줄어듭니다.
 
 ![세 VLA 의 사진 입력 처리. OpenVLA 는 224×224 사진을 SigLIP 과 DINOv2 에 따로 넣어 patch 256 개의 출력을 이어 붙이고, π0 는 카메라 3 대의 사진을 SigLIP 에 넣어 256 × 3 = 768 개를 넘기며, GR00T N1 은 SigLIP-2 출력을 pixel shuffle 로 사진 한 장당 64 개로 줄인다](figures/robot-encoders.svg)
 

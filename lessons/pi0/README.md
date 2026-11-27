@@ -106,8 +106,9 @@ mixture of experts 에 견주었습니다.
 | parameter 수 | 약 30 억 | 약 3 억 |
 
 width 와 mlp_dim 은 언어 모델 Gemma 2B 부분의 값입니다. 30 억은 image encoder SigLIP(약 4 억)과 Gemma 2B 를 합친 PaliGemma 전체의 크기입니다(논문
-이름은 PaliGemma 3B). Gemma 2B 는 이름과 달리 실제로는 약 25 억 개라서 둘을 더하면 약 29 억이고, 이를 반올림해 30 억이라고 부릅니다. action expert 의 3 억까지 더하면 π0 는 약 33 억 parameter 입니다. chunk 하나를 만들 때 action expert 는 10 번 계산하므로,
-저자들은 이쪽을 작게 만들어 추론을 빠르게 했습니다.
+이름은 PaliGemma 3B). Gemma 2B 는 이름과 달리 실제로는 약 25 억 개라서 둘을 더하면 약 29 억이고, 이를 반올림해 30 억이라고 부릅니다. action expert 의 3 억까지 더하면 π0 는 약 33 억 parameter 입니다.
+
+chunk 하나를 만들 때 action expert 는 10 번 계산하므로, 저자들은 이쪽을 작게 만들어 추론을 빠르게 했습니다.
 
 두 묶음은 attention 에서만 만나므로 width 와 mlp_dim 은 달라도 됩니다. head 는 token 의 vector 를 더 작은 query·key·value 로 바꿔 따로 attention 을 하는 계산 하나로,
 [Transformer](../transformer/README.md) 의 multi-head attention 에서 본 것입니다. attention 은 head 마다 하므로 두 묶음의 head 하나의 길이가 같아야 합니다. 논문이 적은 값은 Gemma 쪽의 256 이고, 두 묶음이
@@ -233,8 +234,8 @@ $$
 $\tau$ 는 0 과 1 사이에서 고르게 뽑지 않고 noise 가 많은 쪽($\tau$ 가 작은 쪽)을 더 자주 뽑습니다. 논문이 쓴 beta 분포는 0 과 1 사이의 값을 뽑되
 어느 쪽을 더 자주 뽑을지를 숫자 두 개로 정하는 분포이고, 이 분포로 계산하면 $\tau = 0.1$ 근처가 $\tau = 0.9$ 근처보다 약 3 배 자주 나옵니다.
 
-이미지 생성 연구에서는 noise 가 가장 많은 구간에서 network 가 맞힐 것이 데이터의 평균
-하나라서 쉽다고 봤습니다. 저자들은 action 에서는 이 일이 더 어렵다고 가정했습니다. 로봇의 관측은 가능한 action 을 글 한 줄이 가능한 그림을 줄이는
+이미지 생성 연구자들은 noise 가 가장 많은 구간에서 network 가 맞힐 것이 데이터의 평균
+하나뿐이라 쉽다고 봤습니다. 저자들은 action 에서는 이 일이 더 어렵다고 가정했습니다. 로봇의 관측은 가능한 action 을 글 한 줄이 가능한 그림을 줄이는
 정도보다 훨씬 크게 줄입니다. 가능한 action 의 범위가 좁으면 평균이 조금만 틀려도 시연에 없는 action 이 되므로, 관측이 같을 때 시연들의
 평균 action 을 그만큼 정확히 맞혀야 합니다. 그래서 평균을 맞히는 noise 가 많은 구간을 더 많이 학습하도록 그 쪽 $\tau$ 를 더 자주 뽑았습니다.
 
@@ -382,7 +383,7 @@ action 25 개를 다 실행한 뒤에야 추론을 시작하면 그 73 ms 동안
 
 ![50 Hz 로봇의 실행 시간표. 위는 동기 추론으로, action 25 개(500 ms)를 실행한 뒤 73 ms 동안 멈추고 새 chunk 를 받는다. 아래는 비동기 추론으로, action 이 4 개(80 ms) 남았을 때 다음 추론을 시작해 멈춤 없이 이어진다](figures/sync-async.svg)
 
-비동기 추론의 새 chunk 는 73 ms 전의 사진으로 계산해서 앞쪽 약 4 개는 이미 지나간 step 의 몫이고, 두 chunk 의 경계에서 목표가 갑자기 바뀔
+비동기 추론의 새 chunk 는 73 ms 전의 사진으로 계산해서 앞쪽 약 4 개는 이미 지나간 step 의 몫입니다. 그래서 두 chunk 의 경계에서 목표가 갑자기 바뀔
 수 있습니다. Black 등이 2025 년에 발표한 real-time chunking 은 추론하는 동안 실행될 것이 확실한 앞쪽 action 을 이전 chunk 값으로 고정하고
 나머지를 그에 이어지게 채웁니다. 다시 학습할 필요 없이 sampling 방법만 바꾸면 됩니다.
 
@@ -397,7 +398,7 @@ LeRobot 의 π0 설정은 chunk 길이 50 과 Euler step 10 번을 논문과 같
 
 ② $150 \div 20 = 7.5$ 라서 7 개로는 140 ms 로 모자라고, 8 개면 160 ms 입니다.
 
-답은 8 개 이상 남았을 때 시작한다는 것입니다.
+답은 8 개 이상 남았을 때 시작해야 합니다.
 
 </details>
 
@@ -502,7 +503,7 @@ pretraining 동안에는 action expert 만이 아니라 PaliGemma 의 weight 도
 | 긴 작업 (빨래 개기, 상자 접기 등 7 가지, 한 번에 5 ~ 20 분) | pretraining 후 fine-tuning, pretraining 만, fine-tuning 데이터만 | pretraining 후 fine-tuning 한 π0 가 모든 작업에서 최대 점수(1.0)의 50% 넘게 받음, 어려운 작업일수록 큰 차이 |
 
 저자들은 π0 를 70 만 step(parameter 를 갱신한 횟수) 학습했지만 OpenVLA 와 Octo 는 시간이 모자라 16 만 ~ 32 만 step 만 학습해서, 16 만 step 만
-학습한 π0 도 함께 비교했습니다. 저자들은 OpenVLA 가 크게 뒤진 이유를 action chunk 를 출력하지 못하는 구조라고 설명했습니다.
+학습한 π0 도 함께 비교했습니다. OpenVLA 가 크게 뒤진 이유는 action chunk 를 출력하지 못하는 구조 때문이라고 설명했습니다.
 
 새 작업 실험에서는 OXE 로 pretraining 한 OpenVLA·Octo 보다 그 작업 데이터만으로 학습한 ACT 와 Diffusion Policy 의 점수가 더 높았습니다. 저자들은
 이 결과를 기존 방법이 pretraining 을 활용하기 어렵다는 뜻으로 읽었고, π0 는 같은 pretraining 으로 더 높은 점수를 받았습니다.

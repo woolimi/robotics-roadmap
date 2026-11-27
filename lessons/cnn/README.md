@@ -43,8 +43,8 @@ ALOHA 로봇 팔은 시연을 1초에 50 번 기록하는데, 한 번 기록할 
 policy 라고 하는데, policy 는 숫자가 이렇게 달라진 사진에서 어떻게 같은 컵을 알아보고 컵이 옮겨 간 쪽으로 손을 뻗을까요?
 
 사진의 모든 자리에 같은 작은 숫자 판을 대어 보는 convolution 으로 이 문제를 풉니다. convolution 층을 쌓은 network 를 CNN(Convolutional
-Neural Network)이라고 합니다. ALOHA 의 policy 인 ACT 는 카메라 네 대의 사진을 각각 층 18 개짜리 CNN 인 ResNet-18 에 넣어 세로 15 × 가로 20 자리마다 숫자 512 개를 적은
-판으로 바꾼 뒤 policy 에 넣습니다.
+Neural Network)이라고 합니다. ALOHA 의 policy 인 ACT 는 카메라 네 대의 사진을 각각 ResNet-18 에 넣습니다. ResNet-18 은 층이 18 개인 CNN 이고, 사진을 세로 15 × 가로 20
+자리마다 숫자 512 개를 적은 판으로 바꿔 policy 의 뒤쪽 층에 넘깁니다.
 
 ## 사진의 숫자 표현
 
@@ -206,7 +206,7 @@ $$
 
 window 의 윗줄·가운데 줄·아랫줄 합을 차례로 $A$, $B$, $C$ 라 하면 결과는 $-A + 2B - C$ 입니다. 왼쪽 위 window 는 줄 합이 1, 2, 1 이라
 $-1 + 4 - 1 = 2$ 이고, 9 자리를 모두 계산하면 $\begin{bmatrix} 2 & 2 & 0 \\ -1 & -1 & 0 \\ -1 & -2 & -1 \end{bmatrix}$ 입니다. 가로선 filter 는
-가운데 줄에 흰 칸이 많고 위아래 줄에 적은 window, 곧 가로로 놓인 선을 닮은 window 일수록 값이 커집니다.
+가운데 줄에 흰 칸이 많고 위아래 줄에 적은 window 일수록 값이 커지는데, 이런 window 는 가로로 놓인 선을 닮았습니다.
 
 ![같은 '1' 사진에 세로선 filter 를 대면 가운데 세로 줄에서 5·5·4 가 나오고, 가로선 filter 를 대면 맨 위 줄에서 2 가 나온다. filter 마다 다른 feature map 이 생긴다](figures/conv-two-filters.svg)
 
@@ -533,7 +533,7 @@ filter 크기가 $k$ 이고 stride 가 1 이면 층마다 $k - 1$ 씩 넓어져 
 빨리 넓어져서, LeNet 의 S4 한 칸에는 28×28 사진 가운데 16×16 이 반영됩니다. stride 까지 넣어 계산하면 ResNet-18 의 마지막 층 한 칸에는 435×435 영역이
 반영되는데, ACT 의 480×640 사진에서는 세로 거의 전체에 해당합니다.
 
-한 층은 바로 아래층 feature 를 조합할 뿐이지만, 층을 쌓으면 짧은 선 → 모서리 → 부분 → 물체 순서로 큰 패턴을 만들 수 있습니다.
+한 층은 바로 앞 층의 feature 를 조합할 뿐이지만, 층을 쌓으면 짧은 선 → 모서리 → 부분 → 물체 순서로 큰 패턴을 만들 수 있습니다.
 
 > **오해** filter 가 커야 큰 물체를 알아봅니다.
 >
@@ -720,7 +720,9 @@ GQ-CNN 은 grasp 에 맞춰 자른 depth image 를 CNN 에 넣고, PointPillars 
 
 </details>
 
-LeNet 은 conv 층이 둘뿐이라 작고 단순한 사진만 다룰 수 있습니다. 그렇다고 층을 수십 개 쌓기만 하면 gradient 가 앞쪽 층까지 잘 전해지지 않아 학습이 오히려 잘 되지 않습니다. 다음 강의인 [ResNet](../resnet/README.md) 은 입력을 출력에 더하는 연결로 이 문제를 풉니다. [DDPM](../ddpm/README.md) 은 conv 층으로 그림의 noise 를 제거하는 생성 모델을 다룹니다. grasp 후보를 고르는 전체 계획은 [Grasp Planning](../grasping/README.md) 에서, 점 구름에서 물체를 찾는 pipeline 은 [LiDAR Perception](../lidar-perception/README.md) 에서 다룹니다.
+LeNet 은 conv 층이 둘뿐이라 작고 단순한 사진만 다룰 수 있습니다. 그렇다고 층을 수십 개 쌓기만 하면 gradient 가 앞쪽 층까지 잘 전해지지 않아 학습이 오히려 잘 되지 않습니다.
+
+다음 강의인 [ResNet](../resnet/README.md) 은 입력을 출력에 더하는 연결로 이 문제를 풉니다. [DDPM](../ddpm/README.md) 은 conv 층으로 그림의 noise 를 제거하는 생성 모델을 다룹니다. grasp 후보를 고르는 전체 계획은 [Grasp Planning](../grasping/README.md) 에서, 점 구름에서 물체를 찾는 pipeline 은 [LiDAR Perception](../lidar-perception/README.md) 에서 다룹니다.
 
 ## 참고 자료
 

@@ -29,7 +29,7 @@ Kalman filter 로는 이 답을 적을 수 없습니다. 멀리 떨어진 두 �
 
 Particle filter 는 위치의 후보를 점 수백 ~ 수천 개로 뿌려 두고, 로봇이 움직이면 점을 같이 옮기고 센서와 잘 맞는 점만 남기는 방법입니다.
 1999 년 Dellaert, Fox, Burgard, Thrun 은 이 방법을 로봇 위치 추정에 쓰고 Monte Carlo Localization(MCL)이라고 불렀습니다.
-그 가운데 박물관 안내 로봇 MINERVA 가 Smithsonian 의 National Museum of American History 를 75 분 동안 2200 m 넘게 달리며 기록한 laser data 로 돌린 tracking 에서는 위치를 한 번도 잃지 않았습니다.
+이 논문의 실험 중에는 박물관 안내 로봇 MINERVA 가 Smithsonian 의 National Museum of American History 를 75 분 동안 2200 m 넘게 달리며 기록한 laser data 로 위치를 따라가는 tracking 이 있는데, 여기서는 위치를 한 번도 잃지 않았습니다.
 지금은 ROS 2 의 navigation stack 인 Nav2 가 지도 위에서 위치를 추정할 때, MCL 에 particle 수를 바꾸는 기능을 더한 AMCL 을 기본으로 씁니다.
 
 ## 봉우리가 여럿인 믿음
@@ -280,7 +280,7 @@ $\sum w_i^2 = 0.2116 + 0.1521 + 0.0144 + 0.0009 + 0 = 0.379$ 이고 $N_{eff} = 1
 Labbe 의 예제는 $N_{eff}$ 가 $N / 2$ 아래로 떨어질 때만 resampling 하지만, Nav2 AMCL 은 이 값을 보지 않고 `resample_interval` 로 정한 cycle 수마다 resampling 합니다.
 기본값이 1 이라서 cycle 마다 resampling 합니다.
 
-resampling 방법에 따라 결과가 얼마나 흔들리는지가 다릅니다. 가장 단순한 multinomial resampling 은 particle 마다 가중치 크기만큼의 구간을 0 ~ 1 선분에 이어 붙이고,
+resampling 방법에 따라 결과의 흔들림이 다릅니다. 가장 단순한 multinomial resampling 은 particle 마다 가중치 크기만큼의 구간을 0 ~ 1 선분에 이어 붙이고,
 난수를 $N$ 번 따로 뽑아 각 난수가 떨어진 구간의 particle 을 복사합니다. 가중치 0.46, 0.39, 0.12, 0.03, 0.00 이면 0 ~ 0.46 은 첫째, 0.46 ~ 0.85 는 둘째,
 0.85 ~ 0.97 은 셋째, 0.97 ~ 1 은 넷째 particle 의 구간입니다.
 
@@ -348,10 +348,10 @@ n = \frac{k - 1}{2\varepsilon} \left( 1 - \frac{2}{9(k-1)} + \sqrt{\frac{2}{9(k-
 $$
 
 $1 - \delta = 0.99$ 이면 $z_{1-\delta}$ 는 2.33 입니다. 괄호 안은 $k$ 가 커질수록 1 에 가까워지므로 $n$ 은 대략 $(k - 1) \div (2\varepsilon)$ 에 비례하고,
-$\varepsilon = 0.05$ 이면 bin 하나에 약 10 개입니다. 괄호 안은 1 보다 조금 큽니다. Nav2 는 기본값 `pf_z` = 0.99 를 $z$ 자리에 그대로 넣는데, 그러면 $k = 100$ 에서 괄호의 세제곱이 약 1.14 라 bin 하나에 11 ~ 12 개가 되고, $z = 2.33$ 을 넣으면 약 1.36 이라 13 ~ 14 개가 됩니다.
+$\varepsilon = 0.05$ 이면 bin 하나에 약 10 개입니다. 괄호 안은 1 보다 조금 큽니다. Nav2 는 기본값 `pf_z` = 0.99 를 $z$ 자리에 그대로 넣습니다. 그러면 $k = 100$ 에서 괄호의 세제곱이 약 1.14 라 bin 하나에 11 ~ 12 개가 되고, $z = 2.33$ 을 넣으면 약 1.36 이라 13 ~ 14 개가 됩니다.
 
 Nav2 에서 $\varepsilon$ 은 `pf_err` (기본 0.05), $z$ 는 `pf_z` (기본 0.99)입니다. AMCL 은 `pf_z` 값을 위 식의 $z$ 자리에 그대로
-넣는데, 공식 문서는 `pf_z` 를 설명하며 "2.33 is the 99% percentile" 이라고 적고 있습니다. 기본값 0.99 를 그대로 $z$ 에 넣으면 $k = 100$ 일 때
+넣는데, 공식 문서는 `pf_z` 를 설명하며 "2.33 is the 99% percentile" 이라고 적습니다. 기본값 0.99 를 그대로 $z$ 에 넣으면 $k = 100$ 일 때
 1129 개가 나오고, `pf_z` 를 2.33 으로 두면 같은 $k$ 에서 1347 개가 나옵니다.
 
 </details>
@@ -363,12 +363,12 @@ Nav2 에서 $\varepsilon$ 은 `pf_err` (기본 0.05), $z$ 는 `pf_z` (기본 0.9
 
 ![Nav2 의 AMCL. LiDAR scan, map_server 의 지도, 바퀴 odometry 의 tf, RViz 의 초기 위치를 받아 particle 500 ~ 2000 개로 위치를 추정하고, map → odom tf, amcl_pose, particle_cloud 를 낸다](figures/pf-amcl.svg)
 
-AMCL 은 `/scan` 의 LiDAR scan, `/map` 의 지도, 바퀴 odometry 가 publish 하는 `odom` → `base_footprint` tf 를 받아 읽습니다. `base_footprint` 는
+AMCL 에 들어가는 입력은 `/scan` 의 LiDAR scan, `/map` 의 지도, 바퀴 odometry 가 publish 하는 `odom` → `base_footprint` tf 입니다. `base_footprint` 는
 `base_frame_id` 의 기본값입니다. tf 는 [ROS 2 Basics](../ros2-basics/README.md) 의 tf2 가 기록하는 frame 사이의 변환입니다.
 
 결과는 두 topic 으로 내보냅니다. `/amcl_pose` 에는 가장 무거운 particle 무리의 평균과 공분산을 담고, `/particle_cloud` 로는 RViz 에서 particle 을 그려 볼 수 있습니다.
 
-위치 자체는 `map` → `odom` tf 로 내보냅니다. tf 는 frame 마다 부모가 하나인 나무 구조인데 `base_footprint` 의 부모는 이미 `odom` 이라서 `map` 아래에 다시 연결할 수 없고, odometry 에 쌓인 drift 만큼을 `map` → `odom` 변환으로 바로잡습니다.
+위치 자체는 `map` → `odom` tf 로 내보냅니다. tf 는 frame 마다 부모가 하나인 나무 구조입니다. `base_footprint` 의 부모는 이미 `odom` 이라서 `map` 아래에 다시 연결할 수 없으므로, odometry 에 쌓인 drift 만큼을 `map` → `odom` 변환으로 바로잡습니다.
 `odom` frame 은 매끄럽지만 오차가 쌓이고 `map` frame 은 정확하지만 갑자기 값이 뛸 수 있는데, 이 구성은 [Kalman Filter](../kalman-filter/README.md) 에서 본
 `robot_localization` 의 구성과 같습니다.
 

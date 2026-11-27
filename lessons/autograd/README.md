@@ -81,7 +81,7 @@ $0.0025 \div 0.01 = 0.25$ 입니다. $z = 1$ 에서 같은 방법으로 재면 �
 $0.7311 \times (1 - 0.7311) = 0.7311 \times 0.2689 = 0.1966$ 입니다. 이 규칙을 기호로 쓴 것이 $\sigma'(z) = \sigma(z)\big(1 - \sigma(z)\big)$ 이고,
 $\sigma'$("시그마 프라임")은 sigmoid 의 derivative 입니다. 이 식이 나오는 과정은 아래 심화에 있습니다.
 
-공식은 출력 값만 있으면 되어서, forward 에서 구한 $\sigma(z)$ 를 알면 기울기는 곱셈 한 번으로 나옵니다.
+이 공식은 sigmoid 의 출력 값만 있으면 되어서, forward 에서 구한 $\sigma(z)$ 를 알면 기울기는 곱셈 한 번으로 나옵니다.
 
 ![sigmoid 의 기울기를 그린 그래프. z = 0 에서 가장 큰 0.25 이고, z 가 1, 2, 4 로 0 에서 멀어질수록 0.1966, 0.1050, 0.0177 로 작아지지만 0 이 되지는 않는다. step function 의 기울기는 0 이다](figures/sigmoid-slope.svg)
 
@@ -307,9 +307,11 @@ $L$ 이 $-8$ 에서 $-7.94$ 로 0.06 늘어 $a$ 의 gradient 6 이 나옵니다.
 forward 가 한 번씩 필요한 점은 같습니다.
 
 반면 reverse-mode 는 출력 $L$ 하나에서 출발합니다. 모든 gradient 는 "$L$ 이 변하는 비율" 이어서 도착점이 $L$ 하나뿐이므로, 앞의 backward 표에서 $a$, $b$, $c$,
-$f$ 의 gradient 가 한 번의 backward 로 모두 채워졌듯이 숫자가 몇 개든 backward 한 번에 모든 gradient 가 나옵니다. Baydin 등의 survey 에 따르면 출력이 하나일 때 reverse-mode 로 gradient 전체를 구하는
-계산량은 함수를 한 번 계산하는 양의 6 배를 넘지 않고, 보통 2 ~ 3 배입니다. 학습은 parameter 가 많고 loss 는 숫자 하나라서 reverse-mode 가 맞습니다.
-그 대신 backward 에 쓸 중간 값을 forward 동안 저장해야 해서, 필요한 메모리가 많게는 연산 수에 비례해 늘어납니다.
+$f$ 의 gradient 가 한 번의 backward 로 모두 채워졌듯이 숫자가 몇 개든 backward 한 번에 모든 gradient 가 나옵니다.
+
+Baydin 등의 survey 에 따르면 출력이 하나일 때 reverse-mode 로 gradient 전체를 구하는 계산량은 함수를 한 번 계산하는 양의 6 배를 넘지 않고,
+보통 2 ~ 3 배입니다. 학습은 parameter 가 많고 loss 는 숫자 하나라서 reverse-mode 가 맞습니다.
+다만 backward 에 쓸 중간 값을 forward 동안 저장해야 해서, 필요한 메모리가 많게는 연산 수에 비례해 늘어납니다.
 
 ## sigmoid neuron 하나의 학습
 
@@ -606,7 +608,9 @@ sample 사이에 부호가 엇갈려 평균에서 일부 상쇄된 것입니다.
 ## 처음 숫자를 서로 다르게 두는 이유
 
 perceptron 은 $w = [0, 0]$, $b = 0$ 에서 출발해도 잘 배웠지만, 두 층 network 를 모든 parameter 0 에서 출발시키면 이 XOR 문제에서는 gradient
-아홉 개가 모두 0 이 되어 아무것도 배우지 못합니다(계산은 아래 심화). 0 이 아니어도 두 hidden neuron 이 똑같은 값에서 출발하면 문제가 생깁니다. 두 neuron 의
+아홉 개가 모두 0 이 되어 아무것도 배우지 못합니다(계산은 아래 심화).
+
+0 이 아니어도 두 hidden neuron 이 똑같은 값에서 출발하면 문제가 생깁니다. 두 neuron 의
 weight 가 모두 $[1, 1]$ 이고 bias 가 0 이며 출력 쪽이 $v_1 = v_2 = 1$, $b_3 = 0$ 이면, forward 값이 같고 backward 에서 받는 gradient 도 같습니다. 입력
 $[1, 0]$ 에서는 $z_3$ 의 gradient $-0.0574$(계산은 아래 심화)에 $v = 1$ 과 $\sigma'(1) = 0.1966$ 을 곱한 $-0.0113$ 이 두 neuron 의 $z$ 에 똑같이 들어옵니다. 같은
 양만큼 고쳐지니 다음 step 에도 같은 일이 되풀이됩니다. $v_1$ 과 $v_2$ 가 다르면 곱해지는 값이 달라 gradient 도 달라지므로 이 대칭은 깨집니다.
@@ -614,7 +618,9 @@ $[1, 0]$ 에서는 $z_3$ 의 gradient $-0.0574$(계산은 아래 심화)에 $v =
 ![두 hidden neuron 이 같은 weight [1, 1], bias 0 에서 출발하면 같은 gradient −0.0113 을 받아 같은 값으로 고쳐지고, 2,000 step 뒤에도 둘 다 weight 5.34, bias −0.38 이라 직선 하나밖에 긋지 못한다](figures/symmetry.svg)
 
 2,000 step 뒤에도 두 neuron 은 모두 weight 5.34, bias $-0.38$ 로 똑같습니다. 예측은 $[0, 0]$ 이 0.069, $[0, 1]$·$[1, 0]$ 이 0.662, $[1, 1]$ 이
-0.670 이라 $[1, 1]$ 을 틀리고(loss 0.1708), 20,000 step 을 학습해도 loss 는 0.167 근처에서 멈춥니다. 두 neuron 이 늘 같은 값을 출력하면 $z_3 = (v_1 + v_2)\,h + b_3$ 이라 $v_1 + v_2$ 배로 곱해지는 neuron 하나와 같습니다.
+0.670 이라 $[1, 1]$ 을 틀리고(loss 0.1708), 20,000 step 을 학습해도 loss 는 0.167 근처에서 멈춥니다.
+
+두 neuron 이 늘 같은 값을 출력하면 $z_3 = (v_1 + v_2)\,h + b_3$ 이라 $v_1 + v_2$ 배로 곱해지는 neuron 하나와 같습니다.
 그래서 직선 하나밖에 긋지 못하고, perceptron 이 XOR 를 못 푼 것과 같은 이유로 풀지 못합니다.
 
 그래서 parameter 는 서로 다른 작은 random 값으로 출발시킵니다. PyTorch 의 `nn.Linear` 는 기본으로 weight 와 bias 를 $-1/\sqrt{\text{입력 수}}$
@@ -675,7 +681,7 @@ PyTorch 에서 이 강의의 계산을 맡는 부분이 autograd 입니다. `req
 
 > **오해** `backward()` 를 부르면 `.grad` 가 새 gradient 로 바뀝니다.
 >
-> **사실** `.grad` 는 길별 gradient 를 더하려고 늘 더해 쌓고, 이 규칙은 학습 step 사이에도 적용됩니다. `L = q + a` 를 forward 부터 다시 계산해 backward 를 한 번 더 부르면 `a.grad` 가 2 +
+> **사실** `.grad` 는 길별 gradient 를 합치려고 늘 더해 쌓고, 이 규칙은 학습 step 사이에도 적용됩니다. `L = q + a` 를 forward 부터 다시 계산해 backward 를 한 번 더 부르면 `a.grad` 가 2 +
 > 1 = 3 이 아니라 3 + 3 = 6 이 되므로, 학습 loop(forward, backward, update 를 되풀이하는 반복)는 매 step gradient 를 0 으로 지우고 시작합니다.
 
 ## 핵심 질문
@@ -728,7 +734,7 @@ forward 중에 연산마다 `grad_fn` 과 backward 에 쓸 값을 기록해 grap
 
 </details>
 
-이 강의에서는 숫자 하나하나를 node 로 두고 계산했습니다. weight 가 수십만 개인 network 가 같은 계산을 tensor 단위로 한꺼번에 하고 매 step
+이 강의에서는 숫자 하나하나를 node 로 두고 계산했습니다. weight 가 수십만 개인 network 에서 같은 계산을 tensor 단위로 한꺼번에 하는 방법과, 매 step
 gradient 를 지운 뒤 update 하는 학습 loop 는 다음 강의 [PyTorch Training Loop](../pytorch-mlp/README.md) 에서 다룹니다.
 
 ## 참고 자료

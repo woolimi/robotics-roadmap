@@ -91,7 +91,9 @@ Instant Policy 의 입력과 출력은 아래와 같습니다.
 | weight 를 고치는 학습 | 과제마다 | 여러 과제로 한 번 |
 
 ICIL 모델의 weight 에는 특정 과제의 규칙이 아니라 "시연을 보고 지금 해야 할 action 을 알아내는 법" 이 들어 있어야 합니다. 과제를 푸는 법
-대신 과제를 배우는 법을 학습하는 것을 **meta-learning** 이라 하는데, ICIL 의 학습이 meta-learning 입니다. 로봇 학습 회사 Machenta 는 블로그에서 post-training 을 "과제 하나를 배우도록" weight 를 고치는 일로, ICIL 의 학습을
+대신 과제를 배우는 법을 학습하는 것을 **meta-learning** 이라 하는데, ICIL 의 학습이 meta-learning 입니다.
+
+로봇 학습 회사 Machenta 는 블로그에서 post-training 을 "과제 하나를 배우도록" weight 를 고치는 일로 구분하고, ICIL 의 학습을
 "새 과제를 배우는 법을 배우도록" weight 를 고치는 일로 구분합니다.
 
 > **오해** in-context imitation learning 은 시연을 넣을 때마다 그 시연으로 weight 를 조금씩 fine-tuning 합니다.
@@ -170,7 +172,7 @@ node 와 edge 는 종류가 여럿입니다. 종류마다 다른 weight 를 쓰�
 local graph 안에서 물체 정보를 gripper node 로 모으고, 둘째가 시연의 정보를 현재 gripper node 로 모으고, 셋째가 그 정보를 action node 로
 보냅니다.
 
-셋은 각각 층 2 개이고, node 하나의 feature 는 1024 칸이며, attention 을 head 16 개로 나눠 head 하나가 64 칸을 맡습니다($16 \times 64 = 1024$).
+셋은 각각 층 2 개이고, node 하나의 feature 는 1024 차원이며, attention 을 head 16 개로 나눠 head 하나가 64 차원을 맡습니다($16 \times 64 = 1024$).
 층은 위의 섞는 계산을 한 번 하는 단위이고, head 는 [Transformer](../transformer/README.md) 의 multi-head attention 과 같은 뜻입니다.
 
 <details><summary><b>심화: edge 의 sin·cos 표현과 attention 식</b></summary>
@@ -264,7 +266,9 @@ node 마다 따로 예측한 움직임은 서로 맞지 않을 수 있습니다.
 다른 점 몇 개에 가장 잘 겹치게 하는 회전·평행 이동을 구하는 이 계산을 Kabsch 문제라 하고, 논문은 SVD(singular value decomposition, 행렬을 나누는
 방법의 하나)로 풀었습니다. 이 보정은 denoising 단계마다 들어갑니다(논문 식 (5)).
 
-평면 위의 node 3 개로 예를 들어 봅시다(단위 cm). 실제 실행에서는 DDIM 으로 정한 새 위치를 SVD 에 넣지만, 이 예는 network 의 예측 자리를 그대로 넣은 단순화한 예입니다. **무게중심** 은 점들의 평균 위치입니다.
+평면 위의 node 3 개로 예를 들어 봅시다(단위 cm). 실제 실행에서는 DDIM 으로 정한 새 위치를 SVD 에 넣지만, 이 예는 network 의 예측 자리를 그대로 넣은 단순화한 예입니다.
+
+**무게중심** 은 점들의 평균 위치입니다.
 
 | node | 옮기기 전 | network 가 예측한 자리 | 예측한 움직임 | 맞춘 자리 |
 | --- | --- | --- | --- | --- |
@@ -286,8 +290,8 @@ node 마다 따로 예측한 움직임은 서로 맞지 않을 수 있습니다.
 
 ![node 별 예측을 강체 움직임으로 맞추는 예. 옮기기 전 node A(0, 0), B(2, 0), C(0, 1) 에 network 가 오른쪽으로 0.6, 0.4, 0.5 cm 움직이라고 예측하면 A–B 거리가 2 에서 1.8 로 줄어든다. SVD 로 맞춘 강체 움직임은 회전 0°, 오른쪽 0.5 cm 라서 세 node 가 (0.5, 0), (2.5, 0), (0.5, 1) 로 가고 거리 2 가 유지된다](figures/node-align.svg)
 
-실행 단계의 1 번에서 network 가 예측하는 node 별 움직임은 바로 좌표 차이가 아니라, 무게중심의 평행 이동과 무게중심 둘레의 회전으로 나눠 출력합니다. 그 둘을 node 마다 적용한 것이 node 별 움직임입니다. node 위치만으로 예측하면 큰 평행 이동이
-작은 회전을 덮어 회전을 정확히 배우지 못하기 때문입니다.
+실행 단계의 1 번에서 network 는 node 별 움직임을 좌표 차이로 출력하지 않고, 무게중심의 평행 이동과 무게중심 둘레의 회전으로 나눠 출력합니다.
+이 둘을 node 마다 적용한 것이 node 별 움직임입니다. node 위치만으로 예측하면 큰 평행 이동이 작은 회전을 덮어 회전을 정확히 배우지 못하기 때문입니다.
 
 둘을 나누지 않은 모델은 평균 성공률이 15%p 낮았고, 평행 이동과 quaternion(방향을 숫자 4 개로 나타내는 방식)을 직접 맞히는 모델은 37%p
 낮았습니다(논문 표 2).
@@ -312,7 +316,7 @@ flow 는 본문에서 말한 "정답 자리로 가려면 움직여야 하는 양
 성공률이 가장 높았습니다. action 을 한 번에 하나만
 출력하면 52%p 떨어져서, [ACT](../act/README.md) 의 action chunking 처럼 여러 개를 묶어 내는 것이 도움이 됐습니다.
 
-학습할 때 action 에 noise 를 섞는 방법은 이렇습니다. 회전과 평행 이동은 보통의 숫자처럼 더할 수 없어서, 먼저 움직임을 숫자 6 개의 벡터로
+회전과 평행 이동은 보통의 숫자처럼 더할 수 없어서, 학습할 때 action 에 noise 를 섞으려면 먼저 움직임을 숫자 6 개의 벡터로
 풀어 쓰고(logmap) noise 를 더한 뒤 다시 회전과 평행 이동으로 되돌립니다(expmap). action 하나의 움직임이 작아서 이렇게 해도 오차가 작다고
 논문은 설명합니다.
 
@@ -338,7 +342,9 @@ denoising 단계는 network 를 쓰는 횟수라서 줄이면 빨라집니다. 4
 ## pseudo-demonstration
 
 ICIL 을 학습하려면 서로 다른 과제가 아주 많고 과제마다 시연이 여러 개씩 있어야 합니다. weight 에 들어 있어야 하는 것은 시연을 읽는 법이라서
-weight 가 실제 과제를 외울 필요가 없습니다. 학습용 과제도 실제로 쓸모 있는 작업일 필요 없이, 시연끼리 같은 일을 하기만 하면 됩니다. 저자들은 무작위로 만든 이런 과제를 **pseudo-task**, 그 과제를 수행하는 simulation trajectory 를 **pseudo-demonstration**
+weight 가 실제 과제를 외울 필요가 없습니다. 학습용 과제도 실제로 쓸모 있는 작업일 필요 없이, 시연끼리 같은 일을 하기만 하면 됩니다.
+
+저자들은 무작위로 만든 이런 과제를 **pseudo-task**, 그 과제를 수행하는 simulation trajectory 를 **pseudo-demonstration**
 이라 불렀습니다.
 
 pseudo-demonstration 은 아래처럼 만듭니다(논문 부록 D).
@@ -375,7 +381,9 @@ meta-learning 이 됩니다.
 pseudo-demonstration 은 학습하는 동안 계속 새로 만들어 같은 데이터를 두 번 쓰지 않았습니다. 학습은 RTX 3080 Ti 한 장으로 250 만 step, 약 5 일
 걸렸고, 쓴 데이터는 trajectory 약 70 만 개 분량입니다.
 
-RLBench 과제 24 개를 100 번씩 시도한 결과는 아래와 같습니다(논문 표 1. pseudo-demonstration 만으로 학습한 줄의 12 개씩 평균은 표 1 의 과제별 값으로 직접 계산한 것입니다). 비교 조건은 다음과 같습니다.
+RLBench 과제 24 개를 100 번씩 시도한 결과는 아래와 같습니다(논문 표 1). pseudo-demonstration 만으로 학습한 줄의 12 개씩 평균은 표 1 의 과제별 값을 평균해 구했습니다.
+
+비교 조건은 다음과 같습니다.
 
 - 물체 분할은 simulation 이 주는 정답을 씁니다
 - 물체 방향은 ±60° 안으로 제한합니다
